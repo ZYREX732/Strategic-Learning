@@ -14,11 +14,11 @@
         extend: {
           colors: {
             brand: {
-              50: '#f0fdf4',
-              500: '#22c55e',
-              600: '#16a34a',
-              700: '#15803d',
-              900: '#14532d',
+              50: '#fff7ed',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+              900: '#7c2d12',
             },
             dark: {
               bg: '#090d16',
@@ -58,7 +58,7 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Top Navigation Tabs Styling */
+    /* Top Navigation Tabs Styling (Orange Theme) */
     .nav-tab {
       color: #94a3b8;
       background: transparent;
@@ -69,9 +69,9 @@
       background: rgba(51, 65, 85, 0.4);
     }
     .nav-tab.active {
-      color: #22c55e;
-      background: rgba(34, 197, 94, 0.12);
-      border-color: rgba(34, 197, 94, 0.3);
+      color: #f97316;
+      background: rgba(249, 115, 22, 0.12);
+      border-color: rgba(249, 115, 22, 0.3);
       font-weight: 700;
     }
 
@@ -91,12 +91,12 @@
     .theme-gold .white-1e1d7 { background-color: #fef08a !important; }
     .theme-gold .black-3c85d { background-color: #854d0e !important; }
 
-    /* Piece Highlight & Drag Styles */
+    /* Piece Highlight & Drag Styles (Orange Accent) */
     .highlight-square {
-      box-shadow: inset 0 0 3px 3px #22c55e !important;
+      box-shadow: inset 0 0 3px 3px #f97316 !important;
     }
     .highlight-move {
-      background: radial-gradient(rgba(34, 197, 94, 0.7) 19%, transparent 20%) !important;
+      background: radial-gradient(rgba(249, 115, 22, 0.75) 19%, transparent 20%) !important;
     }
 
     /* Avatar Frames */
@@ -217,7 +217,7 @@
         </button>
 
         <!-- Switch to Z-Games Tab -->
-        <a href="games.html" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 transition-all ml-auto hover:border-emerald-500/50 shadow-sm whitespace-nowrap" title="Switch to Z-Games">
+        <a href="games.html" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-orange-500/10 hover:bg-orange-500/20 text-orange-400 border border-orange-500/30 transition-all ml-auto hover:border-orange-500/50 shadow-sm whitespace-nowrap" title="Switch to Z-Games">
           <span>🎮</span><span>Z-Games</span>
         </a>
 
@@ -1183,17 +1183,25 @@
         if (opp) {
           $('#arena-opp-name').text(opp.name);
           $('#arena-opp-elo').text(`${opp.elo} Elo`);
+          const oppIcon = COSMETICS_CATALOG.icons.find(i => i.id === opp.icon)?.icon || '👤';
+          $('#arena-opp-avatar').text(oppIcon).attr('class', `w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-lg ${opp.frame || 'frame-default'}`);
+        } else {
+          $('#arena-opp-name').text('Waiting for opponent...');
+          $('#arena-opp-elo').text('---');
         }
+
         if (room.fen && room.fen !== 'start' && room.fen !== arenaGame.fen()) {
           arenaGame.load(room.fen);
           arenaBoard.position(room.fen);
         }
+
         if (room.drawOffer && room.drawOffer !== arenaPlayerColor) {
           if (confirm('Opponent offered a draw. Accept?')) {
             db.ref(`rooms/${code}`).update({ status: 'draw', drawOffer: null });
             arenaMatchActive = false;
           }
         }
+
         if (room.status === 'resigned') {
           arenaMatchActive = false;
           alert(`Game concluded: ${room.winner === arenaPlayerColor ? 'You won!' : 'You resigned.'}`);
@@ -1251,9 +1259,9 @@
       { label: '50 ZC', value: 50, color: '#1e293b', weight: 30 },
       { label: '100 ZC', value: 100, color: '#334155', weight: 25 },
       { label: '75 ZC', value: 75, color: '#1e293b', weight: 25 },
-      { label: '250 ZC', value: 250, color: '#0f766e', weight: 10 },
+      { label: '250 ZC', value: 250, color: '#c2410c', weight: 10 },
       { label: '150 ZC', value: 150, color: '#334155', weight: 15 },
-      { label: '500 ZC', value: 500, color: '#ca8a04', weight: 4 },
+      { label: '500 ZC', value: 500, color: '#ea580c', weight: 4 },
       { label: '200 ZC', value: 200, color: '#1e293b', weight: 12 },
       { label: '1000 ZC', value: 1000, color: '#b91c1c', weight: 2 }
     ];
@@ -1467,7 +1475,7 @@
       db.ref(`friends/${currentUser.uid}`).on('value', (snap) => {
         const friends = snap.val();
         const c = $('#friends-list-container').empty();
-        if (!friends) return c.html('<div class="text-center py-8 text-xs text-slate-500">No friends added yet.</div>');
+        if (!friends) return c.html('<div class="text-center py-8 text-xs text-slate-500">No friends added yet. Add players by username above!</div>');
         Object.keys(friends).forEach(async (fUid) => {
           const uSnap = await db.ref(`users/${fUid}`).once('value');
           const uData = uSnap.val() || {};

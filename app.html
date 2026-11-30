@@ -14,9 +14,17 @@
         extend: {
           colors: {
             brand: {
+              50: '#f0fdf4',
               500: '#22c55e',
               600: '#16a34a',
-              700: '#15803d'
+              700: '#15803d',
+              900: '#14532d',
+            },
+            dark: {
+              bg: '#090d16',
+              surface: '#0f172a',
+              card: '#1e293b',
+              border: '#334155'
             }
           }
         }
@@ -31,29 +39,30 @@
   <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
-  <!-- Firebase Compat SDK -->
+  <!-- Firebase SDK (v10.7.1 Compat) -->
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 
   <style>
     body {
-      background-color: #0b0f19;
+      background-color: #090d16;
       color: #f8fafc;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
     }
     
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #0f172a; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Top Tabs */
+    /* Top Navigation Tabs Styling */
     .nav-tab {
       color: #94a3b8;
       background: transparent;
-      transition: all 0.2s ease;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
     .nav-tab:hover {
       color: #f8fafc;
@@ -66,98 +75,112 @@
       font-weight: 700;
     }
 
-    /* Themes */
+    /* Board Visual Themes */
     .theme-wood .white-1e1d7 { background-color: #f0d9b5 !important; color: #b58863; }
     .theme-wood .black-3c85d { background-color: #b58863 !important; color: #f0d9b5; }
+    
     .theme-obsidian .white-1e1d7 { background-color: #475569 !important; }
     .theme-obsidian .black-3c85d { background-color: #0f172a !important; }
+
     .theme-cyber .white-1e1d7 { background-color: #06b6d4 !important; }
     .theme-cyber .black-3c85d { background-color: #1e1b4b !important; }
+
     .theme-emerald .white-1e1d7 { background-color: #a7f3d0 !important; }
     .theme-emerald .black-3c85d { background-color: #047857 !important; }
+
     .theme-gold .white-1e1d7 { background-color: #fef08a !important; }
     .theme-gold .black-3c85d { background-color: #854d0e !important; }
 
-    /* Highlights */
-    .highlight-square { box-shadow: inset 0 0 3px 3px #22c55e !important; }
-    .highlight-move { background: radial-gradient(rgba(34, 197, 94, 0.7) 19%, transparent 20%) !important; }
+    /* Piece Highlight & Drag Styles */
+    .highlight-square {
+      box-shadow: inset 0 0 3px 3px #22c55e !important;
+    }
+    .highlight-move {
+      background: radial-gradient(rgba(34, 197, 94, 0.7) 19%, transparent 20%) !important;
+    }
 
-    /* Frames */
+    /* Avatar Frames */
     .frame-default { border: 2px solid #475569; }
-    .frame-bronze { border: 2px solid #cd7f32; }
-    .frame-silver { border: 2px solid #cbd5e1; }
-    .frame-gold { border: 2px solid #fbbf24; }
-    .frame-neon { border: 2px solid #06b6d4; }
-    .frame-fire { border: 2px solid #ef4444; }
+    .frame-bronze { border: 2px solid #cd7f32; box-shadow: 0 0 10px rgba(205, 127, 50, 0.4); }
+    .frame-silver { border: 2px solid #cbd5e1; box-shadow: 0 0 10px rgba(203, 213, 225, 0.4); }
+    .frame-gold { border: 2px solid #fbbf24; box-shadow: 0 0 15px rgba(251, 191, 36, 0.6); }
+    .frame-neon { border: 2px solid #06b6d4; box-shadow: 0 0 15px rgba(6, 182, 212, 0.7); animation: pulse 2s infinite; }
+    .frame-fire { border: 2px solid #ef4444; box-shadow: 0 0 15px rgba(239, 68, 68, 0.8); }
 
+    /* Wheel Pointer */
     .wheel-pointer {
       position: absolute;
-      top: -10px;
+      top: -12px;
       left: 50%;
       transform: translateX(-50%);
       width: 0;
       height: 0;
-      border-left: 12px solid transparent;
-      border-right: 12px solid transparent;
-      border-top: 20px solid #ef4444;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 24px solid #ef4444;
       z-index: 20;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 selection:bg-brand-500 selection:text-white">
 
   <!-- Maintenance Banner -->
-  <div id="maintenance-banner" class="hidden bg-rose-600 text-white text-center py-2 px-4 text-xs font-semibold">
+  <div id="maintenance-banner" class="hidden bg-rose-600/90 text-white text-center py-2 px-4 text-xs sm:text-sm font-semibold tracking-wide">
     ⚠️ MAINTENANCE MODE ACTIVE: Non-whitelisted accounts will be disconnected.
   </div>
 
-  <!-- Global Centered Broadcast -->
-  <div id="global-broadcast-card" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 max-w-lg w-11/12 bg-amber-500 text-slate-950 font-bold px-6 py-4 rounded-xl shadow-2xl border-2 border-amber-300 hidden text-center">
-    <div class="text-xs uppercase tracking-widest text-amber-900 mb-0.5">Announcement</div>
+  <!-- Global Centered Broadcast Notification -->
+  <div id="global-broadcast-card" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 max-w-lg w-11/12 bg-amber-500/95 text-slate-950 font-bold px-6 py-4 rounded-xl shadow-2xl border-2 border-amber-300 hidden text-center transform transition-all duration-300">
+    <div class="text-xs uppercase tracking-widest text-amber-900 mb-0.5">Global Admin Announcement</div>
     <div id="broadcast-content" class="text-base sm:text-lg"></div>
   </div>
 
-  <!-- Top Header -->
-  <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40">
+  <!-- Top Header Bar -->
+  <header class="bg-slate-900/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
       
       <!-- Brand Logo -->
-      <a href="index.html" class="flex items-center gap-2">
-        <div class="w-9 h-9 rounded-lg bg-brand-600 flex items-center justify-center text-lg shadow">
-          ♟️
-        </div>
-        <div>
-          <div class="font-black text-lg tracking-tight text-white leading-tight">Z-CHESS</div>
-        </div>
-      </a>
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="flex items-center gap-2.5 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-brand-500 flex items-center justify-center text-xl shadow-lg shadow-brand-500/20 group-hover:scale-105 transition-transform">
+            ♟️
+          </div>
+          <div>
+            <div class="font-black text-lg tracking-tight bg-gradient-to-r from-white via-slate-100 to-brand-400 bg-clip-text text-transparent">Z-CHESS</div>
+            <div class="text-[10px] text-slate-400 -mt-1 font-mono tracking-wider">TACTICAL CLIENT</div>
+          </div>
+        </a>
+      </div>
 
-      <!-- User Stats / Wallet / Profile -->
+      <!-- User Stats / Wallet / Profile Pill -->
       <div class="flex items-center gap-2 sm:gap-4">
         
-        <!-- Coins (ZC) -->
-        <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg">
-          <span>🪙</span>
+        <!-- Coins Wallet (Coins / ZC) -->
+        <div class="flex items-center gap-2 bg-slate-800/80 border border-slate-700/60 px-3 py-1.5 rounded-lg shadow-inner">
+          <span class="text-base">🪙</span>
           <span id="user-coins" class="font-bold text-amber-400 font-mono text-sm sm:text-base">0</span>
-          <span class="text-[10px] uppercase font-bold text-slate-400">ZC</span>
+          <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">ZC</span>
         </div>
 
-        <!-- Elo Rating -->
-        <div class="hidden sm:flex items-center gap-1.5 bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg text-sm font-semibold">
+        <!-- Rating Pill -->
+        <div class="hidden sm:flex items-center gap-1.5 bg-slate-800/80 border border-slate-700/60 px-3 py-1.5 rounded-lg text-sm font-semibold">
           <span class="text-slate-400">Elo:</span>
           <span id="user-elo" class="text-brand-400 font-mono font-bold">500</span>
         </div>
 
         <!-- Mini Profile Pill -->
-        <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 pl-2 pr-3 py-1 rounded-lg cursor-pointer hover:border-slate-600 transition" onclick="switchTab('tab-profile')">
-          <div id="user-avatar-badge" class="w-7 h-7 rounded-full bg-slate-700 flex items-center justify-center text-xs frame-default">
+        <div id="header-user-pill" class="flex items-center gap-2.5 bg-slate-800/80 border border-slate-700/60 pl-2 pr-3 py-1 rounded-lg cursor-pointer hover:border-slate-600 transition" onclick="switchTab('tab-profile')">
+          <div id="user-avatar-badge" class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-sm frame-default">
             👤
           </div>
           <div class="text-left hidden md:block">
             <div id="user-display-name" class="text-xs font-bold leading-tight truncate max-w-[100px]">Player</div>
+            <div id="user-display-role" class="text-[10px] text-slate-400 leading-tight">Member</div>
           </div>
         </div>
 
-        <!-- Logout -->
+        <!-- Logout Button -->
         <button id="btn-logout" class="p-2 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded-lg transition" title="Log Out">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
         </button>
@@ -165,41 +188,41 @@
       </div>
     </div>
 
-    <!-- Top Navigation Bar -->
+    <!-- Top Horizontal Navigation Tabs -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6">
-      <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto pb-1 no-scrollbar text-xs sm:text-sm font-semibold border-t border-slate-800 pt-1.5">
+      <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto pb-1 no-scrollbar text-xs sm:text-sm font-semibold border-t border-slate-800/60 pt-1.5">
         
-        <button class="nav-tab active flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent whitespace-nowrap" data-tab="tab-ai">
+        <button class="nav-tab active flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent transition-all whitespace-nowrap" data-tab="tab-ai">
           <span>🤖</span><span>Play vs AI</span>
         </button>
 
-        <button class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent whitespace-nowrap" data-tab="tab-arena">
+        <button class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent transition-all whitespace-nowrap" data-tab="tab-arena">
           <span>⚔️</span><span>1v1 Arena</span>
         </button>
 
-        <button class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent whitespace-nowrap" data-tab="tab-shop">
+        <button class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent transition-all whitespace-nowrap" data-tab="tab-shop">
           <span>🎁</span><span>Shop & Crates</span>
         </button>
 
-        <button class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent whitespace-nowrap" data-tab="tab-profile">
+        <button class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent transition-all whitespace-nowrap" data-tab="tab-profile">
           <span>👤</span><span>Profile</span>
         </button>
 
-        <button class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent whitespace-nowrap" data-tab="tab-friends">
+        <button class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent transition-all whitespace-nowrap" data-tab="tab-friends">
           <span>👥</span><span>Friends</span>
         </button>
 
-        <button class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent whitespace-nowrap" data-tab="tab-leaderboard">
+        <button class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent transition-all whitespace-nowrap" data-tab="tab-leaderboard">
           <span>🏆</span><span>Leaderboard</span>
         </button>
 
-        <!-- Switch to Games Tab -->
-        <a href="games.html" class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent whitespace-nowrap text-amber-400 hover:text-amber-300">
+        <!-- Switch to Z-Games Tab -->
+        <a href="games.html" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 transition-all ml-auto hover:border-emerald-500/50 shadow-sm whitespace-nowrap" title="Switch to Z-Games">
           <span>🎮</span><span>Z-Games</span>
         </a>
 
         <!-- Admin Tab -->
-        <button id="admin-tab-btn" class="nav-tab hidden flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent text-amber-400 whitespace-nowrap" data-tab="tab-admin">
+        <button id="admin-tab-btn" class="nav-tab hidden flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent transition-all text-amber-400 whitespace-nowrap" data-tab="tab-admin">
           <span>👑</span><span>Admin</span>
         </button>
 
@@ -207,18 +230,20 @@
     </div>
   </header>
 
-  <!-- Main Content -->
+  <!-- Main Content Container -->
   <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6">
 
     <!-- TAB 1: PLAY VS AI (500 Elo Z-Bot AI) -->
     <section id="tab-ai" class="tab-pane active block">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         
+        <!-- Board Column -->
         <div class="lg:col-span-8 flex flex-col items-center">
+          
           <!-- Bot Header -->
           <div class="w-full max-w-[560px] bg-slate-900 border border-slate-800 rounded-t-xl px-4 py-3 flex items-center justify-between">
             <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-full bg-slate-800 border border-brand-500/50 flex items-center justify-center text-base">
+              <div class="w-10 h-10 rounded-full bg-slate-800 border-2 border-brand-500/50 flex items-center justify-center text-lg">
                 🤖
               </div>
               <div>
@@ -228,9 +253,12 @@
                 <div id="ai-status-text" class="text-xs text-slate-400">Waiting for your move...</div>
               </div>
             </div>
-            <button id="btn-restart-ai" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg border border-slate-700 transition">
-              New Game
-            </button>
+            
+            <div class="flex items-center gap-2">
+              <button id="btn-restart-ai" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg border border-slate-700 transition">
+                New Game
+              </button>
+            </div>
           </div>
 
           <!-- Board Mount -->
@@ -241,7 +269,7 @@
           <!-- Player Footer -->
           <div class="w-full max-w-[560px] bg-slate-900 border border-slate-800 rounded-b-xl px-4 py-3 flex items-center justify-between">
             <div class="flex items-center gap-3">
-              <div id="ai-player-avatar" class="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center text-sm frame-default">
+              <div id="ai-player-avatar" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-lg frame-default">
                 👤
               </div>
               <div>
@@ -251,17 +279,25 @@
             </div>
             <div id="ai-eval-indicator" class="text-xs text-slate-400 font-mono">Turn: White</div>
           </div>
+
         </div>
 
-        <!-- AI Move Log -->
+        <!-- AI Match Info & Move Log Column -->
         <div class="lg:col-span-4 space-y-4">
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
             <h3 class="font-bold text-base mb-3 flex items-center gap-2 text-slate-200">
-              <span>📋</span> Move Log
+              <span>📋</span> Match Move Log
             </h3>
-            <div id="ai-move-history" class="h-64 overflow-y-auto bg-slate-950 rounded-lg p-3 font-mono text-xs text-slate-300 space-y-1 border border-slate-800">
-              <div class="text-slate-500 italic">Drag or click pieces to begin.</div>
+            <div id="ai-move-history" class="h-64 overflow-y-auto bg-slate-950/80 rounded-lg p-3 font-mono text-xs text-slate-300 space-y-1 border border-slate-800/80">
+              <div class="text-slate-500 italic">No moves played yet. Drag or click pieces to begin.</div>
             </div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+            <h4 class="font-bold text-sm text-slate-300 mb-2">💡 Tactical Controls</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Play standard rules against <strong>Z-Bot AI</strong> (500 Elo). Support for both piece click-to-move and drag-and-drop is fully active.
+            </p>
           </div>
         </div>
 
@@ -270,29 +306,33 @@
 
     <!-- TAB 2: 1v1 ARENA -->
     <section id="tab-arena" class="tab-pane hidden">
+      
+      <!-- Lobby View -->
       <div id="arena-lobby-view" class="max-w-xl mx-auto space-y-6 py-6">
-        <div class="text-center space-y-1">
-          <h2 class="text-2xl font-black text-slate-100">1v1 Arena</h2>
-          <p class="text-slate-400 text-xs">Play chess live against other players with 6-digit match codes.</p>
+        <div class="text-center space-y-2">
+          <h2 class="text-2xl font-black text-slate-100">1v1 Tactical Arena</h2>
+          <p class="text-slate-400 text-sm">Challenge other players worldwide using 6-digit room match codes.</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Create Room -->
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 text-center flex flex-col justify-between">
             <div>
               <div class="text-3xl mb-2">⚔️</div>
               <h3 class="font-bold text-slate-200">Host Match</h3>
-              <p class="text-xs text-slate-400 mt-1 mb-4">Generate a 6-digit code and wait for opponent.</p>
+              <p class="text-xs text-slate-400 mt-1 mb-4">Generate a 6-digit room code and wait for an opponent.</p>
             </div>
-            <button id="btn-create-room" class="w-full py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-lg transition text-sm">
+            <button id="btn-create-room" class="w-full py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-lg transition shadow-lg shadow-brand-600/20 text-sm">
               Create Room
             </button>
           </div>
 
+          <!-- Join Room -->
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 text-center flex flex-col justify-between">
             <div>
               <div class="text-3xl mb-2">🎯</div>
               <h3 class="font-bold text-slate-200">Join Match</h3>
-              <p class="text-xs text-slate-400 mt-1 mb-3">Enter an active 6-digit code.</p>
+              <p class="text-xs text-slate-400 mt-1 mb-3">Enter an active 6-digit match code to enter the arena.</p>
               <input type="text" id="join-room-input" maxlength="6" placeholder="e.g. 849201" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-center font-mono uppercase tracking-widest text-slate-100 placeholder-slate-600 focus:outline-none focus:border-brand-500 text-sm mb-3">
             </div>
             <button id="btn-join-room" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-lg border border-slate-700 transition text-sm">
@@ -302,14 +342,16 @@
         </div>
       </div>
 
-      <!-- Active Arena Room -->
+      <!-- Active Arena Room View -->
       <div id="arena-room-view" class="hidden">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          
           <div class="lg:col-span-8 flex flex-col items-center">
             
+            <!-- Opponent Header -->
             <div class="w-full max-w-[560px] bg-slate-900 border border-slate-800 rounded-t-xl px-4 py-3 flex items-center justify-between">
               <div class="flex items-center gap-3">
-                <div id="arena-opp-avatar" class="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center text-sm frame-default">
+                <div id="arena-opp-avatar" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-lg frame-default">
                   👤
                 </div>
                 <div>
@@ -318,18 +360,20 @@
                 </div>
               </div>
               <div class="text-right">
-                <span class="text-xs text-slate-400">Room:</span>
+                <span class="text-xs text-slate-400">Room Code:</span>
                 <span id="arena-current-room-code" class="text-sm font-bold font-mono text-brand-400 tracking-wider">------</span>
               </div>
             </div>
 
+            <!-- Board Mount -->
             <div class="w-full max-w-[560px] bg-slate-900 border-x border-slate-800 p-2 sm:p-4 flex justify-center shadow-2xl relative">
               <div id="arenaBoard" class="w-full aspect-square max-w-[520px]"></div>
             </div>
 
+            <!-- Player Self Footer -->
             <div class="w-full max-w-[560px] bg-slate-900 border border-slate-800 rounded-b-xl px-4 py-3 flex items-center justify-between">
               <div class="flex items-center gap-3">
-                <div id="arena-self-avatar" class="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center text-sm frame-default">
+                <div id="arena-self-avatar" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-lg frame-default">
                   👤
                 </div>
                 <div>
@@ -338,6 +382,7 @@
                 </div>
               </div>
 
+              <!-- Match Controls -->
               <div class="flex items-center gap-2">
                 <button id="btn-arena-draw" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg border border-slate-700 transition">
                   Offer Draw
@@ -353,13 +398,17 @@
 
           </div>
 
-          <!-- Chat -->
+          <!-- Arena Chat -->
           <div class="lg:col-span-4 space-y-4">
             <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col h-[480px]">
-              <h3 class="font-bold text-sm text-slate-200 mb-3">Room Live Chat</h3>
-              <div id="arena-chat-box" class="flex-1 overflow-y-auto bg-slate-950 rounded-lg p-3 text-xs space-y-2 border border-slate-800">
-                <div class="text-slate-500 italic">Room chat initialized.</div>
+              <h3 class="font-bold text-sm text-slate-200 mb-3 flex items-center gap-2">
+                <span>💬</span> Room Live Chat
+              </h3>
+              
+              <div id="arena-chat-box" class="flex-1 overflow-y-auto bg-slate-950/80 rounded-lg p-3 text-xs space-y-2 border border-slate-800/80">
+                <div class="text-slate-500 italic">Room chat initialized. Keep it tactical and friendly!</div>
               </div>
+
               <form id="arena-chat-form" class="mt-3 flex gap-2">
                 <input type="text" id="arena-chat-input" placeholder="Type a message..." class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-brand-500">
                 <button type="submit" class="px-3 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-xs font-bold transition">
@@ -368,6 +417,7 @@
               </form>
             </div>
           </div>
+
         </div>
       </div>
     </section>
@@ -375,97 +425,135 @@
     <!-- TAB 3: SHOP & CRATES + DAILY WHEEL -->
     <section id="tab-shop" class="tab-pane hidden space-y-8">
       
-      <!-- Daily Wheel -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+      <!-- Daily Lucky Wheel -->
+      <div class="bg-gradient-to-b from-slate-900 to-slate-900/60 border border-slate-800 rounded-2xl p-6 relative overflow-hidden">
         <div class="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
+          
           <div class="text-center md:text-left space-y-2 max-w-md">
-            <span class="text-amber-400 text-xs font-bold uppercase tracking-wider">Daily Bonus</span>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold uppercase tracking-wider">
+              ⭐ Daily Bonus
+            </div>
             <h2 class="text-2xl font-black text-slate-100">Lucky Coin Wheel</h2>
-            <p class="text-slate-400 text-xs">Spin once every 24 hours to win free Coins (ZC).</p>
+            <p class="text-slate-400 text-xs sm:text-sm leading-relaxed">
+              Spin once every 24 hours to win free <strong>Coins (ZC)</strong> to fund your tactical crate openings.
+            </p>
+            
             <div class="pt-2">
-              <button id="btn-spin-wheel" class="px-6 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl transition text-sm uppercase">
-                Spin Wheel
+              <button id="btn-spin-wheel" class="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black rounded-xl shadow-lg shadow-amber-500/20 transition-all transform active:scale-95 text-sm uppercase tracking-wider">
+                Spin Lucky Wheel
               </button>
               <div id="wheel-cooldown-text" class="text-xs text-slate-500 mt-2 font-mono"></div>
             </div>
           </div>
-          <div class="relative flex items-center justify-center">
+
+          <!-- Wheel Canvas -->
+          <div class="relative flex items-center justify-center p-2">
             <div class="wheel-pointer"></div>
-            <canvas id="lucky-wheel-canvas" width="260" height="260" class="rounded-full border-4 border-slate-800 bg-slate-950"></canvas>
+            <canvas id="lucky-wheel-canvas" width="280" height="280" class="rounded-full shadow-2xl border-4 border-slate-800 bg-slate-950"></canvas>
           </div>
+
         </div>
       </div>
 
-      <!-- Crates -->
+      <!-- Tactical Crates -->
       <div>
-        <h2 class="text-xl font-black text-slate-100 mb-4">Tactical Crates</h2>
+        <div class="mb-4">
+          <h2 class="text-xl font-black text-slate-100">Tactical Cosmetics Crates</h2>
+          <p class="text-slate-400 text-xs sm:text-sm">Unlock rare board themes, avatar frames, custom icons, and nametags.</p>
+        </div>
+
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
-            <div class="text-center space-y-2">
-              <div class="text-4xl mb-2">📦</div>
-              <h3 class="text-lg font-black text-slate-100">Pawn Crate</h3>
-              <p class="text-xs text-slate-400">Entry level cosmetics and icons.</p>
+          <!-- Pawn Crate -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between hover:border-slate-700 transition">
+            <div class="text-center space-y-3">
+              <div class="w-20 h-20 mx-auto rounded-2xl bg-slate-800 border-2 border-slate-700 flex items-center justify-center text-4xl shadow-inner">
+                📦
+              </div>
+              <h3 class="text-lg font-black text-slate-100">Pawn Supply Crate</h3>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Standard issue crate containing entry-level cosmetics and profile items.
+              </p>
             </div>
-            <div class="mt-6 pt-4 border-t border-slate-800">
-              <button onclick="openCrate('crate_pawn', 1000)" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold rounded-xl border border-slate-700 text-sm">
-                1,000 ZC
+            <div class="mt-6 pt-4 border-t border-slate-800/80">
+              <button onclick="openCrate('crate_pawn', 1000)" class="w-full py-3 bg-slate-800 hover:bg-slate-700 text-amber-400 font-black rounded-xl border border-slate-700 transition flex items-center justify-center gap-2 text-sm shadow">
+                <span>🪙</span><span>1,000 ZC</span>
               </button>
             </div>
           </div>
 
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
-            <div class="text-center space-y-2">
-              <div class="text-4xl mb-2">♞</div>
-              <h3 class="text-lg font-black text-slate-100">Knight Crate</h3>
-              <p class="text-xs text-slate-400">Board finishes and rare frames.</p>
+          <!-- Knight Crate -->
+          <div class="bg-slate-900 border border-brand-500/30 rounded-2xl p-6 flex flex-col justify-between hover:border-brand-500/50 transition relative overflow-hidden shadow-lg shadow-brand-500/5">
+            <div class="absolute top-3 right-3 text-[10px] font-bold bg-brand-500/20 text-brand-400 px-2 py-0.5 rounded-full border border-brand-500/30 uppercase">
+              Popular
             </div>
-            <div class="mt-6 pt-4 border-t border-slate-800">
-              <button onclick="openCrate('crate_knight', 3500)" class="w-full py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl text-sm">
-                3,500 ZC
+            <div class="text-center space-y-3">
+              <div class="w-20 h-20 mx-auto rounded-2xl bg-slate-800 border-2 border-brand-500/50 flex items-center justify-center text-4xl shadow-inner">
+                ♞
+              </div>
+              <h3 class="text-lg font-black text-slate-100">Knight Tactical Crate</h3>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Advanced drops featuring custom board finishes and rare avatar frames.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-800/80">
+              <button onclick="openCrate('crate_knight', 3500)" class="w-full py-3 bg-brand-600 hover:bg-brand-500 text-white font-black rounded-xl shadow-lg shadow-brand-600/20 transition flex items-center justify-center gap-2 text-sm">
+                <span>🪙</span><span>3,500 ZC</span>
               </button>
             </div>
           </div>
 
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
-            <div class="text-center space-y-2">
-              <div class="text-4xl mb-2">👑</div>
+          <!-- Grandmaster Crate -->
+          <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 flex flex-col justify-between hover:border-amber-500/50 transition relative overflow-hidden shadow-lg shadow-amber-500/5">
+            <div class="absolute top-3 right-3 text-[10px] font-bold bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full border border-amber-500/30 uppercase">
+              Elite
+            </div>
+            <div class="text-center space-y-3">
+              <div class="w-20 h-20 mx-auto rounded-2xl bg-slate-800 border-2 border-amber-500/50 flex items-center justify-center text-4xl shadow-inner">
+                👑
+              </div>
               <h3 class="text-lg font-black text-slate-100">Grandmaster Crate</h3>
-              <p class="text-xs text-slate-400">Elite icons and exclusive board themes.</p>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Legendary vault with animated frames, elite icons, and exclusive board themes.
+              </p>
             </div>
-            <div class="mt-6 pt-4 border-t border-slate-800">
-              <button onclick="openCrate('crate_gm', 10000)" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-sm">
-                10,000 ZC
+            <div class="mt-6 pt-4 border-t border-slate-800/80">
+              <button onclick="openCrate('crate_gm', 10000)" class="w-full py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black rounded-xl shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2 text-sm">
+                <span>🪙</span><span>10,000 ZC</span>
               </button>
             </div>
           </div>
 
         </div>
       </div>
+
     </section>
 
     <!-- Crate Modal -->
     <div id="crate-modal" class="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4 hidden">
-      <div class="max-w-xl w-full bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center space-y-6">
-        <h3 class="text-xl font-black text-slate-100">Unboxing Crate...</h3>
+      <div class="max-w-xl w-full bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center space-y-6 shadow-2xl relative">
+        <h3 id="crate-modal-title" class="text-xl font-black text-slate-100">Unboxing Crate...</h3>
+        
         <div class="relative w-full h-32 bg-slate-950 border-2 border-slate-800 rounded-xl overflow-hidden flex items-center">
-          <div class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-1 bg-amber-400 z-30"></div>
+          <div class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-1 bg-amber-400 z-30 shadow-[0_0_8px_#fbbf24]"></div>
           <div id="spinner-track" class="flex gap-3 absolute left-0 top-0 bottom-0 items-center px-4 transition-transform ease-out" style="transform: translateX(0px);"></div>
         </div>
+
         <div id="crate-reward-reveal" class="hidden space-y-3">
           <div class="text-xs uppercase font-bold text-amber-400">Item Unlocked</div>
           <div id="crate-reward-name" class="text-2xl font-black text-slate-100">Item Name</div>
-          <button id="btn-crate-claim" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl text-sm">
+          <button id="btn-crate-claim" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl transition text-sm">
             Collect Reward
           </button>
         </div>
       </div>
     </div>
 
-    <!-- TAB 4: PROFILE -->
+    <!-- TAB 4: PROFILE & WARDROBE STUDIO -->
     <section id="tab-profile" class="tab-pane hidden space-y-6">
+      
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col sm:flex-row items-center gap-6">
-        <div id="profile-preview-avatar" class="w-20 h-20 rounded-full bg-slate-800 flex items-center justify-center text-3xl frame-default">
+        <div id="profile-preview-avatar" class="w-24 h-24 rounded-full bg-slate-800 flex items-center justify-center text-4xl frame-default">
           👤
         </div>
         <div class="text-center sm:text-left space-y-1">
@@ -481,94 +569,123 @@
         </div>
       </div>
 
+      <!-- Wardrobe Studio -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
-        <h3 class="text-lg font-bold text-slate-100">Inventory & Equipment</h3>
+        <div>
+          <h3 class="text-lg font-bold text-slate-100">Tactical Wardrobe & Equipment</h3>
+          <p class="text-xs text-slate-400">Equip your unlocked cosmetics to showcase across games and leaderboards.</p>
+        </div>
+
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
           <div class="space-y-3">
             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Board Themes</h4>
             <div id="inventory-themes" class="space-y-2"></div>
           </div>
+
           <div class="space-y-3">
             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Avatar Frames</h4>
             <div id="inventory-frames" class="space-y-2"></div>
           </div>
+
           <div class="space-y-3">
             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Profile Icons</h4>
             <div id="inventory-icons" class="space-y-2"></div>
           </div>
+
           <div class="space-y-3">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Nametags</h4>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Custom Titles</h4>
             <div id="inventory-nametags" class="space-y-2"></div>
           </div>
         </div>
       </div>
+
     </section>
 
     <!-- TAB 5: FRIENDS -->
     <section id="tab-friends" class="tab-pane hidden max-w-4xl mx-auto space-y-6">
+      
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-        <h2 class="text-xl font-black text-slate-100">Friends</h2>
+        <div>
+          <h2 class="text-xl font-black text-slate-100">Friends & Network</h2>
+          <p class="text-xs text-slate-400 mt-1">Connect with players, see their online status, and send 1v1 challenges.</p>
+        </div>
+
         <form id="form-add-friend" class="flex gap-2">
           <input type="text" id="input-friend-username" placeholder="Enter player username..." required class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-brand-500">
           <button type="submit" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl text-sm transition">
             Add Friend
           </button>
         </form>
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center gap-2.5 text-xs text-slate-400">
+
+        <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 flex items-center gap-2.5 text-xs text-slate-400">
           <span class="text-amber-400 text-sm">💡</span>
-          <span>Tip: Check the <strong>Leaderboard</strong> tab to find active player usernames!</span>
+          <span>Tip: Want to add players? Check the <strong>Leaderboard</strong> tab to find active player usernames!</span>
         </div>
       </div>
 
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
         <h3 class="font-bold text-sm text-slate-200 mb-4">Your Friends</h3>
         <div id="friends-list-container" class="space-y-2">
-          <div class="text-center py-6 text-xs text-slate-500">No friends added yet.</div>
+          <div class="text-center py-8 text-xs text-slate-500">No friends added yet. Add players by username above!</div>
         </div>
       </div>
+
     </section>
 
-    <!-- TAB 6: LEADERBOARD -->
+    <!-- TAB 6: TOP 50 LEADERBOARD -->
     <section id="tab-leaderboard" class="tab-pane hidden max-w-4xl mx-auto space-y-6">
+      
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xl font-black text-slate-100">Top 50 Leaderboard</h2>
-          <button onclick="loadLeaderboard()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg border border-slate-700 transition">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-black text-slate-100 flex items-center gap-2">
+              <span>🏆</span> Global Top 50 Leaderboard
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Ranked by tactical Elo rating across Z-Chess.</p>
+          </div>
+          <button onclick="loadLeaderboard()" class="self-start sm:self-auto px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg border border-slate-700 transition">
             Refresh
           </button>
         </div>
+
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs sm:text-sm">
             <thead>
-              <tr class="border-b border-slate-800 text-slate-400 font-semibold uppercase text-[10px]">
+              <tr class="border-b border-slate-800 text-slate-400 font-semibold uppercase text-[10px] tracking-wider">
                 <th class="py-3 px-3"># Rank</th>
                 <th class="py-3 px-3">Player</th>
                 <th class="py-3 px-3 text-right">Rating</th>
                 <th class="py-3 px-3 text-right">Coins</th>
               </tr>
             </thead>
-            <tbody id="leaderboard-table-body" class="divide-y divide-slate-800 font-mono text-slate-200">
+            <tbody id="leaderboard-table-body" class="divide-y divide-slate-800/60 font-mono text-slate-200">
               <tr>
-                <td colspan="4" class="py-6 text-center text-slate-500">Loading grandmasters...</td>
+                <td colspan="4" class="py-8 text-center text-slate-500 italic">Loading top grandmasters...</td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
+
     </section>
 
-    <!-- TAB 7: ADMIN -->
+    <!-- TAB 7: MASTER ADMIN PANEL -->
     <section id="tab-admin" class="tab-pane hidden max-w-4xl mx-auto space-y-6">
+      
       <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 space-y-6">
         <div class="flex items-center gap-3">
-          <div class="text-2xl">👑</div>
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl border border-amber-500/40">
+            👑
+          </div>
           <div>
             <h2 class="text-xl font-black text-slate-100">Master Admin Control Panel</h2>
-            <p class="text-xs text-amber-400 font-mono">zainisgo123@gmail.com</p>
+            <p class="text-xs text-amber-400 font-mono">Authenticated as zainisgo123@gmail.com</p>
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+          
+          <!-- Broadcast -->
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
             <h3 class="font-bold text-sm text-slate-200">Send Global Center Broadcast</h3>
             <textarea id="admin-broadcast-msg" rows="3" placeholder="Type announcement..." class="w-full bg-slate-900 border border-slate-800 rounded-lg p-3 text-xs text-slate-100 focus:outline-none focus:border-amber-400"></textarea>
@@ -582,6 +699,7 @@
             </div>
           </div>
 
+          <!-- Economy Modifier -->
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
             <h3 class="font-bold text-sm text-slate-200">Modify User Balance / Elo</h3>
             <input type="text" id="admin-target-user" placeholder="Target Username" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
@@ -593,24 +711,30 @@
               Apply Updates
             </button>
           </div>
+
         </div>
 
-        <div class="pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4">
+        <!-- System Controls -->
+        <div class="pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-4">
           <div class="flex items-center gap-3">
             <span class="text-xs text-slate-300 font-semibold">Maintenance Mode:</span>
             <button id="btn-toggle-maintenance" onclick="toggleMaintenanceMode()" class="px-4 py-1.5 bg-slate-800 text-slate-400 font-mono text-xs rounded-lg border border-slate-700">
               OFF
             </button>
           </div>
+          
           <button onclick="adminResetAllElos()" class="px-4 py-1.5 bg-rose-900/40 hover:bg-rose-900/60 text-rose-300 text-xs font-semibold rounded-lg border border-rose-800 transition">
             Reset All Users to 500 Elo
           </button>
         </div>
+
       </div>
+
     </section>
 
   </main>
 
+  <!-- JavaScript Logic -->
   <script>
     // 1. FIREBASE CONFIG
     const firebaseConfig = {
@@ -771,14 +895,15 @@
       const equippedFrame = userProfile.equipped.frame || 'frame-default';
       const equippedTag = COSMETICS_CATALOG.nametags.find(n => n.id === userProfile.equipped.nametag)?.tag || 'Member';
 
-      $('#user-avatar-badge').text(equippedIcon).attr('class', `w-7 h-7 rounded-full bg-slate-700 flex items-center justify-center text-xs ${equippedFrame}`);
+      $('#user-avatar-badge').text(equippedIcon).attr('class', `w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-sm ${equippedFrame}`);
+      $('#user-display-role').text(equippedTag);
 
       $('#profile-card-name').text(userProfile.username);
       $('#profile-card-email').text(userProfile.email);
       $('#profile-card-elo').text(userProfile.elo);
       $('#profile-card-coins').text(`${userProfile.coins.toLocaleString()} ZC`);
       $('#profile-card-tag').text(equippedTag);
-      $('#profile-preview-avatar').text(equippedIcon).attr('class', `w-20 h-20 rounded-full bg-slate-800 flex items-center justify-center text-3xl ${equippedFrame}`);
+      $('#profile-preview-avatar').text(equippedIcon).attr('class', `w-24 h-24 rounded-full bg-slate-800 flex items-center justify-center text-4xl ${equippedFrame}`);
 
       applyBoardTheme(userProfile.equipped.theme || 'theme-wood');
       renderInventoryStudio();
@@ -791,7 +916,7 @@
       $('#aiBoard, #arenaBoard').addClass(themeClass);
     }
 
-    // 3. TAB NAVIGATION
+    // 3. TOP TAB NAVIGATION
     function switchTab(tabId) {
       $('.nav-tab').removeClass('active');
       $(`.nav-tab[data-tab="${tabId}"]`).addClass('active');
@@ -853,7 +978,7 @@
     $('#btn-restart-ai').on('click', () => {
       aiGame.reset();
       aiBoard.start();
-      $('#ai-move-history').html('<div class="text-slate-500 italic">Drag or click pieces to begin.</div>');
+      $('#ai-move-history').html('<div class="text-slate-500 italic">Game restarted. Drag or click pieces to begin.</div>');
       updateAiStatus();
     });
 
@@ -905,7 +1030,7 @@
 
     function updateAiStatus() {
       if (aiGame.in_checkmate()) {
-        const winner = aiGame.turn() === 'w' ? 'Z-Bot AI' : 'You';
+        const winner = aiGame.turn() === 'w' ? 'Z-Bot AI (Black)' : 'You (White)';
         $('#ai-status-text').text(`Checkmate! ${winner} wins!`);
         if (aiGame.turn() === 'b') {
           confetti({ particleCount: 80, spread: 60 });
@@ -1077,7 +1202,7 @@
 
       db.ref(`room_chats/${code}`).limitToLast(25).on('child_added', (snap) => {
         const msg = snap.val();
-        $('#arena-chat-box').append(`<div><span class="font-bold text-slate-300">${msg.sender}:</span> <span class="text-slate-400">${msg.text}</span></div>`);
+        $('#arena-chat-box').append(`<div><span class="font-bold text-slate-300 font-mono">${msg.sender}:</span> <span class="text-slate-400">${msg.text}</span></div>`);
         $('#arena-chat-box').scrollTop($('#arena-chat-box')[0].scrollHeight);
       });
     }
@@ -1166,8 +1291,8 @@
         wheelCtx.rotate(sectorAngle + arc / 2);
         wheelCtx.textAlign = 'right';
         wheelCtx.fillStyle = '#f8fafc';
-        wheelCtx.font = 'bold 11px monospace';
-        wheelCtx.fillText(WHEEL_SECTORS[i].label, radius - 16, 4);
+        wheelCtx.font = 'bold 12px monospace';
+        wheelCtx.fillText(WHEEL_SECTORS[i].label, radius - 20, 4);
         wheelCtx.restore();
       }
     }
@@ -1181,10 +1306,10 @@
         const h = Math.floor(rem / 3600000);
         const m = Math.floor((rem % 3600000) / 60000);
         $('#btn-spin-wheel').prop('disabled', true).addClass('opacity-50 cursor-not-allowed');
-        $('#wheel-cooldown-text').text(`Next spin in ${h}h ${m}m`);
+        $('#wheel-cooldown-text').text(`⏳ Next free spin available in ${h}h ${m}m`);
       } else {
         $('#btn-spin-wheel').prop('disabled', false).removeClass('opacity-50 cursor-not-allowed');
-        $('#wheel-cooldown-text').text('Daily Spin Available');
+        $('#wheel-cooldown-text').text('✨ Daily Spin is Available Now!');
       }
     }
 
@@ -1220,17 +1345,17 @@
           awardCoins(WHEEL_SECTORS[winningIndex].value);
           db.ref(`users/${currentUser.uid}`).update({ lastDailySpin: Date.now() });
           confetti({ particleCount: 70, spread: 70 });
-          alert(`You won ${WHEEL_SECTORS[winningIndex].value} Coins (ZC)!`);
+          alert(`🎉 You won ${WHEEL_SECTORS[winningIndex].value} Coins (ZC)!`);
           updateWheelCooldownTimer();
         }
       }
       requestAnimationFrame(animateSpin);
     });
 
-    // 7. CRATES
+    // 7. CRATE UNBOXING (Blackout-Free)
     function openCrate(crateId, price) {
       if (!userProfile) return;
-      if (userProfile.coins < price) return alert(`Need ${price.toLocaleString()} ZC.`);
+      if (userProfile.coins < price) return alert(`Insufficient Coins. You need ${price.toLocaleString()} ZC.`);
       awardCoins(-price);
 
       let drops = [];
@@ -1266,9 +1391,9 @@
       track.empty();
 
       for (let i = 0; i < 35; i++) {
-        track.append(`<div class="flex-shrink-0 w-28 h-24 bg-slate-900 border border-slate-800 rounded-lg flex flex-col items-center justify-center p-2 text-center"><span class="text-2xl mb-1">🎁</span><span class="text-[10px] text-slate-400">Drop</span></div>`);
+        track.append(`<div class="flex-shrink-0 w-28 h-24 bg-slate-900 border border-slate-800 rounded-lg flex flex-col items-center justify-center p-2 text-center"><span class="text-2xl mb-1">🎁</span><span class="text-[10px] font-bold text-slate-300">Drop</span></div>`);
       }
-      track.children().eq(30).html(`<span class="text-2xl mb-1">⭐</span><span class="text-[10px] font-bold text-amber-400">${won.name}</span>`);
+      track.children().eq(30).html(`<span class="text-2xl mb-1">⭐</span><span class="text-[10px] font-bold text-amber-400 truncate w-full">${won.name}</span>`);
 
       void track[0].offsetWidth;
       const targetOffset = -(30 * 124) + (modal.find('.relative').width() / 2) - 62;
@@ -1302,8 +1427,11 @@
           const isEquipped = (userProfile.equipped[cat.slice(0, -1)] || userProfile.equipped[cat]) === item.id;
           c.append(`
             <div class="p-2.5 rounded-xl border ${isEquipped ? 'border-brand-500 bg-brand-500/10' : 'border-slate-800 bg-slate-950'} flex items-center justify-between text-xs">
-              <span class="font-bold text-slate-200">${item.name}</span>
-              ${isUnlocked ? `<button onclick="equipCosmetic('${cat}', '${item.id}')" class="px-2.5 py-1 rounded-lg ${isEquipped ? 'bg-slate-800 text-slate-400' : 'bg-brand-600 text-white'} text-[10px] font-bold">${isEquipped ? 'Equipped' : 'Equip'}</button>` : '<span class="text-slate-600">🔒</span>'}
+              <div>
+                <div class="font-bold text-slate-200">${item.name}</div>
+                <div class="text-[10px] text-slate-500">${isUnlocked ? (isEquipped ? 'Equipped' : 'Unlocked') : 'Locked'}</div>
+              </div>
+              ${isUnlocked ? `<button onclick="equipCosmetic('${cat}', '${item.id}')" class="px-2.5 py-1 rounded-lg ${isEquipped ? 'bg-slate-800 text-slate-400' : 'bg-brand-600 hover:bg-brand-500 text-white'} text-[10px] font-bold transition">${isEquipped ? 'Equipped' : 'Equip'}</button>` : '<span class="text-slate-600 text-xs">🔒</span>'}
             </div>
           `);
         });
@@ -1339,17 +1467,21 @@
       db.ref(`friends/${currentUser.uid}`).on('value', (snap) => {
         const friends = snap.val();
         const c = $('#friends-list-container').empty();
-        if (!friends) return c.html('<div class="text-center py-6 text-xs text-slate-500">No friends added yet.</div>');
+        if (!friends) return c.html('<div class="text-center py-8 text-xs text-slate-500">No friends added yet.</div>');
         Object.keys(friends).forEach(async (fUid) => {
           const uSnap = await db.ref(`users/${fUid}`).once('value');
           const uData = uSnap.val() || {};
+          const fIcon = COSMETICS_CATALOG.icons.find(i => i.id === uData.equipped?.icon)?.icon || '👤';
           c.append(`
             <div class="p-3 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between">
-              <div>
-                <div class="font-bold text-xs text-slate-200">${friends[fUid].username}</div>
-                <div class="text-[10px] text-brand-400 font-mono">${uData.elo || 500} Elo</div>
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-sm ${uData.equipped?.frame || 'frame-default'}">${fIcon}</div>
+                <div>
+                  <div class="font-bold text-xs text-slate-200">${friends[fUid].username}</div>
+                  <div class="text-[10px] text-brand-400 font-mono">${uData.elo || 500} Elo</div>
+                </div>
               </div>
-              <button onclick="switchTab('tab-arena')" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg text-slate-200 border border-slate-700 transition">Challenge</button>
+              <button onclick="switchTab('tab-arena'); $('#btn-create-room').click();" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg text-slate-200 border border-slate-700 transition">Challenge</button>
             </div>
           `);
         });
@@ -1357,17 +1489,26 @@
     }
 
     function loadLeaderboard() {
-      const tbody = $('#leaderboard-table-body').html('<tr><td colspan="4" class="py-6 text-center text-slate-500">Loading grandmasters...</td></tr>');
+      const tbody = $('#leaderboard-table-body').html('<tr><td colspan="4" class="py-8 text-center text-slate-500 italic">Refreshing grandmasters...</td></tr>');
       db.ref('users').orderByChild('elo').limitToLast(50).once('value', (snap) => {
         const users = [];
         snap.forEach(c => users.push(c.val()));
         users.reverse();
         tbody.empty();
         users.forEach((u, i) => {
+          const rank = i + 1;
+          const rankBadge = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+          const icon = COSMETICS_CATALOG.icons.find(ic => ic.id === u.equipped?.icon)?.icon || '👤';
           tbody.append(`
             <tr class="hover:bg-slate-800/40 transition">
-              <td class="py-3 px-3 font-bold text-slate-400">#${i + 1}</td>
-              <td class="py-3 px-3 font-bold text-slate-200">${u.username}</td>
+              <td class="py-3 px-3 font-bold ${rank <= 3 ? 'text-amber-400 text-base' : 'text-slate-400'}">${rankBadge}</td>
+              <td class="py-3 px-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center text-xs ${u.equipped?.frame || 'frame-default'}">${icon}</span>
+                  <span class="font-bold text-slate-200">${u.username}</span>
+                  ${u.email === MASTER_ADMIN_EMAIL ? '<span class="text-[9px] bg-amber-500/20 text-amber-400 px-1 py-0.2 rounded font-bold">ADMIN</span>' : ''}
+                </div>
+              </td>
               <td class="py-3 px-3 text-right font-bold text-brand-400 font-mono">${u.elo || 500}</td>
               <td class="py-3 px-3 text-right text-amber-400 font-mono">${(u.coins || 0).toLocaleString()}</td>
             </tr>

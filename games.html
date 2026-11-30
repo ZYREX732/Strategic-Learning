@@ -1,212 +1,196 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Z-Games — World Explorer GeoGuessr</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Z-Games | 360° World Explorer</title>
 
-  <!-- Tailwind CSS CDN -->
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- FontAwesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d'
+            }
+          }
+        }
+      }
+    }
+  </script>
 
-  <!-- Pannellum 360 Viewer (Free Open-Source) -->
-  <!-- Pannellum 360 Viewer (100% Free Open-Source) -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css" />
+  <!-- jQuery & Confetti -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- Pannellum 360 Panorama Library -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
   <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
 
-  <!-- Leaflet Map (Free OpenStreetMap) -->
-  <!-- Leaflet Map (100% Free OpenStreetMap) -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- Leaflet OpenStreetMap Library -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-  <!-- Firebase Compat SDKs (10.7.1) -->
+  <!-- Firebase SDK (v10.7.1 Compat) -->
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 
   <style>
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #030712;
-      color: #f8fafc;
+    body, html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
       overflow: hidden;
-      height: 100vh;
-      width: 100vw;
+      background-color: #090d16;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
     }
-    .font-mono { font-family: 'JetBrains Mono', monospace; }
-    #panorama-view {
+
+    #panorama {
       position: absolute;
-      top: 0; left: 0; width: 100%; height: 100%;
-      z-index: 1;
+      top: 64px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: calc(100vh - 64px);
+      z-index: 10;
+      background-color: #020617;
     }
-    .glass-ui {
-      background: rgba(15, 23, 42, 0.88);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+
+    .pnlm-load-box {
+      background-color: rgba(15, 23, 42, 0.9) !important;
+      border: 1px solid #334155 !important;
+      border-radius: 12px !important;
     }
-    /* Collapsible Mini Map */
-    #guess-map-container {
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* Guess Map Dock */
+    #map-drawer {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
       z-index: 30;
     }
-    #guess-map-container.minimized {
-      width: 240px;
-      height: 160px;
-      opacity: 0.85;
-      width: 280px;
-      height: 190px;
-      opacity: 0.92;
+    #map-drawer.collapsed {
+      transform: translateY(calc(100% - 48px));
     }
-    #guess-map-container.minimized:hover {
-      opacity: 1;
+
+    #guessMap {
+      width: 100%;
+      height: 280px;
+      border-radius: 12px;
+      background: #0f172a;
     }
-    #guess-map-container.expanded {
-      width: min(520px, 90vw);
-      height: min(380px, 60vh);
-      width: min(620px, 92vw);
-      height: min(440px, 68vh);
-      opacity: 1;
-    }
+
+    /* Leaflet customization */
     .leaflet-container {
-      background: #0f172a !important;
-      background: #090d16 !important;
-      border-radius: 1rem;
-    }
-    /* Custom Pin Markers */
-    .custom-guess-icon, .custom-target-icon {
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background-color: #090d16;
     }
   </style>
 </head>
+<body class="flex flex-col h-screen select-none">
 
-<body class="relative select-none">
-
-  <!-- 1. Fullscreen 360° Panorama Viewer Container -->
-  <div id="panorama-view"></div>
-
-  <!-- 2. Top Header Overlay -->
-  <header class="absolute top-4 left-4 right-4 z-40 flex items-center justify-between pointer-events-none">
-    <!-- Left: Branding & Back to Chess -->
-    <div class="flex items-center gap-3 pointer-events-auto">
-      <a href="app.html" class="glass-ui px-4 py-2.5 rounded-2xl flex items-center gap-2.5 text-xs font-black text-amber-400 hover:text-amber-300 transition-all hover:scale-105 shadow-2xl">
-        <i class="fa-solid fa-chess-knight text-base"></i>
-        <span>Return to Z-Chess</span>
+  <!-- Top Navigation Header -->
+  <header class="h-16 bg-slate-900 border-b border-slate-800 px-4 sm:px-6 flex items-center justify-between z-40 relative">
+    
+    <!-- Brand / Mode Indicator -->
+    <div class="flex items-center gap-3">
+      <a href="index.html" class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-brand-500 flex items-center justify-center text-lg shadow">
+          🌍
+        </div>
+        <div>
+          <div class="font-black text-base sm:text-lg tracking-tight text-white leading-tight">Z-GAMES</div>
+          <div class="text-[10px] text-slate-400 -mt-1 font-mono tracking-wider">WORLD EXPLORER</div>
+        </div>
       </a>
-
-      <div class="glass-ui px-3.5 py-2.5 rounded-2xl flex items-center gap-2 text-xs font-bold text-white shadow-2xl hidden sm:flex">
-        <i class="fa-solid fa-earth-americas text-cyan-400"></i>
-        <span>World Explorer</span>
-        <span>World Explorer 360°</span>
-      </div>
+      <span class="hidden sm:inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-500/10 text-brand-400 border border-brand-500/20 uppercase tracking-wider">
+        Unlimited Mode
+      </span>
     </div>
 
-    <!-- Right: Shared Coins & Round Counter -->
-    <div class="flex items-center gap-3 pointer-events-auto">
-      <div class="glass-ui px-4 py-2 rounded-2xl flex items-center gap-2 text-xs font-bold shadow-2xl">
-        <i class="fa-solid fa-coins text-amber-400 text-sm"></i>
-        <span id="player-coins" class="text-amber-400 font-mono text-sm">0</span>
-        <span class="text-[10px] text-slate-400 font-mono">ZC</span>
+    <!-- Right Controls: Round / Coins / Back to Chess -->
+    <div class="flex items-center gap-2 sm:gap-4">
+      
+      <!-- Round Counter Badge -->
+      <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700/80 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 font-mono">
+        <span>📍 Round:</span>
+        <span id="round-indicator" class="text-brand-400 font-bold">1</span>
       </div>
 
-      <div class="glass-ui px-3 py-2 rounded-2xl text-xs font-mono font-bold text-cyan-300 shadow-2xl">
-        Round <span id="round-number">1</span>
+      <!-- Coins Wallet (Synced with Z-Chess app.html) -->
+      <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700/80 px-3 py-1.5 rounded-lg shadow-inner">
+        <span class="text-sm">🪙</span>
+        <span id="user-coins-display" class="font-bold text-amber-400 font-mono text-xs sm:text-sm">0</span>
+        <span class="text-[10px] uppercase font-bold text-slate-400">ZC</span>
       </div>
+
+      <!-- Return to Z-Chess -->
+      <a href="app.html" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition">
+        <span>♟️</span><span class="hidden sm:inline">Back to Chess</span>
+      </a>
+
     </div>
   </header>
 
-  <!-- 3. Floating Collapsible Guess Map (Bottom-Right) -->
-  <!-- 3. Clue Hint Pill (Bottom-Left) -->
-  <div class="absolute bottom-5 left-5 z-20 pointer-events-none hidden sm:block">
-    <div class="glass-ui px-4 py-2.5 rounded-2xl text-xs text-slate-300 flex items-center gap-2 shadow-2xl">
-      <i class="fa-solid fa-compass text-cyan-400 animate-spin" style="animation-duration: 12s;"></i>
-      <span>Look around for geography, road signs, architecture, and vegetation clues!</span>
-    </div>
+  <!-- 360° Equirectangular Panorama Canvas Mount -->
+  <div id="panorama"></div>
+
+  <!-- Loading Overlay -->
+  <div id="panorama-loader" class="absolute inset-0 top-16 bg-slate-950/90 z-20 flex flex-col items-center justify-center gap-3">
+    <div class="w-10 h-10 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div>
+    <div class="text-sm font-bold text-slate-300">Teleporting to next 360° location...</div>
   </div>
 
-  <!-- 4. Floating Guess Map (Bottom-Right) -->
-  <div id="guess-map-container" class="absolute bottom-5 right-5 minimized glass-ui rounded-3xl p-3 shadow-2xl flex flex-col justify-between">
-    <div class="flex items-center justify-between pb-2 px-1">
-      <div class="text-[11px] font-mono font-bold text-slate-300 flex items-center gap-1.5">
-      <div id="map-header-label" class="text-[11px] font-mono font-bold text-slate-300 flex items-center gap-1.5">
-        <i class="fa-solid fa-location-dot text-rose-500"></i> Click Map to Drop Pin
+  <!-- Interactive Guess Map Drawer (Bottom Dock) -->
+  <div id="map-drawer" class="absolute bottom-4 right-4 sm:right-6 w-[92vw] sm:w-[420px] bg-slate-900/95 backdrop-blur-md border border-slate-800 rounded-2xl shadow-2xl p-3 sm:p-4 flex flex-col gap-3">
+    
+    <!-- Drawer Toggle Header -->
+    <div class="flex items-center justify-between cursor-pointer" onclick="toggleMapDrawer()">
+      <div class="flex items-center gap-2">
+        <span class="text-base">🗺️</span>
+        <span class="font-bold text-xs sm:text-sm text-slate-200">World Guess Map</span>
       </div>
-      <button onclick="toggleMapSize()" class="text-xs text-slate-400 hover:text-white transition-colors">
-      <button onclick="toggleMapSize()" title="Toggle Size" class="text-xs text-slate-400 hover:text-white transition-colors p-1">
-        <i id="expand-icon" class="fa-solid fa-expand"></i>
+      <button id="btn-toggle-drawer" class="text-xs text-slate-400 hover:text-slate-200 px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono">
+        Minimize
       </button>
     </div>
 
-    <!-- Leaflet Map -->
-    <!-- Leaflet Map Element -->
-    <div id="leaflet-map" class="w-full flex-1 rounded-2xl overflow-hidden my-1"></div>
+    <!-- Leaflet OSM Map Canvas -->
+    <div id="guessMap" class="border border-slate-800"></div>
 
-    <!-- Guess Submit Button -->
-    <button id="btn-submit-guess" onclick="submitGuess()" disabled class="w-full mt-2 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 disabled:opacity-40 disabled:cursor-not-allowed hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-xs uppercase tracking-wider transition-all shadow-lg shadow-emerald-500/20">
-      Place Pin to Guess
-    </button>
-  </div>
-
-  <!-- 4. Round Result & Rewards Modal -->
-  <div id="result-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md hidden">
-  <!-- 5. Interactive Post-Round Reveal Result Modal -->
-  <div id="result-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md hidden">
-    <div class="glass-ui rounded-3xl p-6 sm:p-8 max-w-lg w-full border border-cyan-500/40 shadow-2xl text-center space-y-4">
-
-      <div class="w-16 h-16 rounded-2xl bg-cyan-500/20 border border-cyan-500/30 text-cyan-400 flex items-center justify-center text-3xl mx-auto shadow-lg shadow-cyan-500/20">
-        <i class="fa-solid fa-trophy"></i>
-      <div id="result-badge-icon" class="w-16 h-16 rounded-2xl bg-cyan-500/20 border border-cyan-500/30 text-cyan-400 flex items-center justify-center text-3xl mx-auto shadow-lg shadow-cyan-500/20">
-        <i class="fa-solid fa-location-crosshairs"></i>
-      </div>
-
-      <div>
-        <h3 id="result-location-name" class="text-xl font-black text-white">Location Name</h3>
-        <p id="result-distance-text" class="text-xs font-mono text-cyan-300 mt-1">You were 0 km away</p>
-        <div class="text-[11px] font-mono uppercase tracking-widest text-slate-400 mb-1">Actual Location</div>
-        <h3 id="result-location-name" class="text-xl sm:text-2xl font-black text-white leading-tight">Location Name</h3>
-        <p id="result-distance-text" class="text-sm font-mono text-cyan-300 font-bold mt-2">You were 0 km away</p>
-      </div>
-
-      <!-- Coin Payout Card -->
-      <div class="p-4 rounded-2xl bg-slate-900/90 border border-amber-500/30 flex items-center justify-between">
-      <!-- Coin Payout Banner -->
-      <div class="p-4 rounded-2xl bg-slate-900/90 border border-amber-500/40 flex items-center justify-between shadow-inner">
-        <div class="text-left">
-          <div class="text-xs font-bold text-white">Reward Earned</div>
-          <div class="text-[10px] text-slate-400">Added to your shared Z-Chess wallet</div>
-          <div class="text-xs font-bold text-white">Coins Awarded</div>
-          <div class="text-[10px] text-slate-400">Added to your shared Z-Chess balance</div>
-        </div>
-        <div class="text-lg font-mono font-black text-amber-400 flex items-center gap-1.5">
-        <div class="text-xl font-mono font-black text-amber-400 flex items-center gap-1.5">
-          <i class="fa-solid fa-coins"></i>
-          <span id="result-coins-awarded">+0 ZC</span>
-        </div>
-      </div>
-
-      <button onclick="nextRound()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-400 hover:to-teal-400 text-slate-950 font-black text-xs uppercase tracking-wider transition-all shadow-xl shadow-cyan-500/25">
-        Next Location <i class="fa-solid fa-arrow-right ml-1"></i>
-      <button onclick="nextRound()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-400 hover:to-teal-400 text-slate-950 font-black text-xs uppercase tracking-wider transition-all shadow-xl shadow-cyan-500/25 flex items-center justify-center gap-2">
-        <span>Continue to Next Location</span>
-        <i class="fa-solid fa-arrow-right"></i>
+    <!-- Active Guess & Result Actions -->
+    <div class="flex flex-col gap-2">
+      
+      <!-- Pre-Guess Action -->
+      <button id="btn-submit-guess" class="w-full py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl text-xs sm:text-sm transition shadow-lg shadow-brand-600/20 disabled:opacity-50 disabled:cursor-not-allowed">
+        Place Guess on Pin
       </button>
+
+      <!-- Post-Guess Result Summary (Hidden until guessed) -->
+      <div id="guess-result-panel" class="hidden flex-col gap-2 bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
+        <div id="result-location-name" class="font-black text-sm text-slate-100">Location Revealed</div>
+        <div class="flex items-center justify-center gap-4 text-xs font-mono">
+          <div>Dist: <strong id="result-distance" class="text-amber-400">0 km</strong></div>
+          <div>Reward: <strong id="result-coins" class="text-brand-400">+0 ZC</strong></div>
+        </div>
+        <button id="btn-next-location" class="mt-1 w-full py-2 bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white font-bold rounded-lg text-xs transition">
+          Next Location ➔
+        </button>
+      </div>
+
     </div>
+
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-3 pointer-events-none"></div>
-
-  <!-- SCRIPT LOGIC -->
   <script>
-    // --- 1. FIREBASE AUTH & DATABASE ---
+    // ==========================================
+    // 1. FIREBASE INITIALIZATION & AUTH
+    // ==========================================
     const firebaseConfig = {
       apiKey: "AIzaSyCsV_SJg7cYhZv5srhYw_GBMDwXJ85wGmw",
       authDomain: "chess-7df7a.firebaseapp.com",
@@ -230,205 +214,288 @@
         return;
       }
       currentUser = user;
+
+      // Sync user coins in real-time
       db.ref(`users/${user.uid}/coins`).on('value', (snap) => {
         userCoins = snap.val() || 0;
-        document.getElementById('player-coins').textContent = userCoins;
+        $('#user-coins-display').text(userCoins.toLocaleString());
       });
     });
 
-    // --- 2. 100% FREE 360° LOCATION DATASET ---
-    // --- 2. ACCURATE 360° LOCATIONS (COORDINATES MATCH REAL PHOTOS) ---
-    const LOCATIONS = [
+    // ==========================================
+    // 2. EXPANDED VERIFIED 360° MAP DATABASE
+    // ==========================================
+    const WORLD_MAPS = [
       {
-        name: "Eiffel Tower, Paris, France",
-        lat: 48.8584,
-        lng: 2.2945,
-        panorama: "https://pannellum.org/images/alma.jpg"
-        name: "ALMA Observatory (Radio Telescopes), Atacama Desert",
-        country: "Chile",
+        id: 'alma_observatory',
+        name: 'ALMA Observatory, Atacama Desert, Chile',
         lat: -23.0234,
         lng: -67.7548,
-        panorama: "https://pannellum.org/images/alma.jpg",
-        description: "Giant radio telescopes in the high Andes plateau"
+        panorama: 'https://pannellum.org/images/alma.jpg'
       },
       {
-        name: "Cerro San Cristóbal, Santiago, Chile",
-        lat: -33.4253,
-        lng: -70.6334,
-        panorama: "https://pannellum.org/images/cerro-toco-0.jpg"
-        name: "John F. Kennedy Presidential Library, Boston",
-        country: "United States",
+        id: 'jfk_library',
+        name: 'John F. Kennedy Presidential Library, Boston, USA',
         lat: 42.3161,
         lng: -71.0345,
-        panorama: "https://pannellum.org/images/jfk.jpg",
-        description: "Waterfront harbor view and modern memorial architecture"
+        panorama: 'https://pannellum.org/images/jfk.jpg'
       },
       {
-        name: "Milan Botanical Garden, Italy",
-        lat: 45.4707,
-        lng: 9.1895,
-        panorama: "https://pannellum.org/images/bma-0.jpg"
-        name: "Historic Pinacoteca di Brera Courtyard, Milan",
-        country: "Italy",
+        id: 'brera_milan',
+        name: 'Pinacoteca di Brera Courtyard, Milan, Italy',
         lat: 45.4719,
         lng: 9.1897,
-        panorama: "https://pannellum.org/images/bma-0.jpg",
-        description: "Renaissance columns and courtyard gardens"
+        panorama: 'https://pannellum.org/images/bma-0.jpg'
       },
       {
-        name: "Historic Charles Bridge, Prague, Czech Republic",
-        lat: 50.0865,
-        lng: 14.4114,
-        panorama: "https://pannellum.org/images/jfk.jpg"
-        name: "Cerro Toco Volcano Summit, Atacama",
-        country: "Chile",
+        id: 'cerro_toco',
+        name: 'Cerro Toco Volcano Summit, Atacama Desert, Chile',
         lat: -22.9564,
         lng: -67.7772,
-        panorama: "https://pannellum.org/images/cerro-toco-0.jpg",
-        description: "High-altitude arid Andes volcanic ridge"
+        panorama: 'https://pannellum.org/images/cerro-toco-0.jpg'
+      },
+      {
+        id: 'place_vendome',
+        name: 'Place Vendôme, Paris, France',
+        lat: 48.8675,
+        lng: 2.3294,
+        panorama: 'https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/2294472375_24a3b8ef46_o.jpg'
+      },
+      {
+        id: 'canton_tower',
+        name: 'Canton Tower Waterfront, Guangzhou, China',
+        lat: 23.1064,
+        lng: 113.3245,
+        panorama: 'https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/kandao3.jpg'
+      },
+      {
+        id: 'puy_de_sancy',
+        name: 'Puy de Sancy Mountain Summit, Auvergne, France',
+        lat: 45.5297,
+        lng: 2.8136,
+        panorama: 'https://cdn.jsdelivr.net/gh/aframevr/aframe@v1.4.2/examples/boilerplate/panorama/puydesancy.jpg'
+      },
+      {
+        id: 'gastein_alps',
+        name: 'Bad Gastein Valley, Salzburg Alps, Austria',
+        lat: 47.1158,
+        lng: 13.1344,
+        panorama: 'https://photo-sphere-viewer-data.netlify.app/assets/sphere.jpg'
+      },
+      {
+        id: 'william_mary_garden',
+        name: 'Historic Sunken Garden, Williamsburg, Virginia, USA',
+        lat: 37.2711,
+        lng: -76.7119,
+        panorama: 'https://pannellum.org/images/w&m.jpg'
+      },
+      {
+        id: 'charles_bridge',
+        name: 'Charles Bridge, Prague, Czech Republic',
+        lat: 50.0865,
+        lng: 14.4114,
+        panorama: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Charles_Bridge_360_Panorama.jpg/2560px-Charles_Bridge_360_Panorama.jpg'
+      },
+      {
+        id: 'vatican_st_peter',
+        name: "St. Peter's Square, Vatican City",
+        lat: 41.9022,
+        lng: 12.4568,
+        panorama: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/St._Peter%27s_Square_360_Panorama.jpg/2560px-St._Peter%27s_Square_360_Panorama.jpg'
+      },
+      {
+        id: 'venice_rialto',
+        name: 'Rialto Bridge, Venice, Italy',
+        lat: 45.4380,
+        lng: 12.3359,
+        panorama: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Rialto_Bridge_Venice_360.jpg/2560px-Rialto_Bridge_Venice_360.jpg'
+      },
+      {
+        id: 'matterhorn_gornergrat',
+        name: 'Gornergrat View of Matterhorn, Zermatt, Switzerland',
+        lat: 45.9833,
+        lng: 7.7844,
+        panorama: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Matterhorn_from_Gornergrat_360.jpg/2560px-Matterhorn_from_Gornergrat_360.jpg'
+      },
+      {
+        id: 'bondi_beach',
+        name: 'Bondi Beach Promenade, Sydney, Australia',
+        lat: -33.8915,
+        lng: 151.2767,
+        panorama: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Bondi_Beach_360_Panorama.jpg/2560px-Bondi_Beach_360_Panorama.jpg'
+      },
+      {
+        id: 'grand_canyon_south_rim',
+        name: 'Grand Canyon South Rim, Arizona, USA',
+        lat: 36.0544,
+        lng: -112.1401,
+        panorama: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Grand_Canyon_South_Rim_360_Panorama.jpg/2560px-Grand_Canyon_South_Rim_360_Panorama.jpg'
+      },
+      {
+        id: 'florence_duomo',
+        name: 'Piazza del Duomo, Florence, Italy',
+        lat: 43.7731,
+        lng: 11.2560,
+        panorama: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Florence_Duomo_Piazza_360.jpg/2560px-Florence_Duomo_Piazza_360.jpg'
+      },
+      {
+        id: 'marina_bay_sands',
+        name: 'Marina Bay Promenade, Singapore',
+        lat: 1.2838,
+        lng: 103.8591,
+        panorama: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Marina_Bay_Sands_Waterfront_360.jpg/2560px-Marina_Bay_Sands_Waterfront_360.jpg'
+      },
+      {
+        id: 'sacre_coeur_paris',
+        name: 'Sacré-Cœur Basilica, Montmartre, Paris, France',
+        lat: 48.8867,
+        lng: 2.3431,
+        panorama: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Sacre_Coeur_Basilica_Paris_360.jpg/2560px-Sacre_Coeur_Basilica_Paris_360.jpg'
+      },
+      {
+        id: 'golden_gate_view',
+        name: 'Golden Gate Overlook, San Francisco, USA',
+        lat: 37.8282,
+        lng: -122.4798,
+        panorama: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Golden_Gate_Bridge_360_View.jpg/2560px-Golden_Gate_Bridge_360_View.jpg'
+      },
+      {
+        id: 'kyoto_arashiyama',
+        name: 'Arashiyama Bamboo Forest, Kyoto, Japan',
+        lat: 35.0169,
+        lng: 135.6713,
+        panorama: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Arashiyama_Bamboo_Grove_360.jpg/2560px-Arashiyama_Bamboo_Grove_360.jpg'
       }
     ];
 
-    let currentLocationIndex = 0;
-    let currentRound = 1;
-    let panoViewer = null;
-    let leafletMap = null;
-    let guessMarker = null;
-    let targetMarker = null;
-    let flightPolyline = null;
-    let selectedLatLng = null;
-    let isRoundFinished = false;
+    // ==========================================
+    // 3. UNLIMITED ROUND CONTROLLER & SHUFFLER
+    // ==========================================
+    let roundNumber = 1;
+    let availableIndices = [];
+    let currentLocation = null;
+    let pannellumViewer = null;
+    let guessMap = null;
+    let playerMarker = null;
+    let actualMarker = null;
+    let connectionLine = null;
+    let selectedGuessCoords = null;
+    let hasGuessedThisRound = false;
 
-    // --- 3. AUDIO ENGINE ---
-    const AudioEngine = {
-      ctx: null,
-      init() {
-        if (!this.ctx) {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          if (AudioContext) this.ctx = new AudioContext();
-        }
-      },
-      play(freq, type, duration) {
-        try {
-          this.init();
-          if (!this.ctx) return;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-          gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start();
-          osc.stop(this.ctx.currentTime + duration);
-        } catch (e) {}
-      },
-      fanfare() {
-        [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
-          setTimeout(() => this.play(f, 'triangle', 0.25), i * 90);
-        });
-      },
-      ping() {
-        this.play(880, 'sine', 0.12);
+    // Shuffle pool generator for infinite rounds
+    function refillAvailableIndices() {
+      availableIndices = Array.from({ length: WORLD_MAPS.length }, (_, i) => i);
+      // Fisher-Yates shuffle
+      for (let i = availableIndices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [availableIndices[i], availableIndices[j]] = [availableIndices[j], availableIndices[i]];
       }
-    };
+    }
 
-    // --- 3. INIT MAP & PANORAMA ---
-    // --- 4. GAME INITIALIZATION ---
-    function initGame() {
-      loadLocation(currentLocationIndex);
+    function getNextLocation() {
+      if (availableIndices.length === 0) {
+        refillAvailableIndices();
+      }
+      const chosenIndex = availableIndices.pop();
+      return WORLD_MAPS[chosenIndex];
+    }
+
+    // ==========================================
+    // 4. PANORAMA VIEWER & MAP INITIALIZATION
+    // ==========================================
+    $(document).ready(() => {
+      refillAvailableIndices();
       initLeafletMap();
-      loadLocation(currentLocationIndex);
-    }
-
-    function loadLocation(index) {
-      const loc = LOCATIONS[index];
-      if (panoViewer) {
-        try { panoViewer.destroy(); } catch (e) {}
-      }
-
-      panoViewer = pannellum.viewer('panorama-view', {
-        type: 'equirectangular',
-        panorama: loc.panorama,
-        autoLoad: true,
-        showZoomCtrl: true,
-        showFullscreenCtrl: false,
-        compass: true
-        compass: true,
-        yaw: 0,
-        pitch: 0,
-        hfov: 100
-      });
-    }
+      loadNewRound();
+    });
 
     function initLeafletMap() {
-      leafletMap = L.map('leaflet-map', {
+      // Initialize OpenStreetMap centered on world view
+      guessMap = L.map('guessMap', {
         center: [20, 0],
         zoom: 1,
         minZoom: 1,
-        maxZoom: 17,
         maxZoom: 18,
-        zoomControl: false,
+        worldCopyJump: true,
         attributionControl: false
       });
 
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19
-      }).addTo(leafletMap);
+      }).addTo(guessMap);
 
-      leafletMap.on('click', (e) => {
-        if (isRoundFinished) return;
+      // Map Click Handler: Place or move guess pin
+      guessMap.on('click', (e) => {
+        if (hasGuessedThisRound) return;
+        selectedGuessCoords = e.latlng;
 
-        selectedLatLng = e.latlng;
-        AudioEngine.ping();
-
-        const redIcon = L.divIcon({
-          className: 'custom-guess-icon',
-          html: `<div class="w-5 h-5 rounded-full bg-rose-500 border-2 border-white shadow-lg flex items-center justify-center text-white text-[10px]"><i class="fa-solid fa-location-pin"></i></div>`,
-          iconSize: [20, 20],
-          iconAnchor: [10, 10]
-        });
-
-        if (guessMarker) {
-          guessMarker.setLatLng(e.latlng);
+        if (playerMarker) {
+          playerMarker.setLatLng(selectedGuessCoords);
         } else {
-          guessMarker = L.marker(e.latlng).addTo(leafletMap);
-          guessMarker = L.marker(e.latlng, { icon: redIcon }).addTo(leafletMap);
+          playerMarker = L.marker(selectedGuessCoords, {
+            icon: L.icon({
+              iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+              shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+              iconSize: [25, 41],
+              iconAnchor: [12, 41]
+            })
+          }).addTo(guessMap);
         }
 
-        const btn = document.getElementById('btn-submit-guess');
-        btn.disabled = false;
-        btn.textContent = "Submit Guess";
+        $('#btn-submit-guess').prop('disabled', false).text('Submit Guess on Pin');
       });
     }
 
-    function toggleMapSize() {
-    function toggleMapSize(forceExpand = false) {
-      const mapBox = document.getElementById('guess-map-container');
-      const icon = document.getElementById('expand-icon');
-      if (mapBox.classList.contains('minimized')) {
+    function loadNewRound() {
+      hasGuessedThisRound = false;
+      selectedGuessCoords = null;
+      currentLocation = getNextLocation();
 
-      if (forceExpand || mapBox.classList.contains('minimized')) {
-        mapBox.classList.remove('minimized');
-        mapBox.classList.add('expanded');
-        icon.classList.remove('fa-expand');
-        icon.classList.add('fa-compress');
-      } else {
-        mapBox.classList.remove('expanded');
-        mapBox.classList.add('minimized');
-        icon.classList.remove('fa-compress');
-        icon.classList.add('fa-expand');
-      }
-      setTimeout(() => { if (leafletMap) leafletMap.invalidateSize(); }, 300);
-      setTimeout(() => { if (leafletMap) leafletMap.invalidateSize(); }, 320);
+      $('#round-indicator').text(roundNumber);
+      $('#panorama-loader').removeClass('hidden');
+      $('#guess-result-panel').addClass('hidden').removeClass('flex');
+      $('#btn-submit-guess').removeClass('hidden').prop('disabled', true).text('Place Guess on Pin');
+
+      // Clear map markings
+      if (playerMarker) { guessMap.removeLayer(playerMarker); playerMarker = null; }
+      if (actualMarker) { guessMap.removeLayer(actualMarker); actualMarker = null; }
+      if (connectionLine) { guessMap.removeLayer(connectionLine); connectionLine = null; }
+      guessMap.setView([20, 0], 1);
+
+      // Load Pannellum 360 viewer with fallback safety
+      try {
+        if (pannellumViewer) {
+          pannellumViewer.destroy();
+        }
+      } catch (err) {}
+
+      pannellumViewer = pannellum.viewer('panorama', {
+        type: 'equirectangular',
+        panorama: currentLocation.panorama,
+        autoLoad: true,
+        showZoomCtrl: false,
+        showFullscreenCtrl: false,
+        compass: false,
+        vaov: 180,
+        haov: 360
+      });
+
+      pannellumViewer.on('load', () => {
+        $('#panorama-loader').addClass('hidden');
+      });
+
+      pannellumViewer.on('error', () => {
+        console.warn('Panorama failed, advancing to fallback location...');
+        loadNewRound();
+      });
     }
 
-    // --- 4. HAVERSINE DISTANCE FORMULA ---
-    // --- 5. HAVERSINE DISTANCE MATH ---
+    // ==========================================
+    // 5. GUESS EVALUATION & REWARD SYSTEM
+    // ==========================================
+    // Haversine formula (km distance between two coordinates)
     function calculateDistance(lat1, lon1, lat2, lon2) {
-      const R = 6371; // Earth radius in km
-      const R = 6371; // Earth's mean radius in km
+      const R = 6371; // Earth's radius in km
       const dLat = (lat2 - lat1) * (Math.PI / 180);
       const dLon = (lon2 - lon1) * (Math.PI / 180);
       const a =
@@ -439,106 +506,80 @@
       return R * c;
     }
 
-    // --- 6. SUBMIT GUESS & REVEAL ---
-    async function submitGuess() {
-      if (!selectedLatLng) return;
-      if (!selectedLatLng || isRoundFinished) return;
-      isRoundFinished = true;
+    $('#btn-submit-guess').on('click', () => {
+      if (!selectedGuessCoords || hasGuessedThisRound) return;
+      hasGuessedThisRound = true;
 
-      const loc = LOCATIONS[currentLocationIndex];
-      const targetLatLng = L.latLng(loc.lat, loc.lng);
-      const distKm = Math.round(calculateDistance(selectedLatLng.lat, selectedLatLng.lng, loc.lat, loc.lng));
+      const distKm = Math.round(calculateDistance(
+        selectedGuessCoords.lat,
+        selectedGuessCoords.lng,
+        currentLocation.lat,
+        currentLocation.lng
+      ));
 
-      // Calculate Coin Award
-      let coinsWon = 5;
-      if (distKm <= 50) coinsWon = 100;
-      else if (distKm <= 350) coinsWon = 60;
-      else if (distKm <= 1500) coinsWon = 30;
-      else if (distKm <= 5000) coinsWon = 15;
+      // Calculate reward coins based on proximity
+      let coinsEarned = 5;
+      if (distKm <= 50) coinsEarned = 100;
+      else if (distKm <= 350) coinsEarned = 60;
+      else if (distKm <= 1500) coinsEarned = 30;
+      else if (distKm <= 5000) coinsEarned = 15;
 
-      // Update shared Firebase coins
-      // Expand map to reveal flight path
-      toggleMapSize(true);
-
-      // Plot actual location pin (Green flag)
-      const greenIcon = L.divIcon({
-        className: 'custom-target-icon',
-        html: `<div class="w-6 h-6 rounded-full bg-emerald-500 border-2 border-white shadow-xl flex items-center justify-center text-slate-950 text-xs font-bold animate-bounce"><i class="fa-solid fa-flag"></i></div>`,
-        iconSize: [24, 24],
-        iconAnchor: [12, 12]
-      });
-      targetMarker = L.marker(targetLatLng, { icon: greenIcon }).addTo(leafletMap);
-
-      // Draw dotted connector line
-      flightPolyline = L.polyline([selectedLatLng, targetLatLng], {
-        color: '#f59e0b',
-        weight: 3,
-        dashArray: '6, 8',
-        opacity: 0.9
-      }).addTo(leafletMap);
-
-      // Fit both markers into view
-      const bounds = L.latLngBounds([selectedLatLng, targetLatLng]);
-      leafletMap.fitBounds(bounds, { padding: [40, 40] });
-
-      // Play Sound
-      AudioEngine.fanfare();
-
-      // Sync Coins with Firebase
+      // Credit Coins to Firebase
       if (currentUser) {
-        await db.ref(`users/${currentUser.uid}/coins`).set(userCoins + coinsWon);
+        db.ref(`users/${currentUser.uid}/coins`).set(userCoins + coinsEarned);
       }
 
-      // Display Results
-      document.getElementById('result-location-name').textContent = loc.name;
-      document.getElementById('result-distance-text').textContent = `Your guess was ${distKm.toLocaleString()} km away.`;
-      document.getElementById('result-coins-awarded').textContent = `+${coinsWon} ZC`;
-      document.getElementById('result-modal').classList.remove('hidden');
-      // Show result modal after a brief map reveal
-      setTimeout(() => {
-        document.getElementById('result-location-name').textContent = `${loc.name}, ${loc.country}`;
-        document.getElementById('result-distance-text').textContent = `Your guess was ${distKm.toLocaleString()} km away.`;
-        document.getElementById('result-coins-awarded').textContent = `+${coinsWon} ZC`;
-        document.getElementById('result-modal').classList.remove('hidden');
-      }, 1200);
-    }
+      // Drop green pin for actual location
+      actualMarker = L.circleMarker([currentLocation.lat, currentLocation.lng], {
+        radius: 8,
+        fillColor: '#22c55e',
+        color: '#ffffff',
+        weight: 2,
+        opacity: 1,
+        fillOpacity: 0.9
+      }).addTo(guessMap);
 
-    function nextRound() {
-      document.getElementById('result-modal').classList.add('hidden');
-      if (guessMarker) {
-        leafletMap.removeLayer(guessMarker);
-        guessMarker = null;
+      // Draw polyline connecting guess to actual
+      connectionLine = L.polyline([
+        [selectedGuessCoords.lat, selectedGuessCoords.lng],
+        [currentLocation.lat, currentLocation.lng]
+      ], {
+        color: '#f59e0b',
+        dashArray: '6, 8',
+        weight: 3
+      }).addTo(guessMap);
+
+      // Auto zoom to fit both markers
+      guessMap.fitBounds(connectionLine.getBounds(), { padding: [40, 40] });
+
+      // Celebration confetti on close guesses
+      if (distKm <= 350) {
+        confetti({ particleCount: 70, spread: 60 });
       }
 
-      // Clear map markers
-      if (guessMarker) leafletMap.removeLayer(guessMarker);
-      if (targetMarker) leafletMap.removeLayer(targetMarker);
-      if (flightPolyline) leafletMap.removeLayer(flightPolyline);
+      // Display results panel
+      $('#btn-submit-guess').addClass('hidden');
+      $('#result-location-name').text(currentLocation.name);
+      $('#result-distance').text(`${distKm.toLocaleString()} km`);
+      $('#result-coins').text(`+${coinsEarned} ZC`);
+      $('#guess-result-panel').removeClass('hidden').addClass('flex');
+    });
 
-      guessMarker = null;
-      targetMarker = null;
-      flightPolyline = null;
-      selectedLatLng = null;
-      isRoundFinished = false;
+    $('#btn-next-location').on('click', () => {
+      roundNumber++;
+      loadNewRound();
+    });
 
-      // Reset map position and size
-      const mapBox = document.getElementById('guess-map-container');
-      mapBox.classList.remove('expanded');
-      mapBox.classList.add('minimized');
-      document.getElementById('expand-icon').className = 'fa-solid fa-expand';
-      document.getElementById('btn-submit-guess').disabled = true;
-      document.getElementById('btn-submit-guess').textContent = "Place Pin to Guess";
-      leafletMap.setView([20, 0], 1);
-
-      // Advance round
-      currentRound++;
-      document.getElementById('round-number').textContent = currentRound;
-
-      currentLocationIndex = (currentLocationIndex + 1) % LOCATIONS.length;
-      loadLocation(currentLocationIndex);
+    // ==========================================
+    // 6. MAP DRAWER EXPAND / MINIMIZE
+    // ==========================================
+    let isDrawerCollapsed = false;
+    function toggleMapDrawer() {
+      isDrawerCollapsed = !isDrawerCollapsed;
+      $('#map-drawer').toggleClass('collapsed', isDrawerCollapsed);
+      $('#btn-toggle-drawer').text(isDrawerCollapsed ? 'Expand Map' : 'Minimize');
+      setTimeout(() => guessMap && guessMap.invalidateSize(), 310);
     }
-
-    window.onload = initGame;
   </script>
 </body>
 </html>

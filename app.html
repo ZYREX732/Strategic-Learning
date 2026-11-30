@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Z-Chess | Grandmaster Tactical Client</title>
+  <title>Z-Chess</title>
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -14,17 +14,9 @@
         extend: {
           colors: {
             brand: {
-              50: '#f0fdf4',
               500: '#22c55e',
               600: '#16a34a',
-              700: '#15803d',
-              900: '#14532d',
-            },
-            dark: {
-              bg: '#090d16',
-              surface: '#0f172a',
-              card: '#1e293b',
-              border: '#334155'
+              700: '#15803d'
             }
           }
         }
@@ -39,31 +31,29 @@
   <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
-  <!-- Firebase SDK (v10.7.1 Compat) -->
+  <!-- Firebase Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 
   <style>
     body {
-      background-color: #090d16;
+      background-color: #0b0f19;
       color: #f8fafc;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
     }
     
-    /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #0f172a; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: #475569; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Top Navigation Tabs Styling */
+    /* Top Tabs */
     .nav-tab {
       color: #94a3b8;
       background: transparent;
-      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: all 0.2s ease;
     }
     .nav-tab:hover {
       color: #f8fafc;
@@ -76,112 +66,98 @@
       font-weight: 700;
     }
 
-    /* Board Visual Themes */
+    /* Themes */
     .theme-wood .white-1e1d7 { background-color: #f0d9b5 !important; color: #b58863; }
     .theme-wood .black-3c85d { background-color: #b58863 !important; color: #f0d9b5; }
-    
     .theme-obsidian .white-1e1d7 { background-color: #475569 !important; }
     .theme-obsidian .black-3c85d { background-color: #0f172a !important; }
-
     .theme-cyber .white-1e1d7 { background-color: #06b6d4 !important; }
     .theme-cyber .black-3c85d { background-color: #1e1b4b !important; }
-
     .theme-emerald .white-1e1d7 { background-color: #a7f3d0 !important; }
     .theme-emerald .black-3c85d { background-color: #047857 !important; }
-
     .theme-gold .white-1e1d7 { background-color: #fef08a !important; }
     .theme-gold .black-3c85d { background-color: #854d0e !important; }
 
-    /* Piece Highlight & Drag Styles */
-    .highlight-square {
-      box-shadow: inset 0 0 3px 3px #22c55e !important;
-    }
-    .highlight-move {
-      background: radial-gradient(rgba(34, 197, 94, 0.7) 19%, transparent 20%) !important;
-    }
+    /* Highlights */
+    .highlight-square { box-shadow: inset 0 0 3px 3px #22c55e !important; }
+    .highlight-move { background: radial-gradient(rgba(34, 197, 94, 0.7) 19%, transparent 20%) !important; }
 
-    /* Avatar Frames */
+    /* Frames */
     .frame-default { border: 2px solid #475569; }
-    .frame-bronze { border: 2px solid #cd7f32; box-shadow: 0 0 10px rgba(205, 127, 50, 0.4); }
-    .frame-silver { border: 2px solid #cbd5e1; box-shadow: 0 0 10px rgba(203, 213, 225, 0.4); }
-    .frame-gold { border: 2px solid #fbbf24; box-shadow: 0 0 15px rgba(251, 191, 36, 0.6); }
-    .frame-neon { border: 2px solid #06b6d4; box-shadow: 0 0 15px rgba(6, 182, 212, 0.7); animation: pulse 2s infinite; }
-    .frame-fire { border: 2px solid #ef4444; box-shadow: 0 0 15px rgba(239, 68, 68, 0.8); }
+    .frame-bronze { border: 2px solid #cd7f32; }
+    .frame-silver { border: 2px solid #cbd5e1; }
+    .frame-gold { border: 2px solid #fbbf24; }
+    .frame-neon { border: 2px solid #06b6d4; }
+    .frame-fire { border: 2px solid #ef4444; }
 
-    /* Wheel Pointer */
     .wheel-pointer {
       position: absolute;
-      top: -12px;
+      top: -10px;
       left: 50%;
       transform: translateX(-50%);
       width: 0;
       height: 0;
-      border-left: 14px solid transparent;
-      border-right: 14px solid transparent;
-      border-top: 24px solid #ef4444;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 20px solid #ef4444;
       z-index: 20;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 selection:bg-brand-500 selection:text-white">
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
 
-  <!-- Maintenance Banner (Hidden by default) -->
-  <div id="maintenance-banner" class="hidden bg-rose-600/90 text-white text-center py-2 px-4 text-xs sm:text-sm font-semibold tracking-wide">
+  <!-- Maintenance Banner -->
+  <div id="maintenance-banner" class="hidden bg-rose-600 text-white text-center py-2 px-4 text-xs font-semibold">
     ⚠️ MAINTENANCE MODE ACTIVE: Non-whitelisted accounts will be disconnected.
   </div>
 
-  <!-- Global Centered Broadcast Notification -->
-  <div id="global-broadcast-card" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 max-w-lg w-11/12 bg-amber-500/95 text-slate-950 font-bold px-6 py-4 rounded-xl shadow-2xl border-2 border-amber-300 hidden text-center transform transition-all duration-300">
-    <div class="text-xs uppercase tracking-widest text-amber-900 mb-0.5">Global Admin Announcement</div>
+  <!-- Global Centered Broadcast -->
+  <div id="global-broadcast-card" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 max-w-lg w-11/12 bg-amber-500 text-slate-950 font-bold px-6 py-4 rounded-xl shadow-2xl border-2 border-amber-300 hidden text-center">
+    <div class="text-xs uppercase tracking-widest text-amber-900 mb-0.5">Announcement</div>
     <div id="broadcast-content" class="text-base sm:text-lg"></div>
   </div>
 
-  <!-- Top Header Bar -->
-  <header class="bg-slate-900/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40">
+  <!-- Top Header -->
+  <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
       
       <!-- Brand Logo -->
-      <div class="flex items-center gap-3">
-        <a href="index.html" class="flex items-center gap-2.5 group">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-brand-500 flex items-center justify-center text-xl shadow-lg shadow-brand-500/20 group-hover:scale-105 transition-transform">
-            ♟️
-          </div>
-          <div>
-            <div class="font-black text-lg tracking-tight bg-gradient-to-r from-white via-slate-100 to-brand-400 bg-clip-text text-transparent">Z-CHESS</div>
-            <div class="text-[10px] text-slate-400 -mt-1 font-mono tracking-wider">TACTICAL CLIENT</div>
-          </div>
-        </a>
-      </div>
+      <a href="index.html" class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-lg bg-brand-600 flex items-center justify-center text-lg shadow">
+          ♟️
+        </div>
+        <div>
+          <div class="font-black text-lg tracking-tight text-white leading-tight">Z-CHESS</div>
+        </div>
+      </a>
 
-      <!-- User Stats / Wallet / Profile Pill -->
+      <!-- User Stats / Wallet / Profile -->
       <div class="flex items-center gap-2 sm:gap-4">
         
-        <!-- Coins Wallet (Coins / ZC) -->
-        <div class="flex items-center gap-2 bg-slate-800/80 border border-slate-700/60 px-3 py-1.5 rounded-lg shadow-inner">
-          <span class="text-base">🪙</span>
+        <!-- Coins (ZC) -->
+        <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg">
+          <span>🪙</span>
           <span id="user-coins" class="font-bold text-amber-400 font-mono text-sm sm:text-base">0</span>
-          <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">ZC</span>
+          <span class="text-[10px] uppercase font-bold text-slate-400">ZC</span>
         </div>
 
-        <!-- Rating Pill -->
-        <div class="hidden sm:flex items-center gap-1.5 bg-slate-800/80 border border-slate-700/60 px-3 py-1.5 rounded-lg text-sm font-semibold">
+        <!-- Elo Rating -->
+        <div class="hidden sm:flex items-center gap-1.5 bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg text-sm font-semibold">
           <span class="text-slate-400">Elo:</span>
           <span id="user-elo" class="text-brand-400 font-mono font-bold">500</span>
         </div>
 
         <!-- Mini Profile Pill -->
-        <div id="header-user-pill" class="flex items-center gap-2.5 bg-slate-800/80 border border-slate-700/60 pl-2 pr-3 py-1 rounded-lg cursor-pointer hover:border-slate-600 transition" onclick="switchTab('tab-profile')">
-          <div id="user-avatar-badge" class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-sm frame-default">
+        <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 pl-2 pr-3 py-1 rounded-lg cursor-pointer hover:border-slate-600 transition" onclick="switchTab('tab-profile')">
+          <div id="user-avatar-badge" class="w-7 h-7 rounded-full bg-slate-700 flex items-center justify-center text-xs frame-default">
             👤
           </div>
           <div class="text-left hidden md:block">
             <div id="user-display-name" class="text-xs font-bold leading-tight truncate max-w-[100px]">Player</div>
-            <div id="user-display-role" class="text-[10px] text-slate-400 leading-tight">Member</div>
           </div>
         </div>
 
-        <!-- Logout Button -->
+        <!-- Logout -->
         <button id="btn-logout" class="p-2 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded-lg transition" title="Log Out">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
         </button>
@@ -189,41 +165,41 @@
       </div>
     </div>
 
-    <!-- Top Horizontal Navigation Tabs -->
+    <!-- Top Navigation Bar -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6">
-      <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto pb-1 no-scrollbar text-xs sm:text-sm font-semibold border-t border-slate-800/60 pt-1.5">
+      <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto pb-1 no-scrollbar text-xs sm:text-sm font-semibold border-t border-slate-800 pt-1.5">
         
-        <button class="nav-tab active flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent transition-all whitespace-nowrap" data-tab="tab-ai">
+        <button class="nav-tab active flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent whitespace-nowrap" data-tab="tab-ai">
           <span>🤖</span><span>Play vs AI</span>
         </button>
 
-        <button class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent transition-all whitespace-nowrap" data-tab="tab-arena">
+        <button class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent whitespace-nowrap" data-tab="tab-arena">
           <span>⚔️</span><span>1v1 Arena</span>
         </button>
 
-        <button class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent transition-all whitespace-nowrap" data-tab="tab-shop">
+        <button class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent whitespace-nowrap" data-tab="tab-shop">
           <span>🎁</span><span>Shop & Crates</span>
         </button>
 
-        <button class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent transition-all whitespace-nowrap" data-tab="tab-profile">
+        <button class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent whitespace-nowrap" data-tab="tab-profile">
           <span>👤</span><span>Profile</span>
         </button>
 
-        <button class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent transition-all whitespace-nowrap" data-tab="tab-friends">
+        <button class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent whitespace-nowrap" data-tab="tab-friends">
           <span>👥</span><span>Friends</span>
         </button>
 
-        <button class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent transition-all whitespace-nowrap" data-tab="tab-leaderboard">
+        <button class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent whitespace-nowrap" data-tab="tab-leaderboard">
           <span>🏆</span><span>Leaderboard</span>
         </button>
 
-        <!-- Switch to Z-Games Tab (Direct Link) -->
-        <a href="games.html" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 transition-all ml-auto hover:border-emerald-500/50 shadow-sm whitespace-nowrap" title="Switch to Z-Games">
+        <!-- Switch to Games Tab -->
+        <a href="games.html" class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent whitespace-nowrap text-amber-400 hover:text-amber-300">
           <span>🎮</span><span>Z-Games</span>
         </a>
 
-        <!-- Admin Tab (Visible only to zainisgo123@gmail.com) -->
-        <button id="admin-tab-btn" class="nav-tab hidden flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent transition-all text-amber-400 whitespace-nowrap" data-tab="tab-admin">
+        <!-- Admin Tab -->
+        <button id="admin-tab-btn" class="nav-tab hidden flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-transparent text-amber-400 whitespace-nowrap" data-tab="tab-admin">
           <span>👑</span><span>Admin</span>
         </button>
 
@@ -231,22 +207,18 @@
     </div>
   </header>
 
-  <!-- Main Content Container -->
+  <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6">
 
-    <!-- ========================================== -->
-    <!-- TAB 1: PLAY VS AI (Single 500 Elo Z-Bot AI) -->
-    <!-- ========================================== -->
+    <!-- TAB 1: PLAY VS AI (500 Elo Z-Bot AI) -->
     <section id="tab-ai" class="tab-pane active block">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         
-        <!-- Chess Board Column -->
         <div class="lg:col-span-8 flex flex-col items-center">
-          
-          <!-- Bot Status Header -->
+          <!-- Bot Header -->
           <div class="w-full max-w-[560px] bg-slate-900 border border-slate-800 rounded-t-xl px-4 py-3 flex items-center justify-between">
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-slate-800 border-2 border-brand-500/50 flex items-center justify-center text-lg">
+              <div class="w-9 h-9 rounded-full bg-slate-800 border border-brand-500/50 flex items-center justify-center text-base">
                 🤖
               </div>
               <div>
@@ -256,23 +228,20 @@
                 <div id="ai-status-text" class="text-xs text-slate-400">Waiting for your move...</div>
               </div>
             </div>
-            
-            <div class="flex items-center gap-2">
-              <button id="btn-restart-ai" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg border border-slate-700 transition">
-                New Game
-              </button>
-            </div>
+            <button id="btn-restart-ai" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg border border-slate-700 transition">
+              New Game
+            </button>
           </div>
 
-          <!-- Board Mount Wrapper -->
+          <!-- Board Mount -->
           <div class="w-full max-w-[560px] bg-slate-900 border-x border-slate-800 p-2 sm:p-4 flex justify-center shadow-2xl relative">
             <div id="aiBoard" class="w-full aspect-square max-w-[520px]"></div>
           </div>
 
-          <!-- Player Status Footer -->
+          <!-- Player Footer -->
           <div class="w-full max-w-[560px] bg-slate-900 border border-slate-800 rounded-b-xl px-4 py-3 flex items-center justify-between">
             <div class="flex items-center gap-3">
-              <div id="ai-player-avatar" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-lg frame-default">
+              <div id="ai-player-avatar" class="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center text-sm frame-default">
                 👤
               </div>
               <div>
@@ -282,62 +251,48 @@
             </div>
             <div id="ai-eval-indicator" class="text-xs text-slate-400 font-mono">Turn: White</div>
           </div>
-
         </div>
 
-        <!-- AI Match Info & Move Log Column -->
+        <!-- AI Move Log -->
         <div class="lg:col-span-4 space-y-4">
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
             <h3 class="font-bold text-base mb-3 flex items-center gap-2 text-slate-200">
-              <span>📋</span> Match Move Log
+              <span>📋</span> Move Log
             </h3>
-            <div id="ai-move-history" class="h-64 overflow-y-auto bg-slate-950/80 rounded-lg p-3 font-mono text-xs text-slate-300 space-y-1 border border-slate-800/80">
-              <div class="text-slate-500 italic">No moves played yet. Drag or click pieces to begin.</div>
+            <div id="ai-move-history" class="h-64 overflow-y-auto bg-slate-950 rounded-lg p-3 font-mono text-xs text-slate-300 space-y-1 border border-slate-800">
+              <div class="text-slate-500 italic">Drag or click pieces to begin.</div>
             </div>
-          </div>
-
-          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
-            <h4 class="font-bold text-sm text-slate-300 mb-2">💡 Tactical Controls</h4>
-            <p class="text-xs text-slate-400 leading-relaxed">
-              Play standard rules against <strong>Z-Bot AI</strong> (500 Elo). Support for both piece click-to-move and drag-and-drop is fully active.
-            </p>
           </div>
         </div>
 
       </div>
     </section>
 
-    <!-- ========================================== -->
-    <!-- TAB 2: 1v1 ARENA (Real-time Multiplayer) -->
-    <!-- ========================================== -->
+    <!-- TAB 2: 1v1 ARENA -->
     <section id="tab-arena" class="tab-pane hidden">
-      
-      <!-- Lobby / Room Browser View -->
       <div id="arena-lobby-view" class="max-w-xl mx-auto space-y-6 py-6">
-        <div class="text-center space-y-2">
-          <h2 class="text-2xl font-black text-slate-100">1v1 Tactical Arena</h2>
-          <p class="text-slate-400 text-sm">Challenge other players worldwide using 6-digit room match codes.</p>
+        <div class="text-center space-y-1">
+          <h2 class="text-2xl font-black text-slate-100">1v1 Arena</h2>
+          <p class="text-slate-400 text-xs">Play chess live against other players with 6-digit match codes.</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- Create Room Card -->
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 text-center flex flex-col justify-between">
             <div>
               <div class="text-3xl mb-2">⚔️</div>
               <h3 class="font-bold text-slate-200">Host Match</h3>
-              <p class="text-xs text-slate-400 mt-1 mb-4">Generate a 6-digit room code and wait for an opponent.</p>
+              <p class="text-xs text-slate-400 mt-1 mb-4">Generate a 6-digit code and wait for opponent.</p>
             </div>
-            <button id="btn-create-room" class="w-full py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-lg transition shadow-lg shadow-brand-600/20 text-sm">
+            <button id="btn-create-room" class="w-full py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-lg transition text-sm">
               Create Room
             </button>
           </div>
 
-          <!-- Join Room Card -->
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 text-center flex flex-col justify-between">
             <div>
               <div class="text-3xl mb-2">🎯</div>
               <h3 class="font-bold text-slate-200">Join Match</h3>
-              <p class="text-xs text-slate-400 mt-1 mb-3">Enter an active 6-digit match code to enter the arena.</p>
+              <p class="text-xs text-slate-400 mt-1 mb-3">Enter an active 6-digit code.</p>
               <input type="text" id="join-room-input" maxlength="6" placeholder="e.g. 849201" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-center font-mono uppercase tracking-widest text-slate-100 placeholder-slate-600 focus:outline-none focus:border-brand-500 text-sm mb-3">
             </div>
             <button id="btn-join-room" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-lg border border-slate-700 transition text-sm">
@@ -347,17 +302,14 @@
         </div>
       </div>
 
-      <!-- Active Arena Match Room View -->
+      <!-- Active Arena Room -->
       <div id="arena-room-view" class="hidden">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          
-          <!-- Board Column -->
           <div class="lg:col-span-8 flex flex-col items-center">
             
-            <!-- Opponent Header -->
             <div class="w-full max-w-[560px] bg-slate-900 border border-slate-800 rounded-t-xl px-4 py-3 flex items-center justify-between">
               <div class="flex items-center gap-3">
-                <div id="arena-opp-avatar" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-lg frame-default">
+                <div id="arena-opp-avatar" class="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center text-sm frame-default">
                   👤
                 </div>
                 <div>
@@ -366,20 +318,18 @@
                 </div>
               </div>
               <div class="text-right">
-                <span class="text-xs text-slate-400">Room Code:</span>
+                <span class="text-xs text-slate-400">Room:</span>
                 <span id="arena-current-room-code" class="text-sm font-bold font-mono text-brand-400 tracking-wider">------</span>
               </div>
             </div>
 
-            <!-- Board Mount -->
             <div class="w-full max-w-[560px] bg-slate-900 border-x border-slate-800 p-2 sm:p-4 flex justify-center shadow-2xl relative">
               <div id="arenaBoard" class="w-full aspect-square max-w-[520px]"></div>
             </div>
 
-            <!-- Player Self Footer -->
             <div class="w-full max-w-[560px] bg-slate-900 border border-slate-800 rounded-b-xl px-4 py-3 flex items-center justify-between">
               <div class="flex items-center gap-3">
-                <div id="arena-self-avatar" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-lg frame-default">
+                <div id="arena-self-avatar" class="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center text-sm frame-default">
                   👤
                 </div>
                 <div>
@@ -388,7 +338,6 @@
                 </div>
               </div>
 
-              <!-- Match Controls (Resign, Draw, Leave) -->
               <div class="flex items-center gap-2">
                 <button id="btn-arena-draw" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg border border-slate-700 transition">
                   Offer Draw
@@ -404,17 +353,13 @@
 
           </div>
 
-          <!-- Arena Chat & Room Info -->
+          <!-- Chat -->
           <div class="lg:col-span-4 space-y-4">
             <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col h-[480px]">
-              <h3 class="font-bold text-sm text-slate-200 mb-3 flex items-center gap-2">
-                <span>💬</span> Room Live Chat
-              </h3>
-              
-              <div id="arena-chat-box" class="flex-1 overflow-y-auto bg-slate-950/80 rounded-lg p-3 text-xs space-y-2 border border-slate-800/80">
-                <div class="text-slate-500 italic">Room chat initialized. Keep it tactical and friendly!</div>
+              <h3 class="font-bold text-sm text-slate-200 mb-3">Room Live Chat</h3>
+              <div id="arena-chat-box" class="flex-1 overflow-y-auto bg-slate-950 rounded-lg p-3 text-xs space-y-2 border border-slate-800">
+                <div class="text-slate-500 italic">Room chat initialized.</div>
               </div>
-
               <form id="arena-chat-form" class="mt-3 flex gap-2">
                 <input type="text" id="arena-chat-input" placeholder="Type a message..." class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-brand-500">
                 <button type="submit" class="px-3 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-xs font-bold transition">
@@ -423,153 +368,104 @@
               </form>
             </div>
           </div>
-
         </div>
       </div>
     </section>
 
-    <!-- ========================================== -->
     <!-- TAB 3: SHOP & CRATES + DAILY WHEEL -->
-    <!-- ========================================== -->
     <section id="tab-shop" class="tab-pane hidden space-y-8">
       
-      <!-- Section A: Daily Lucky Wheel -->
-      <div class="bg-gradient-to-b from-slate-900 to-slate-900/60 border border-slate-800 rounded-2xl p-6 relative overflow-hidden">
+      <!-- Daily Wheel -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
         <div class="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
-          
           <div class="text-center md:text-left space-y-2 max-w-md">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold uppercase tracking-wider">
-              ⭐ Daily Bonus
-            </div>
+            <span class="text-amber-400 text-xs font-bold uppercase tracking-wider">Daily Bonus</span>
             <h2 class="text-2xl font-black text-slate-100">Lucky Coin Wheel</h2>
-            <p class="text-slate-400 text-xs sm:text-sm leading-relaxed">
-              Spin once every 24 hours to win free <strong>Coins (ZC)</strong> to fund your tactical crate openings.
-            </p>
-            
+            <p class="text-slate-400 text-xs">Spin once every 24 hours to win free Coins (ZC).</p>
             <div class="pt-2">
-              <button id="btn-spin-wheel" class="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black rounded-xl shadow-lg shadow-amber-500/20 transition-all transform active:scale-95 text-sm uppercase tracking-wider">
-                Spin Lucky Wheel
+              <button id="btn-spin-wheel" class="px-6 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl transition text-sm uppercase">
+                Spin Wheel
               </button>
               <div id="wheel-cooldown-text" class="text-xs text-slate-500 mt-2 font-mono"></div>
             </div>
           </div>
-
-          <!-- Wheel Canvas Graphic -->
-          <div class="relative flex items-center justify-center p-2">
+          <div class="relative flex items-center justify-center">
             <div class="wheel-pointer"></div>
-            <canvas id="lucky-wheel-canvas" width="280" height="280" class="rounded-full shadow-2xl border-4 border-slate-800 bg-slate-950"></canvas>
+            <canvas id="lucky-wheel-canvas" width="260" height="260" class="rounded-full border-4 border-slate-800 bg-slate-950"></canvas>
           </div>
-
         </div>
       </div>
 
-      <!-- Section B: Tactical Crates (Clean: Name, Description, Price Button only) -->
+      <!-- Crates -->
       <div>
-        <div class="mb-4">
-          <h2 class="text-xl font-black text-slate-100">Tactical Cosmetics Crates</h2>
-          <p class="text-slate-400 text-xs sm:text-sm">Unlock rare board themes, avatar frames, custom icons, and nametags.</p>
-        </div>
-
+        <h2 class="text-xl font-black text-slate-100 mb-4">Tactical Crates</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           
-          <!-- Crate 1: Pawn Crate -->
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between hover:border-slate-700 transition">
-            <div class="text-center space-y-3">
-              <div class="w-20 h-20 mx-auto rounded-2xl bg-slate-800 border-2 border-slate-700 flex items-center justify-center text-4xl shadow-inner">
-                📦
-              </div>
-              <h3 class="text-lg font-black text-slate-100">Pawn Supply Crate</h3>
-              <p class="text-xs text-slate-400 leading-relaxed">
-                Standard issue crate containing entry-level cosmetics and profile items.
-              </p>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+            <div class="text-center space-y-2">
+              <div class="text-4xl mb-2">📦</div>
+              <h3 class="text-lg font-black text-slate-100">Pawn Crate</h3>
+              <p class="text-xs text-slate-400">Entry level cosmetics and icons.</p>
             </div>
-            <div class="mt-6 pt-4 border-t border-slate-800/80">
-              <button onclick="openCrate('crate_pawn', 1000)" class="w-full py-3 bg-slate-800 hover:bg-slate-700 text-amber-400 font-black rounded-xl border border-slate-700 transition flex items-center justify-center gap-2 text-sm shadow">
-                <span>🪙</span><span>1,000 ZC</span>
+            <div class="mt-6 pt-4 border-t border-slate-800">
+              <button onclick="openCrate('crate_pawn', 1000)" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold rounded-xl border border-slate-700 text-sm">
+                1,000 ZC
               </button>
             </div>
           </div>
 
-          <!-- Crate 2: Knight Crate -->
-          <div class="bg-slate-900 border border-brand-500/30 rounded-2xl p-6 flex flex-col justify-between hover:border-brand-500/50 transition relative overflow-hidden shadow-lg shadow-brand-500/5">
-            <div class="absolute top-3 right-3 text-[10px] font-bold bg-brand-500/20 text-brand-400 px-2 py-0.5 rounded-full border border-brand-500/30 uppercase">
-              Popular
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+            <div class="text-center space-y-2">
+              <div class="text-4xl mb-2">♞</div>
+              <h3 class="text-lg font-black text-slate-100">Knight Crate</h3>
+              <p class="text-xs text-slate-400">Board finishes and rare frames.</p>
             </div>
-            <div class="text-center space-y-3">
-              <div class="w-20 h-20 mx-auto rounded-2xl bg-slate-800 border-2 border-brand-500/50 flex items-center justify-center text-4xl shadow-inner">
-                ♞
-              </div>
-              <h3 class="text-lg font-black text-slate-100">Knight Tactical Crate</h3>
-              <p class="text-xs text-slate-400 leading-relaxed">
-                Advanced drops featuring custom board finishes and rare avatar frames.
-              </p>
-            </div>
-            <div class="mt-6 pt-4 border-t border-slate-800/80">
-              <button onclick="openCrate('crate_knight', 3500)" class="w-full py-3 bg-brand-600 hover:bg-brand-500 text-white font-black rounded-xl shadow-lg shadow-brand-600/20 transition flex items-center justify-center gap-2 text-sm">
-                <span>🪙</span><span>3,500 ZC</span>
+            <div class="mt-6 pt-4 border-t border-slate-800">
+              <button onclick="openCrate('crate_knight', 3500)" class="w-full py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl text-sm">
+                3,500 ZC
               </button>
             </div>
           </div>
 
-          <!-- Crate 3: Grandmaster Crate -->
-          <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 flex flex-col justify-between hover:border-amber-500/50 transition relative overflow-hidden shadow-lg shadow-amber-500/5">
-            <div class="absolute top-3 right-3 text-[10px] font-bold bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full border border-amber-500/30 uppercase">
-              Elite
-            </div>
-            <div class="text-center space-y-3">
-              <div class="w-20 h-20 mx-auto rounded-2xl bg-slate-800 border-2 border-amber-500/50 flex items-center justify-center text-4xl shadow-inner">
-                👑
-              </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+            <div class="text-center space-y-2">
+              <div class="text-4xl mb-2">👑</div>
               <h3 class="text-lg font-black text-slate-100">Grandmaster Crate</h3>
-              <p class="text-xs text-slate-400 leading-relaxed">
-                Legendary vault with animated frames, elite icons, and exclusive board themes.
-              </p>
+              <p class="text-xs text-slate-400">Elite icons and exclusive board themes.</p>
             </div>
-            <div class="mt-6 pt-4 border-t border-slate-800/80">
-              <button onclick="openCrate('crate_gm', 10000)" class="w-full py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black rounded-xl shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2 text-sm">
-                <span>🪙</span><span>10,000 ZC</span>
+            <div class="mt-6 pt-4 border-t border-slate-800">
+              <button onclick="openCrate('crate_gm', 10000)" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-sm">
+                10,000 ZC
               </button>
             </div>
           </div>
 
         </div>
       </div>
-
     </section>
 
-    <!-- Crate Opening Spinner Modal -->
+    <!-- Crate Modal -->
     <div id="crate-modal" class="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4 hidden">
-      <div class="max-w-xl w-full bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center space-y-6 shadow-2xl relative">
-        <h3 id="crate-modal-title" class="text-xl font-black text-slate-100">Unboxing Crate...</h3>
-        
-        <!-- Spinner Track Container -->
+      <div class="max-w-xl w-full bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center space-y-6">
+        <h3 class="text-xl font-black text-slate-100">Unboxing Crate...</h3>
         <div class="relative w-full h-32 bg-slate-950 border-2 border-slate-800 rounded-xl overflow-hidden flex items-center">
-          <div class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-1 bg-amber-400 z-30 shadow-[0_0_8px_#fbbf24]"></div>
-          
-          <div id="spinner-track" class="flex gap-3 absolute left-0 top-0 bottom-0 items-center px-4 transition-transform ease-out" style="transform: translateX(0px);">
-            <!-- Items populated dynamically by JS -->
-          </div>
+          <div class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-1 bg-amber-400 z-30"></div>
+          <div id="spinner-track" class="flex gap-3 absolute left-0 top-0 bottom-0 items-center px-4 transition-transform ease-out" style="transform: translateX(0px);"></div>
         </div>
-
-        <!-- Reward Reveal Info (shown after roll) -->
         <div id="crate-reward-reveal" class="hidden space-y-3">
           <div class="text-xs uppercase font-bold text-amber-400">Item Unlocked</div>
           <div id="crate-reward-name" class="text-2xl font-black text-slate-100">Item Name</div>
-          <button id="btn-crate-claim" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl transition text-sm">
+          <button id="btn-crate-claim" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl text-sm">
             Collect Reward
           </button>
         </div>
       </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- TAB 4: PROFILE & WARDROBE STUDIO -->
-    <!-- ========================================== -->
+    <!-- TAB 4: PROFILE -->
     <section id="tab-profile" class="tab-pane hidden space-y-6">
-      
-      <!-- Profile Header Card -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col sm:flex-row items-center gap-6">
-        <div id="profile-preview-avatar" class="w-24 h-24 rounded-full bg-slate-800 flex items-center justify-center text-4xl frame-default">
+        <div id="profile-preview-avatar" class="w-20 h-20 rounded-full bg-slate-800 flex items-center justify-center text-3xl frame-default">
           👤
         </div>
         <div class="text-center sm:text-left space-y-1">
@@ -585,147 +481,94 @@
         </div>
       </div>
 
-      <!-- Wardrobe / Inventory Selector -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
-        <div>
-          <h3 class="text-lg font-bold text-slate-100">Tactical Wardrobe & Equipment</h3>
-          <p class="text-xs text-slate-400">Equip your unlocked cosmetics to showcase across games and leaderboards.</p>
-        </div>
-
+        <h3 class="text-lg font-bold text-slate-100">Inventory & Equipment</h3>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-          
-          <!-- Board Themes -->
           <div class="space-y-3">
             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Board Themes</h4>
-            <div id="inventory-themes" class="space-y-2">
-              <!-- Populated via JS -->
-            </div>
+            <div id="inventory-themes" class="space-y-2"></div>
           </div>
-
-          <!-- Avatar Frames -->
           <div class="space-y-3">
             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Avatar Frames</h4>
-            <div id="inventory-frames" class="space-y-2">
-              <!-- Populated via JS -->
-            </div>
+            <div id="inventory-frames" class="space-y-2"></div>
           </div>
-
-          <!-- Icons -->
           <div class="space-y-3">
             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Profile Icons</h4>
-            <div id="inventory-icons" class="space-y-2">
-              <!-- Populated via JS -->
-            </div>
+            <div id="inventory-icons" class="space-y-2"></div>
           </div>
-
-          <!-- Nametags -->
           <div class="space-y-3">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Custom Titles</h4>
-            <div id="inventory-nametags" class="space-y-2">
-              <!-- Populated via JS -->
-            </div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Nametags</h4>
+            <div id="inventory-nametags" class="space-y-2"></div>
           </div>
-
         </div>
       </div>
-
     </section>
 
-    <!-- ========================================== -->
-    <!-- TAB 5: FRIENDS SYSTEM -->
-    <!-- ========================================== -->
+    <!-- TAB 5: FRIENDS -->
     <section id="tab-friends" class="tab-pane hidden max-w-4xl mx-auto space-y-6">
-      
-      <!-- Friend Search & Add -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-        <div>
-          <h2 class="text-xl font-black text-slate-100">Friends & Network</h2>
-          <p class="text-xs text-slate-400 mt-1">Connect with players, see their online status, and send 1v1 challenges.</p>
-        </div>
-
+        <h2 class="text-xl font-black text-slate-100">Friends</h2>
         <form id="form-add-friend" class="flex gap-2">
           <input type="text" id="input-friend-username" placeholder="Enter player username..." required class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-brand-500">
           <button type="submit" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl text-sm transition">
             Add Friend
           </button>
         </form>
-
-        <!-- Required Leaderboard Hint -->
-        <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 flex items-center gap-2.5 text-xs text-slate-400">
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center gap-2.5 text-xs text-slate-400">
           <span class="text-amber-400 text-sm">💡</span>
-          <span>Tip: Want to add players? Check the <strong>Leaderboard</strong> tab to find active player usernames!</span>
+          <span>Tip: Check the <strong>Leaderboard</strong> tab to find active player usernames!</span>
         </div>
       </div>
 
-      <!-- Friends List -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
         <h3 class="font-bold text-sm text-slate-200 mb-4">Your Friends</h3>
         <div id="friends-list-container" class="space-y-2">
-          <div class="text-center py-8 text-xs text-slate-500">No friends added yet. Add players by username above!</div>
+          <div class="text-center py-6 text-xs text-slate-500">No friends added yet.</div>
         </div>
       </div>
-
     </section>
 
-    <!-- ========================================== -->
-    <!-- TAB 6: TOP 50 LEADERBOARD -->
-    <!-- ========================================== -->
+    <!-- TAB 6: LEADERBOARD -->
     <section id="tab-leaderboard" class="tab-pane hidden max-w-4xl mx-auto space-y-6">
-      
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h2 class="text-xl font-black text-slate-100 flex items-center gap-2">
-              <span>🏆</span> Global Top 50 Leaderboard
-            </h2>
-            <p class="text-xs text-slate-400 mt-0.5">Ranked by tactical Elo rating across Z-Chess.</p>
-          </div>
-          <button onclick="loadLeaderboard()" class="self-start sm:self-auto px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg border border-slate-700 transition">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-black text-slate-100">Top 50 Leaderboard</h2>
+          <button onclick="loadLeaderboard()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg border border-slate-700 transition">
             Refresh
           </button>
         </div>
-
-        <!-- Leaderboard Table -->
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs sm:text-sm">
             <thead>
-              <tr class="border-b border-slate-800 text-slate-400 font-semibold uppercase text-[10px] tracking-wider">
+              <tr class="border-b border-slate-800 text-slate-400 font-semibold uppercase text-[10px]">
                 <th class="py-3 px-3"># Rank</th>
                 <th class="py-3 px-3">Player</th>
                 <th class="py-3 px-3 text-right">Rating</th>
                 <th class="py-3 px-3 text-right">Coins</th>
               </tr>
             </thead>
-            <tbody id="leaderboard-table-body" class="divide-y divide-slate-800/60 font-mono text-slate-200">
+            <tbody id="leaderboard-table-body" class="divide-y divide-slate-800 font-mono text-slate-200">
               <tr>
-                <td colspan="4" class="py-8 text-center text-slate-500 italic">Loading top grandmasters...</td>
+                <td colspan="4" class="py-6 text-center text-slate-500">Loading grandmasters...</td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
-
     </section>
 
-    <!-- ========================================== -->
-    <!-- TAB 7: MASTER ADMIN PANEL (Strictly zainisgo123@gmail.com) -->
-    <!-- ========================================== -->
+    <!-- TAB 7: ADMIN -->
     <section id="tab-admin" class="tab-pane hidden max-w-4xl mx-auto space-y-6">
-      
       <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 space-y-6">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl border border-amber-500/40">
-            👑
-          </div>
+          <div class="text-2xl">👑</div>
           <div>
             <h2 class="text-xl font-black text-slate-100">Master Admin Control Panel</h2>
-            <p class="text-xs text-amber-400 font-mono">Authenticated as zainisgo123@gmail.com</p>
+            <p class="text-xs text-amber-400 font-mono">zainisgo123@gmail.com</p>
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-          
-          <!-- Broadcast Tool -->
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
             <h3 class="font-bold text-sm text-slate-200">Send Global Center Broadcast</h3>
             <textarea id="admin-broadcast-msg" rows="3" placeholder="Type announcement..." class="w-full bg-slate-900 border border-slate-800 rounded-lg p-3 text-xs text-slate-100 focus:outline-none focus:border-amber-400"></textarea>
@@ -739,7 +582,6 @@
             </div>
           </div>
 
-          <!-- Economy & Stats Modifier -->
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
             <h3 class="font-bold text-sm text-slate-200">Modify User Balance / Elo</h3>
             <input type="text" id="admin-target-user" placeholder="Target Username" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
@@ -751,34 +593,26 @@
               Apply Updates
             </button>
           </div>
-
         </div>
 
-        <!-- System Toggles -->
-        <div class="pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-4">
+        <div class="pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4">
           <div class="flex items-center gap-3">
             <span class="text-xs text-slate-300 font-semibold">Maintenance Mode:</span>
             <button id="btn-toggle-maintenance" onclick="toggleMaintenanceMode()" class="px-4 py-1.5 bg-slate-800 text-slate-400 font-mono text-xs rounded-lg border border-slate-700">
               OFF
             </button>
           </div>
-          
           <button onclick="adminResetAllElos()" class="px-4 py-1.5 bg-rose-900/40 hover:bg-rose-900/60 text-rose-300 text-xs font-semibold rounded-lg border border-rose-800 transition">
             Reset All Users to 500 Elo
           </button>
         </div>
-
       </div>
-
     </section>
 
   </main>
 
-  <!-- Sound Audio Synthesizers / JS Logic -->
   <script>
-    // ==========================================
-    // 1. FIREBASE INITIALIZATION
-    // ==========================================
+    // 1. FIREBASE CONFIG
     const firebaseConfig = {
       apiKey: "AIzaSyCsV_SJg7cYhZv5srhYw_GBMDwXJ85wGmw",
       authDomain: "chess-7df7a.firebaseapp.com",
@@ -789,17 +623,13 @@
       appId: "1:807640572322:web:d2b47b747ee30e314a92fb"
     };
 
-    if (!firebase.apps.length) {
-      firebase.initializeApp(firebaseConfig);
-    }
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
     const db = firebase.database();
 
-    // Whitelist for maintenance mode
     const WHITELISTED_EMAILS = ["zainisgo123@gmail.com", "faceca4769@afronewz.com"];
     const MASTER_ADMIN_EMAIL = "zainisgo123@gmail.com";
 
-    // Application State
     let currentUser = null;
     let userProfile = null;
     let aiGame = null;
@@ -811,10 +641,8 @@
     let arenaMatchActive = false;
     let isResigning = false;
 
-    // Piece CDN
     const pieceThemeUrl = (piece) => `https://cdn.jsdelivr.net/gh/oakmac/chessboardjs@master/website/img/chesspieces/wikipedia/${piece}.png`;
 
-    // Cosmetic Catalog
     const COSMETICS_CATALOG = {
       themes: [
         { id: 'theme-wood', name: 'Classic Wood', class: 'theme-wood' },
@@ -847,27 +675,23 @@
       ]
     };
 
-    // ==========================================
-    // 2. AUTHENTICATION & PROFILE MANAGEMENT
-    // ==========================================
-    auth.onAuthStateChanged(async (user) => {
+    // 2. AUTH & USER PROFILE
+    auth.onAuthStateChanged((user) => {
       if (!user) {
         window.location.href = 'index.html';
         return;
       }
       currentUser = user;
 
-      // Listen to maintenance mode
       db.ref('system/maintenance').on('value', (snap) => {
         const isMaint = snap.val() || false;
         $('#maintenance-banner').toggleClass('hidden', !isMaint);
         if (isMaint && !WHITELISTED_EMAILS.includes(user.email)) {
-          alert('Z-Chess is currently undergoing scheduled maintenance. Please check back shortly.');
+          alert('Z-Chess is currently undergoing scheduled maintenance.');
           auth.signOut();
         }
       });
 
-      // Listen to global broadcasts
       db.ref('system/broadcast').on('value', (snap) => {
         const msg = snap.val();
         if (msg) {
@@ -878,12 +702,10 @@
         }
       });
 
-      // Load & Sync User Profile
       const userRef = db.ref(`users/${user.uid}`);
       userRef.on('value', (snapshot) => {
         const val = snapshot.val();
         if (!val) {
-          // Initialize new user with 500 Elo base
           const initialData = {
             uid: user.uid,
             email: user.email || 'guest@zchess.internal',
@@ -910,7 +732,6 @@
           userProfile = val;
         }
 
-        // Auto grant admin gold items to zainisgo123@gmail.com
         if (user.email === MASTER_ADMIN_EMAIL) {
           let updated = false;
           if (!userProfile.inventory.frames.includes('frame_gold')) {
@@ -925,9 +746,7 @@
             userProfile.inventory.nametags.push('nametag_admin');
             updated = true;
           }
-          if (updated) {
-            userRef.update({ inventory: userProfile.inventory });
-          }
+          if (updated) userRef.update({ inventory: userProfile.inventory });
           $('#admin-tab-btn').removeClass('hidden');
         } else {
           $('#admin-tab-btn').addClass('hidden');
@@ -936,17 +755,14 @@
         updateUIWithProfile();
       });
 
-      // Initialize AI Match once loaded
       initAIGame();
       initLuckyWheel();
       loadLeaderboard();
       loadFriends();
     });
 
-    // Update UI Elements with Profile Details
     function updateUIWithProfile() {
       if (!userProfile) return;
-
       $('#user-coins').text(userProfile.coins.toLocaleString());
       $('#user-elo').text(userProfile.elo);
       $('#user-display-name').text(userProfile.username);
@@ -955,49 +771,35 @@
       const equippedFrame = userProfile.equipped.frame || 'frame-default';
       const equippedTag = COSMETICS_CATALOG.nametags.find(n => n.id === userProfile.equipped.nametag)?.tag || 'Member';
 
-      $('#user-avatar-badge').text(equippedIcon).attr('class', `w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-sm ${equippedFrame}`);
-      $('#user-display-role').text(equippedTag);
+      $('#user-avatar-badge').text(equippedIcon).attr('class', `w-7 h-7 rounded-full bg-slate-700 flex items-center justify-center text-xs ${equippedFrame}`);
 
-      // Profile Tab Info
       $('#profile-card-name').text(userProfile.username);
       $('#profile-card-email').text(userProfile.email);
       $('#profile-card-elo').text(userProfile.elo);
       $('#profile-card-coins').text(`${userProfile.coins.toLocaleString()} ZC`);
       $('#profile-card-tag').text(equippedTag);
-      $('#profile-preview-avatar').text(equippedIcon).attr('class', `w-24 h-24 rounded-full bg-slate-800 flex items-center justify-center text-4xl ${equippedFrame}`);
+      $('#profile-preview-avatar').text(equippedIcon).attr('class', `w-20 h-20 rounded-full bg-slate-800 flex items-center justify-center text-3xl ${equippedFrame}`);
 
-      // Apply Board Theme
       applyBoardTheme(userProfile.equipped.theme || 'theme-wood');
-
-      // Refresh Inventory UI
       renderInventoryStudio();
     }
 
     function applyBoardTheme(themeClass) {
-      const classes = ['theme-wood', 'theme-obsidian', 'theme-cyber', 'theme-emerald', 'theme-gold'];
-      classes.forEach(c => {
-        $('#aiBoard').removeClass(c);
-        $('#arenaBoard').removeClass(c);
+      ['theme-wood', 'theme-obsidian', 'theme-cyber', 'theme-emerald', 'theme-gold'].forEach(c => {
+        $('#aiBoard, #arenaBoard').removeClass(c);
       });
-      $('#aiBoard').addClass(themeClass);
-      $('#arenaBoard').addClass(themeClass);
+      $('#aiBoard, #arenaBoard').addClass(themeClass);
     }
 
-    // ==========================================
-    // 3. TOP NAVIGATION TAB ROUTER
-    // ==========================================
+    // 3. TAB NAVIGATION
     function switchTab(tabId) {
       $('.nav-tab').removeClass('active');
       $(`.nav-tab[data-tab="${tabId}"]`).addClass('active');
       $('.tab-pane').addClass('hidden').removeClass('block');
       $(`#${tabId}`).removeClass('hidden').addClass('block');
 
-      if (tabId === 'tab-ai' && aiBoard) {
-        aiBoard.resize();
-      }
-      if (tabId === 'tab-arena' && arenaBoard) {
-        arenaBoard.resize();
-      }
+      if (tabId === 'tab-ai' && aiBoard) aiBoard.resize();
+      if (tabId === 'tab-arena' && arenaBoard) arenaBoard.resize();
     }
 
     $('.nav-tab').on('click', function() {
@@ -1005,7 +807,6 @@
       if (tabId) switchTab(tabId);
     });
 
-    // Guard against leaving active 1v1 match
     window.addEventListener('beforeunload', (e) => {
       if (currentArenaRoomId && arenaMatchActive && !arenaGame.game_over()) {
         e.preventDefault();
@@ -1013,36 +814,37 @@
       }
     });
 
-    // Logout Handler
-    $('#btn-logout').on('click', () => {
-      auth.signOut().then(() => window.location.href = 'index.html');
-    });
+    $('#btn-logout').on('click', () => auth.signOut().then(() => window.location.href = 'index.html'));
 
-    // ==========================================
-    // 4. PLAY VS AI ENGINE (Single 500 Elo Z-Bot AI)
-    // ==========================================
+    // 4. PLAY VS AI (500 Elo Z-Bot AI)
     const PIECE_VALUES = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
     let selectedAiSquare = null;
 
     function initAIGame() {
       aiGame = new Chess();
-      
       const config = {
         draggable: true,
         position: 'start',
         pieceTheme: pieceThemeUrl,
-        onDragStart: onAiDragStart,
-        onDrop: onAiDrop,
-        onSnapEnd: onAiSnapEnd
+        onDragStart: (source, piece) => {
+          if (aiGame.game_over() || piece.search(/^b/) !== -1) return false;
+        },
+        onDrop: (source, target) => {
+          removeHighlights();
+          const move = aiGame.move({ from: source, to: target, promotion: 'q' });
+          if (move === null) return 'snapback';
+          recordAiMove(move);
+          updateAiStatus();
+          window.setTimeout(makeZBotAiMove, 250);
+        },
+        onSnapEnd: () => aiBoard.position(aiGame.fen())
       };
 
       aiBoard = Chessboard('aiBoard', config);
       $(window).resize(() => aiBoard && aiBoard.resize());
 
-      // Click to move piece handler
       $('#aiBoard').off('click', '.square-55d63').on('click', '.square-55d63', function() {
-        const square = $(this).data('square');
-        handleAiSquareClick(square);
+        handleAiSquareClick($(this).data('square'));
       });
 
       updateAiStatus();
@@ -1051,53 +853,23 @@
     $('#btn-restart-ai').on('click', () => {
       aiGame.reset();
       aiBoard.start();
-      $('#ai-move-history').html('<div class="text-slate-500 italic">Game restarted. Drag or click pieces to begin.</div>');
+      $('#ai-move-history').html('<div class="text-slate-500 italic">Drag or click pieces to begin.</div>');
       updateAiStatus();
     });
 
-    function onAiDragStart(source, piece) {
-      if (aiGame.game_over() || piece.search(/^b/) !== -1) return false;
-    }
-
-    function onAiDrop(source, target) {
-      removeHighlights();
-      const move = aiGame.move({
-        from: source,
-        to: target,
-        promotion: 'q'
-      });
-
-      if (move === null) return 'snapback';
-      recordAiMove(move);
-      updateAiStatus();
-
-      // Trigger Bot AI move
-      window.setTimeout(makeZBotAiMove, 250);
-    }
-
-    function onAiSnapEnd() {
-      aiBoard.position(aiGame.fen());
-    }
-
     function handleAiSquareClick(square) {
       if (aiGame.game_over() || aiGame.turn() !== 'w') return;
-
       if (!selectedAiSquare) {
         const piece = aiGame.get(square);
         if (piece && piece.color === 'w') {
           selectedAiSquare = square;
-          highlightSquare(square);
-          highlightPossibleMoves(square);
+          $(`#aiBoard .square-${square}`).addClass('highlight-square');
+          aiGame.moves({ square: square, verbose: true }).forEach(m => $(`#aiBoard .square-${m.to}`).addClass('highlight-move'));
         }
       } else {
-        const move = aiGame.move({
-          from: selectedAiSquare,
-          to: square,
-          promotion: 'q'
-        });
-
+        const move = aiGame.move({ from: selectedAiSquare, to: square, promotion: 'q' });
         removeHighlights();
-        const prevSquare = selectedAiSquare;
+        const prev = selectedAiSquare;
         selectedAiSquare = null;
 
         if (move) {
@@ -1106,24 +878,14 @@
           updateAiStatus();
           window.setTimeout(makeZBotAiMove, 250);
         } else {
-          // Select another white piece if clicked
           const piece = aiGame.get(square);
-          if (piece && piece.color === 'w' && square !== prevSquare) {
+          if (piece && piece.color === 'w' && square !== prev) {
             selectedAiSquare = square;
-            highlightSquare(square);
-            highlightPossibleMoves(square);
+            $(`#aiBoard .square-${square}`).addClass('highlight-square');
+            aiGame.moves({ square: square, verbose: true }).forEach(m => $(`#aiBoard .square-${m.to}`).addClass('highlight-move'));
           }
         }
       }
-    }
-
-    function highlightSquare(square) {
-      $(`#aiBoard .square-${square}`).addClass('highlight-square');
-    }
-
-    function highlightPossibleMoves(square) {
-      const moves = aiGame.moves({ square: square, verbose: true });
-      moves.forEach(m => $(`#aiBoard .square-${m.to}`).addClass('highlight-move'));
     }
 
     function removeHighlights() {
@@ -1132,8 +894,7 @@
 
     function recordAiMove(move) {
       const moveCount = Math.ceil(aiGame.history().length / 2);
-      const isWhite = move.color === 'w';
-      if (isWhite) {
+      if (move.color === 'w') {
         if (aiGame.history().length === 1) $('#ai-move-history').empty();
         $('#ai-move-history').append(`<div><span class="text-slate-500">${moveCount}.</span> <span class="text-brand-400 font-bold">${move.san}</span> `);
       } else {
@@ -1144,42 +905,32 @@
 
     function updateAiStatus() {
       if (aiGame.in_checkmate()) {
-        const winner = aiGame.turn() === 'w' ? 'Z-Bot AI (Black)' : 'You (White)';
+        const winner = aiGame.turn() === 'w' ? 'Z-Bot AI' : 'You';
         $('#ai-status-text').text(`Checkmate! ${winner} wins!`);
         if (aiGame.turn() === 'b') {
           confetti({ particleCount: 80, spread: 60 });
           awardCoins(25);
         }
       } else if (aiGame.in_draw()) {
-        $('#ai-status-text').text('Game drawn (Stalemate / 50-Move rule).');
+        $('#ai-status-text').text('Game drawn.');
       } else {
         $('#ai-status-text').text(aiGame.turn() === 'w' ? 'Your turn (White)' : 'Z-Bot AI is thinking...');
       }
       $('#ai-eval-indicator').text(`Turn: ${aiGame.turn() === 'w' ? 'White' : 'Black'}`);
     }
 
-    // 500 Elo Z-Bot AI: 3-ply alpha-beta with anti-lag Queen move ordering
     function makeZBotAiMove() {
       if (aiGame.game_over()) return;
-
       const moves = aiGame.moves({ verbose: true });
       if (moves.length === 0) return;
 
-      // Anti-lag move ordering: evaluate captures and checks first
-      moves.sort((a, b) => {
-        let scoreA = a.captured ? PIECE_VALUES[a.captured] : 0;
-        let scoreB = b.captured ? PIECE_VALUES[b.captured] : 0;
-        return scoreB - scoreA;
-      });
+      moves.sort((a, b) => (b.captured ? PIECE_VALUES[b.captured] : 0) - (a.captured ? PIECE_VALUES[a.captured] : 0));
 
-      // 500 Elo deliberate blunder rate (approx 35% random sub-optimal move)
       if (Math.random() < 0.35) {
-        const randomMove = moves[Math.floor(Math.random() * moves.length)];
-        aiGame.move(randomMove);
+        aiGame.move(moves[Math.floor(Math.random() * moves.length)]);
       } else {
         let bestMove = moves[0];
         let bestVal = -99999;
-        
         for (let i = 0; i < moves.length; i++) {
           aiGame.move(moves[i]);
           let val = -alphaBeta(aiGame, 2, -99999, 99999, false);
@@ -1197,68 +948,44 @@
       updateAiStatus();
     }
 
-    function alphaBeta(game, depth, alpha, beta, isMaximizing) {
+    function alphaBeta(game, depth, alpha, beta, isMax) {
       if (depth === 0 || game.game_over()) {
-        return evaluateBoard(game);
+        let total = 0;
+        game.board().forEach(row => row.forEach(p => {
+          if (p) total += (p.color === 'b' ? (PIECE_VALUES[p.type] || 0) : -(PIECE_VALUES[p.type] || 0));
+        }));
+        return total;
       }
-
       const moves = game.moves({ verbose: true });
-      if (isMaximizing) {
+      if (isMax) {
         let maxEval = -99999;
-        for (const move of moves) {
-          game.move(move);
-          const evaluation = alphaBeta(game, depth - 1, alpha, beta, false);
+        for (const m of moves) {
+          game.move(m);
+          maxEval = Math.max(maxEval, alphaBeta(game, depth - 1, alpha, beta, false));
           game.undo();
-          maxEval = Math.max(maxEval, evaluation);
-          alpha = Math.max(alpha, evaluation);
+          alpha = Math.max(alpha, maxEval);
           if (beta <= alpha) break;
         }
         return maxEval;
       } else {
         let minEval = 99999;
-        for (const move of moves) {
-          game.move(move);
-          const evaluation = alphaBeta(game, depth - 1, alpha, beta, true);
+        for (const m of moves) {
+          game.move(m);
+          minEval = Math.min(minEval, alphaBeta(game, depth - 1, alpha, beta, true));
           game.undo();
-          minEval = Math.min(minEval, evaluation);
-          beta = Math.min(beta, evaluation);
+          beta = Math.min(beta, minEval);
           if (beta <= alpha) break;
         }
         return minEval;
       }
     }
 
-    function evaluateBoard(game) {
-      let total = 0;
-      const board = game.board();
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
-          const piece = board[r][c];
-          if (piece) {
-            const val = PIECE_VALUES[piece.type] || 0;
-            total += (piece.color === 'b' ? val : -val);
-          }
-        }
-      }
-      return total;
-    }
-
-    // ==========================================
-    // 5. 1v1 ARENA MULTIPLAYER SYSTEM
-    // ==========================================
+    // 5. 1v1 ARENA
     $('#btn-create-room').on('click', async () => {
-      const roomCode = Math.floor(100000 + Math.random() * 900000).toString();
-      const roomRef = db.ref(`rooms/${roomCode}`);
-      
-      await roomRef.set({
-        code: roomCode,
-        host: {
-          uid: currentUser.uid,
-          name: userProfile.username,
-          elo: userProfile.elo,
-          icon: userProfile.equipped.icon,
-          frame: userProfile.equipped.frame
-        },
+      const code = Math.floor(100000 + Math.random() * 900000).toString();
+      await db.ref(`rooms/${code}`).set({
+        code: code,
+        host: { uid: currentUser.uid, name: userProfile.username, elo: userProfile.elo, icon: userProfile.equipped.icon, frame: userProfile.equipped.frame },
         guest: null,
         fen: 'start',
         turn: 'white',
@@ -1266,44 +993,21 @@
         drawOffer: null,
         createdAt: firebase.database.ServerValue.TIMESTAMP
       });
-
-      enterArenaRoom(roomCode, 'white');
+      enterArenaRoom(code, 'white');
     });
 
     $('#btn-join-room').on('click', async () => {
       const code = $('#join-room-input').val().trim();
-      if (code.length !== 6) {
-        alert('Please enter a valid 6-digit room code.');
-        return;
-      }
-
-      const roomRef = db.ref(`rooms/${code}`);
-      const snap = await roomRef.once('value');
+      if (code.length !== 6) return alert('Enter a valid 6-digit code.');
+      const snap = await db.ref(`rooms/${code}`).once('value');
       const room = snap.val();
-
-      if (!room) {
-        alert('Match room not found. Please verify the code.');
-        return;
-      }
-
-      if (room.status !== 'waiting' && room.guest && room.guest.uid !== currentUser.uid) {
-        alert('Room is already full or in progress.');
-        return;
-      }
-
+      if (!room) return alert('Room not found.');
       if (!room.guest && room.host.uid !== currentUser.uid) {
-        await roomRef.update({
-          guest: {
-            uid: currentUser.uid,
-            name: userProfile.username,
-            elo: userProfile.elo,
-            icon: userProfile.equipped.icon,
-            frame: userProfile.equipped.frame
-          },
+        await db.ref(`rooms/${code}`).update({
+          guest: { uid: currentUser.uid, name: userProfile.username, elo: userProfile.elo, icon: userProfile.equipped.icon, frame: userProfile.equipped.frame },
           status: 'active'
         });
       }
-
       enterArenaRoom(code, room.host.uid === currentUser.uid ? 'white' : 'black');
     });
 
@@ -1319,165 +1023,61 @@
       $('#arena-self-color-tag').text(myColor === 'white' ? 'White' : 'Black');
 
       arenaGame = new Chess();
-      const config = {
+      arenaBoard = Chessboard('arenaBoard', {
         draggable: true,
         orientation: myColor,
         position: 'start',
         pieceTheme: pieceThemeUrl,
-        onDragStart: onArenaDragStart,
-        onDrop: onArenaDrop,
-        onSnapEnd: onArenaSnapEnd
-      };
-
-      arenaBoard = Chessboard('arenaBoard', config);
-      $(window).resize(() => arenaBoard && arenaBoard.resize());
-
-      // Click to move on Arena Board
-      $('#arenaBoard').off('click', '.square-55d63').on('click', '.square-55d63', function() {
-        const square = $(this).data('square');
-        handleArenaSquareClick(square);
-      });
-
-      listenToArenaRoom(code);
-    }
-
-    let selectedArenaSquare = null;
-
-    function onArenaDragStart(source, piece) {
-      if (arenaGame.game_over() || !arenaMatchActive) return false;
-      if ((arenaPlayerColor === 'white' && piece.search(/^b/) !== -1) ||
-          (arenaPlayerColor === 'black' && piece.search(/^w/) !== -1)) {
-        return false;
-      }
-      if ((arenaGame.turn() === 'w' && arenaPlayerColor !== 'white') ||
-          (arenaGame.turn() === 'b' && arenaPlayerColor !== 'black')) {
-        return false;
-      }
-    }
-
-    function onArenaDrop(source, target) {
-      removeArenaHighlights();
-      const move = arenaGame.move({
-        from: source,
-        to: target,
-        promotion: 'q'
-      });
-
-      if (move === null) return 'snapback';
-      
-      // Sync move with Firebase
-      db.ref(`rooms/${currentArenaRoomId}`).update({
-        fen: arenaGame.fen(),
-        lastMove: move,
-        turn: arenaGame.turn() === 'w' ? 'white' : 'black'
-      });
-    }
-
-    function onArenaSnapEnd() {
-      arenaBoard.position(arenaGame.fen());
-    }
-
-    function handleArenaSquareClick(square) {
-      if (arenaGame.game_over() || !arenaMatchActive) return;
-      if ((arenaGame.turn() === 'w' && arenaPlayerColor !== 'white') ||
-          (arenaGame.turn() === 'b' && arenaPlayerColor !== 'black')) {
-        return;
-      }
-
-      const myColorPrefix = arenaPlayerColor === 'white' ? 'w' : 'b';
-
-      if (!selectedArenaSquare) {
-        const piece = arenaGame.get(square);
-        if (piece && piece.color === myColorPrefix) {
-          selectedArenaSquare = square;
-          highlightArenaSquare(square);
-        }
-      } else {
-        const move = arenaGame.move({
-          from: selectedArenaSquare,
-          to: square,
-          promotion: 'q'
-        });
-
-        removeArenaHighlights();
-        const prev = selectedArenaSquare;
-        selectedArenaSquare = null;
-
-        if (move) {
-          arenaBoard.position(arenaGame.fen());
+        onDragStart: (source, piece) => {
+          if (arenaGame.game_over() || !arenaMatchActive) return false;
+          if ((arenaPlayerColor === 'white' && piece.search(/^b/) !== -1) || (arenaPlayerColor === 'black' && piece.search(/^w/) !== -1)) return false;
+          if ((arenaGame.turn() === 'w' && arenaPlayerColor !== 'white') || (arenaGame.turn() === 'b' && arenaPlayerColor !== 'black')) return false;
+        },
+        onDrop: (source, target) => {
+          $('#arenaBoard .square-55d63').removeClass('highlight-square');
+          const move = arenaGame.move({ from: source, to: target, promotion: 'q' });
+          if (move === null) return 'snapback';
           db.ref(`rooms/${currentArenaRoomId}`).update({
             fen: arenaGame.fen(),
             lastMove: move,
             turn: arenaGame.turn() === 'w' ? 'white' : 'black'
           });
-        } else {
-          const piece = arenaGame.get(square);
-          if (piece && piece.color === myColorPrefix && square !== prev) {
-            selectedArenaSquare = square;
-            highlightArenaSquare(square);
-          }
-        }
-      }
-    }
+        },
+        onSnapEnd: () => arenaBoard.position(arenaGame.fen())
+      });
+      $(window).resize(() => arenaBoard && arenaBoard.resize());
 
-    function highlightArenaSquare(sq) {
-      $(`#arenaBoard .square-${sq}`).addClass('highlight-square');
-    }
-
-    function removeArenaHighlights() {
-      $('#arenaBoard .square-55d63').removeClass('highlight-square');
+      listenToArenaRoom(code);
     }
 
     function listenToArenaRoom(code) {
-      const roomRef = db.ref(`rooms/${code}`);
-      
-      roomRef.on('value', (snap) => {
+      db.ref(`rooms/${code}`).on('value', (snap) => {
         const room = snap.val();
         if (!room) return;
-
-        // Sync opponent profile display
         const opp = arenaPlayerColor === 'white' ? room.guest : room.host;
         if (opp) {
           $('#arena-opp-name').text(opp.name);
           $('#arena-opp-elo').text(`${opp.elo} Elo`);
-          const oppIcon = COSMETICS_CATALOG.icons.find(i => i.id === opp.icon)?.icon || '👤';
-          $('#arena-opp-avatar').text(oppIcon).attr('class', `w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-lg ${opp.frame || 'frame-default'}`);
-        } else {
-          $('#arena-opp-name').text('Waiting for opponent...');
-          $('#arena-opp-elo').text('---');
         }
-
-        // Sync Board Position
         if (room.fen && room.fen !== 'start' && room.fen !== arenaGame.fen()) {
           arenaGame.load(room.fen);
           arenaBoard.position(room.fen);
         }
-
-        // Draw offer handling
         if (room.drawOffer && room.drawOffer !== arenaPlayerColor) {
           if (confirm('Opponent offered a draw. Accept?')) {
-            roomRef.update({ status: 'draw', drawOffer: null });
-            alert('Match drawn by mutual agreement.');
+            db.ref(`rooms/${code}`).update({ status: 'draw', drawOffer: null });
             arenaMatchActive = false;
           }
         }
-
-        // Status check
         if (room.status === 'resigned') {
           arenaMatchActive = false;
-          alert(`Game concluded: ${room.winner === arenaPlayerColor ? 'You won by resignation!' : 'You resigned.'}`);
+          alert(`Game concluded: ${room.winner === arenaPlayerColor ? 'You won!' : 'You resigned.'}`);
         }
       });
 
-      // Chat Listener
       db.ref(`room_chats/${code}`).limitToLast(25).on('child_added', (snap) => {
         const msg = snap.val();
-        $('#arena-chat-box').append(`
-          <div class="leading-relaxed">
-            <span class="font-bold text-slate-300 font-mono">${msg.sender}:</span>
-            <span class="text-slate-400">${msg.text}</span>
-          </div>
-        `);
+        $('#arena-chat-box').append(`<div><span class="font-bold text-slate-300">${msg.sender}:</span> <span class="text-slate-400">${msg.text}</span></div>`);
         $('#arena-chat-box').scrollTop($('#arena-chat-box')[0].scrollHeight);
       });
     }
@@ -1487,61 +1087,41 @@
       const input = $('#arena-chat-input');
       const text = input.val().trim();
       if (!text || !currentArenaRoomId) return;
-
-      db.ref(`room_chats/${currentArenaRoomId}`).push({
-        sender: userProfile.username,
-        text: text,
-        timestamp: firebase.database.ServerValue.TIMESTAMP
-      });
+      db.ref(`room_chats/${currentArenaRoomId}`).push({ sender: userProfile.username, text: text, timestamp: firebase.database.ServerValue.TIMESTAMP });
       input.val('');
     });
 
     $('#btn-arena-draw').on('click', () => {
       if (!currentArenaRoomId || !arenaMatchActive) return;
       db.ref(`rooms/${currentArenaRoomId}`).update({ drawOffer: arenaPlayerColor });
-      alert('Draw offer sent to opponent.');
+      alert('Draw offer sent.');
     });
 
     $('#btn-arena-resign').on('click', () => {
       if (!currentArenaRoomId || !arenaMatchActive) return;
-      if (confirm('Are you sure you want to resign this match?')) {
+      if (confirm('Resign match?')) {
         isResigning = true;
-        const winnerColor = arenaPlayerColor === 'white' ? 'black' : 'white';
-        db.ref(`rooms/${currentArenaRoomId}`).update({
-          status: 'resigned',
-          winner: winnerColor
-        });
+        db.ref(`rooms/${currentArenaRoomId}`).update({ status: 'resigned', winner: arenaPlayerColor === 'white' ? 'black' : 'white' });
         arenaMatchActive = false;
-        alert('You resigned from the match.');
       }
     });
 
-    // Leave Room with required strict leave-guard alert
     $('#btn-arena-leave').on('click', () => {
-      leaveArenaRoom();
-    });
-
-    function leaveArenaRoom() {
       if (!isResigning && currentArenaRoomId && arenaMatchActive && !arenaGame.game_over()) {
         alert('cannot do this, you have to resign.');
         return;
       }
-
       if (currentArenaRoomId) {
         db.ref(`rooms/${currentArenaRoomId}`).off();
         db.ref(`room_chats/${currentArenaRoomId}`).off();
       }
-
       currentArenaRoomId = null;
       arenaMatchActive = false;
       $('#arena-room-view').addClass('hidden');
       $('#arena-lobby-view').removeClass('hidden');
-      $('#join-room-input').val('');
-    }
+    });
 
-    // ==========================================
-    // 6. DAILY LUCKY WHEEL (24h Cooldown)
-    // ==========================================
+    // 6. DAILY LUCKY WHEEL
     const WHEEL_SECTORS = [
       { label: '50 ZC', value: 50, color: '#1e293b', weight: 30 },
       { label: '100 ZC', value: 100, color: '#334155', weight: 25 },
@@ -1553,9 +1133,7 @@
       { label: '1000 ZC', value: 1000, color: '#b91c1c', weight: 2 }
     ];
 
-    let wheelCanvas, wheelCtx;
-    let wheelAngle = 0;
-    let isSpinningWheel = false;
+    let wheelCanvas, wheelCtx, wheelAngle = 0, isSpinningWheel = false;
 
     function initLuckyWheel() {
       wheelCanvas = document.getElementById('lucky-wheel-canvas');
@@ -1569,7 +1147,6 @@
       const numSectors = WHEEL_SECTORS.length;
       const arc = (2 * Math.PI) / numSectors;
       const radius = wheelCanvas.width / 2;
-
       wheelCtx.clearRect(0, 0, wheelCanvas.width, wheelCanvas.height);
 
       for (let i = 0; i < numSectors; i++) {
@@ -1584,125 +1161,87 @@
         wheelCtx.lineWidth = 2;
         wheelCtx.stroke();
 
-        // Label
         wheelCtx.save();
         wheelCtx.translate(radius, radius);
         wheelCtx.rotate(sectorAngle + arc / 2);
         wheelCtx.textAlign = 'right';
         wheelCtx.fillStyle = '#f8fafc';
-        wheelCtx.font = 'bold 12px monospace';
-        wheelCtx.fillText(WHEEL_SECTORS[i].label, radius - 20, 4);
+        wheelCtx.font = 'bold 11px monospace';
+        wheelCtx.fillText(WHEEL_SECTORS[i].label, radius - 16, 4);
         wheelCtx.restore();
       }
     }
 
     function updateWheelCooldownTimer() {
       if (!userProfile) return;
-      const now = Date.now();
-      const lastSpin = userProfile.lastDailySpin || 0;
-      const diff = now - lastSpin;
+      const diff = Date.now() - (userProfile.lastDailySpin || 0);
       const COOLDOWN = 24 * 60 * 60 * 1000;
-
       if (diff < COOLDOWN) {
-        const remaining = COOLDOWN - diff;
-        const hours = Math.floor(remaining / (1000 * 60 * 60));
-        const mins = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+        const rem = COOLDOWN - diff;
+        const h = Math.floor(rem / 3600000);
+        const m = Math.floor((rem % 3600000) / 60000);
         $('#btn-spin-wheel').prop('disabled', true).addClass('opacity-50 cursor-not-allowed');
-        $('#wheel-cooldown-text').text(`⏳ Next free spin available in ${hours}h ${mins}m`);
+        $('#wheel-cooldown-text').text(`Next spin in ${h}h ${m}m`);
       } else {
         $('#btn-spin-wheel').prop('disabled', false).removeClass('opacity-50 cursor-not-allowed');
-        $('#wheel-cooldown-text').text('✨ Daily Spin is Available Now!');
+        $('#wheel-cooldown-text').text('Daily Spin Available');
       }
     }
 
     $('#btn-spin-wheel').on('click', () => {
       if (isSpinningWheel || !userProfile) return;
-      const now = Date.now();
-      const lastSpin = userProfile.lastDailySpin || 0;
-      const COOLDOWN = 24 * 60 * 60 * 1000;
-
-      if (now - lastSpin < COOLDOWN) {
-        alert('Daily wheel is on cooldown. Check back later!');
-        return;
-      }
+      if (Date.now() - (userProfile.lastDailySpin || 0) < 24 * 60 * 60 * 1000) return alert('Wheel on cooldown.');
 
       isSpinningWheel = true;
       $('#btn-spin-wheel').prop('disabled', true).addClass('opacity-50');
 
-      // Weighted prize pick
       let totalWeight = WHEEL_SECTORS.reduce((acc, s) => acc + s.weight, 0);
       let rand = Math.random() * totalWeight;
       let winningIndex = 0;
       for (let i = 0; i < WHEEL_SECTORS.length; i++) {
-        if (rand < WHEEL_SECTORS[i].weight) {
-          winningIndex = i;
-          break;
-        }
+        if (rand < WHEEL_SECTORS[i].weight) { winningIndex = i; break; }
         rand -= WHEEL_SECTORS[i].weight;
       }
 
-      const numSectors = WHEEL_SECTORS.length;
-      const arc = (2 * Math.PI) / numSectors;
-      // Target angle to land at top indicator (3*PI/2)
+      const arc = (2 * Math.PI) / WHEEL_SECTORS.length;
       const targetAngle = (3 * Math.PI / 2) - (winningIndex * arc) - (arc / 2) + (Math.PI * 8);
-
-      let startAngle = wheelAngle;
-      let startTime = null;
-      const duration = 4000;
+      let startAngle = wheelAngle, startTime = null;
 
       function animateSpin(timestamp) {
         if (!startTime) startTime = timestamp;
-        const elapsed = timestamp - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        
-        // Ease-out cubic
-        const ease = 1 - Math.pow(1 - progress, 3);
-        wheelAngle = startAngle + (targetAngle - startAngle) * ease;
+        const progress = Math.min((timestamp - startTime) / 4000, 1);
+        wheelAngle = startAngle + (targetAngle - startAngle) * (1 - Math.pow(1 - progress, 3));
         drawWheel(wheelAngle);
 
         if (progress < 1) {
           requestAnimationFrame(animateSpin);
         } else {
           isSpinningWheel = false;
-          const prize = WHEEL_SECTORS[winningIndex];
+          awardCoins(WHEEL_SECTORS[winningIndex].value);
+          db.ref(`users/${currentUser.uid}`).update({ lastDailySpin: Date.now() });
           confetti({ particleCount: 70, spread: 70 });
-          awardCoins(prize.value);
-          
-          db.ref(`users/${currentUser.uid}`).update({
-            lastDailySpin: Date.now()
-          });
-
-          alert(`🎉 You won ${prize.value} Coins (ZC)!`);
+          alert(`You won ${WHEEL_SECTORS[winningIndex].value} Coins (ZC)!`);
           updateWheelCooldownTimer();
         }
       }
-
       requestAnimationFrame(animateSpin);
     });
 
-    // ==========================================
-    // 7. CRATE SHOP SYSTEM (Blackout-free Spinner)
-    // ==========================================
+    // 7. CRATES
     function openCrate(crateId, price) {
       if (!userProfile) return;
-      if (userProfile.coins < price) {
-        alert(`Insufficient Coins. You need ${price.toLocaleString()} ZC to open this crate.`);
-        return;
-      }
-
-      // Deduct balance
+      if (userProfile.coins < price) return alert(`Need ${price.toLocaleString()} ZC.`);
       awardCoins(-price);
 
-      // Crate Drop Tables
-      let possibleDrops = [];
+      let drops = [];
       if (crateId === 'crate_pawn') {
-        possibleDrops = [
+        drops = [
           { type: 'themes', id: 'theme-obsidian', name: 'Obsidian Slate' },
           { type: 'frames', id: 'frame-bronze', name: 'Bronze Edge' },
           { type: 'icons', id: 'icon_knight', name: 'Knight Blade' }
         ];
       } else if (crateId === 'crate_knight') {
-        possibleDrops = [
+        drops = [
           { type: 'themes', id: 'theme-cyber', name: 'Cyber Neon' },
           { type: 'themes', id: 'theme-emerald', name: 'Emerald Forest' },
           { type: 'frames', id: 'frame-silver', name: 'Silver Crest' },
@@ -1710,7 +1249,7 @@
           { type: 'nametags', id: 'nametag_tactician', name: 'Tactician' }
         ];
       } else {
-        possibleDrops = [
+        drops = [
           { type: 'themes', id: 'theme-gold', name: 'Royal Gold' },
           { type: 'frames', id: 'frame-neon', name: 'Cyber Neon' },
           { type: 'frames', id: 'frame-fire', name: 'Crimson Flame' },
@@ -1719,55 +1258,29 @@
         ];
       }
 
-      const winningItem = possibleDrops[Math.floor(Math.random() * possibleDrops.length)];
-      startCrateSpinnerAnimation(winningItem);
-    }
-
-    function startCrateSpinnerAnimation(wonItem) {
+      const won = drops[Math.floor(Math.random() * drops.length)];
       const modal = $('#crate-modal');
       const track = $('#spinner-track');
-      const rewardReveal = $('#crate-reward-reveal');
-
       modal.removeClass('hidden');
-      rewardReveal.addClass('hidden');
+      $('#crate-reward-reveal').addClass('hidden');
       track.empty();
 
-      // Build 40 strip items for high-speed blackout-free animation
-      const itemsList = [];
       for (let i = 0; i < 35; i++) {
-        itemsList.push({ name: `Reward Item #${i + 1}`, icon: '🎁' });
+        track.append(`<div class="flex-shrink-0 w-28 h-24 bg-slate-900 border border-slate-800 rounded-lg flex flex-col items-center justify-center p-2 text-center"><span class="text-2xl mb-1">🎁</span><span class="text-[10px] text-slate-400">Drop</span></div>`);
       }
-      itemsList[30] = { name: wonItem.name, icon: '⭐' };
+      track.children().eq(30).html(`<span class="text-2xl mb-1">⭐</span><span class="text-[10px] font-bold text-amber-400">${won.name}</span>`);
 
-      itemsList.forEach(it => {
-        track.append(`
-          <div class="flex-shrink-0 w-28 h-24 bg-slate-900 border border-slate-800 rounded-lg flex flex-col items-center justify-center p-2 text-center">
-            <span class="text-2xl mb-1">${it.icon}</span>
-            <span class="text-[10px] font-bold text-slate-300 truncate w-full">${it.name}</span>
-          </div>
-        `);
-      });
-
-      // Force layout reflow to eliminate fast translation blackout
       void track[0].offsetWidth;
-
-      // Animate translation
-      const itemWidth = 112 + 12; // 28 * 4 + 12px gap
-      const targetOffset = -(30 * itemWidth) + (modal.find('.relative').width() / 2) - (itemWidth / 2);
-
-      track.css({
-        'transition': 'transform 4.5s cubic-bezier(0.12, 0.8, 0.2, 1)',
-        'transform': `translateX(${targetOffset}px)`
-      });
+      const targetOffset = -(30 * 124) + (modal.find('.relative').width() / 2) - 62;
+      track.css({ 'transition': 'transform 4.5s cubic-bezier(0.12, 0.8, 0.2, 1)', 'transform': `translateX(${targetOffset}px)` });
 
       setTimeout(() => {
         confetti({ particleCount: 80, spread: 80 });
-        rewardReveal.removeClass('hidden');
-        $('#crate-reward-name').text(wonItem.name);
+        $('#crate-reward-reveal').removeClass('hidden');
+        $('#crate-reward-name').text(won.name);
 
-        // Add to inventory
-        if (!userProfile.inventory[wonItem.type].includes(wonItem.id)) {
-          userProfile.inventory[wonItem.type].push(wonItem.id);
+        if (!userProfile.inventory[won.type].includes(won.id)) {
+          userProfile.inventory[won.type].push(won.id);
           db.ref(`users/${currentUser.uid}/inventory`).set(userProfile.inventory);
         }
 
@@ -1778,162 +1291,83 @@
       }, 4700);
     }
 
-    // ==========================================
-    // 8. PROFILE & WARDROBE STUDIO
-    // ==========================================
+    // 8. PROFILE & WARDROBE
     function renderInventoryStudio() {
       if (!userProfile) return;
-
-      const renderSection = (category, containerId, catalog) => {
-        const container = $(`#${containerId}`);
-        container.empty();
-        const unlocked = userProfile.inventory[category] || [];
-        const equippedId = userProfile.equipped[category.slice(0, -1)] || userProfile.equipped[category];
-
+      const render = (cat, containerId, catalog) => {
+        const c = $(`#${containerId}`).empty();
         catalog.forEach(item => {
           if (item.adminOnly && currentUser.email !== MASTER_ADMIN_EMAIL) return;
-          const isUnlocked = unlocked.includes(item.id);
-          const isEquipped = (equippedId === item.id);
-
-          container.append(`
+          const isUnlocked = (userProfile.inventory[cat] || []).includes(item.id);
+          const isEquipped = (userProfile.equipped[cat.slice(0, -1)] || userProfile.equipped[cat]) === item.id;
+          c.append(`
             <div class="p-2.5 rounded-xl border ${isEquipped ? 'border-brand-500 bg-brand-500/10' : 'border-slate-800 bg-slate-950'} flex items-center justify-between text-xs">
-              <div>
-                <div class="font-bold text-slate-200">${item.name}</div>
-                <div class="text-[10px] text-slate-500">${isUnlocked ? (isEquipped ? 'Equipped' : 'Unlocked') : 'Locked (Open Crates)'}</div>
-              </div>
-              ${isUnlocked ? `
-                <button onclick="equipCosmetic('${category}', '${item.id}')" class="px-2.5 py-1 rounded-lg ${isEquipped ? 'bg-slate-800 text-slate-400' : 'bg-brand-600 hover:bg-brand-500 text-white'} text-[10px] font-bold transition">
-                  ${isEquipped ? 'Equipped' : 'Equip'}
-                </button>
-              ` : '<span class="text-slate-600 text-xs">🔒</span>'}
+              <span class="font-bold text-slate-200">${item.name}</span>
+              ${isUnlocked ? `<button onclick="equipCosmetic('${cat}', '${item.id}')" class="px-2.5 py-1 rounded-lg ${isEquipped ? 'bg-slate-800 text-slate-400' : 'bg-brand-600 text-white'} text-[10px] font-bold">${isEquipped ? 'Equipped' : 'Equip'}</button>` : '<span class="text-slate-600">🔒</span>'}
             </div>
           `);
         });
       };
-
-      renderSection('themes', 'inventory-themes', COSMETICS_CATALOG.themes);
-      renderSection('frames', 'inventory-frames', COSMETICS_CATALOG.frames);
-      renderSection('icons', 'inventory-icons', COSMETICS_CATALOG.icons);
-      renderSection('nametags', 'inventory-nametags', COSMETICS_CATALOG.nametags);
+      render('themes', 'inventory-themes', COSMETICS_CATALOG.themes);
+      render('frames', 'inventory-frames', COSMETICS_CATALOG.frames);
+      render('icons', 'inventory-icons', COSMETICS_CATALOG.icons);
+      render('nametags', 'inventory-nametags', COSMETICS_CATALOG.nametags);
     }
 
-    function equipCosmetic(category, itemId) {
-      if (!userProfile || !userProfile.inventory[category].includes(itemId)) return;
-      const key = category === 'themes' ? 'theme' :
-                  category === 'frames' ? 'frame' :
-                  category === 'icons' ? 'icon' : 'nametag';
-
-      userProfile.equipped[key] = itemId;
+    function equipCosmetic(cat, id) {
+      if (!userProfile?.inventory[cat]?.includes(id)) return;
+      const key = cat === 'themes' ? 'theme' : cat === 'frames' ? 'frame' : cat === 'icons' ? 'icon' : 'nametag';
+      userProfile.equipped[key] = id;
       db.ref(`users/${currentUser.uid}/equipped`).set(userProfile.equipped);
       updateUIWithProfile();
     }
 
-    // ==========================================
-    // 9. FRIENDS & LEADERBOARD SYSTEM
-    // ==========================================
+    // 9. FRIENDS & LEADERBOARD
     $('#form-add-friend').on('submit', async (e) => {
       e.preventDefault();
-      const targetUsername = $('#input-friend-username').val().trim();
-      if (!targetUsername) return;
-
-      if (targetUsername.toLowerCase() === userProfile.username.toLowerCase()) {
-        alert('You cannot add yourself as a friend.');
-        return;
-      }
-
-      const usersSnap = await db.ref('users').orderByChild('username').equalTo(targetUsername).once('value');
-      const val = usersSnap.val();
-
-      if (!val) {
-        alert(`Player "${targetUsername}" not found. Verify the spelling or check the Leaderboard.`);
-        return;
-      }
-
-      const targetUid = Object.keys(val)[0];
-      await db.ref(`friends/${currentUser.uid}/${targetUid}`).set({
-        username: targetUsername,
-        addedAt: firebase.database.ServerValue.TIMESTAMP
-      });
-
+      const u = $('#input-friend-username').val().trim();
+      if (!u || u.toLowerCase() === userProfile.username.toLowerCase()) return;
+      const snap = await db.ref('users').orderByChild('username').equalTo(u).once('value');
+      const val = snap.val();
+      if (!val) return alert(`Player "${u}" not found.`);
+      await db.ref(`friends/${currentUser.uid}/${Object.keys(val)[0]}`).set({ username: u, addedAt: firebase.database.ServerValue.TIMESTAMP });
       $('#input-friend-username').val('');
-      alert(`Friend request added for ${targetUsername}!`);
-      loadFriends();
+      alert(`Friend request added for ${u}!`);
     });
 
     function loadFriends() {
-      if (!currentUser) return;
       db.ref(`friends/${currentUser.uid}`).on('value', (snap) => {
         const friends = snap.val();
-        const container = $('#friends-list-container');
-        container.empty();
-
-        if (!friends) {
-          container.html('<div class="text-center py-6 text-xs text-slate-500">No friends added yet. Add players by username above!</div>');
-          return;
-        }
-
+        const c = $('#friends-list-container').empty();
+        if (!friends) return c.html('<div class="text-center py-6 text-xs text-slate-500">No friends added yet.</div>');
         Object.keys(friends).forEach(async (fUid) => {
           const uSnap = await db.ref(`users/${fUid}`).once('value');
           const uData = uSnap.val() || {};
-          const fIcon = COSMETICS_CATALOG.icons.find(i => i.id === uData.equipped?.icon)?.icon || '👤';
-
-          container.append(`
+          c.append(`
             <div class="p-3 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between">
-              <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-sm ${uData.equipped?.frame || 'frame-default'}">
-                  ${fIcon}
-                </div>
-                <div>
-                  <div class="font-bold text-xs text-slate-200">${friends[fUid].username}</div>
-                  <div class="text-[10px] text-brand-400 font-mono">${uData.elo || 500} Elo</div>
-                </div>
+              <div>
+                <div class="font-bold text-xs text-slate-200">${friends[fUid].username}</div>
+                <div class="text-[10px] text-brand-400 font-mono">${uData.elo || 500} Elo</div>
               </div>
-              <button onclick="challengeFriend('${friends[fUid].username}')" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg text-slate-200 border border-slate-700 transition">
-                Challenge
-              </button>
+              <button onclick="switchTab('tab-arena')" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg text-slate-200 border border-slate-700 transition">Challenge</button>
             </div>
           `);
         });
       });
     }
 
-    function challengeFriend(username) {
-      switchTab('tab-arena');
-      $('#btn-create-room').click();
-    }
-
     function loadLeaderboard() {
-      const tbody = $('#leaderboard-table-body');
-      tbody.html('<tr><td colspan="4" class="py-6 text-center text-slate-500 italic">Refreshing grandmasters...</td></tr>');
-
+      const tbody = $('#leaderboard-table-body').html('<tr><td colspan="4" class="py-6 text-center text-slate-500">Loading grandmasters...</td></tr>');
       db.ref('users').orderByChild('elo').limitToLast(50).once('value', (snap) => {
         const users = [];
-        snap.forEach(child => {
-          users.push(child.val());
-        });
-        users.reverse(); // Highest Elo first
-
+        snap.forEach(c => users.push(c.val()));
+        users.reverse();
         tbody.empty();
-        if (users.length === 0) {
-          tbody.html('<tr><td colspan="4" class="py-6 text-center text-slate-500">No ranked players found.</td></tr>');
-          return;
-        }
-
-        users.forEach((u, index) => {
-          const rank = index + 1;
-          const rankBadge = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
-          const icon = COSMETICS_CATALOG.icons.find(i => i.id === u.equipped?.icon)?.icon || '👤';
-
+        users.forEach((u, i) => {
           tbody.append(`
             <tr class="hover:bg-slate-800/40 transition">
-              <td class="py-3 px-3 font-bold ${rank <= 3 ? 'text-amber-400 text-base' : 'text-slate-400'}">${rankBadge}</td>
-              <td class="py-3 px-3">
-                <div class="flex items-center gap-2">
-                  <span class="w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center text-xs ${u.equipped?.frame || 'frame-default'}">${icon}</span>
-                  <span class="font-bold text-slate-200">${u.username}</span>
-                  ${u.email === MASTER_ADMIN_EMAIL ? '<span class="text-[9px] bg-amber-500/20 text-amber-400 px-1 py-0.2 rounded font-bold">ADMIN</span>' : ''}
-                </div>
-              </td>
+              <td class="py-3 px-3 font-bold text-slate-400">#${i + 1}</td>
+              <td class="py-3 px-3 font-bold text-slate-200">${u.username}</td>
               <td class="py-3 px-3 text-right font-bold text-brand-400 font-mono">${u.elo || 500}</td>
               <td class="py-3 px-3 text-right text-amber-400 font-mono">${(u.coins || 0).toLocaleString()}</td>
             </tr>
@@ -1942,16 +1376,13 @@
       });
     }
 
-    // ==========================================
-    // 10. MASTER ADMIN ENGINE (zainisgo123@gmail.com)
-    // ==========================================
+    // 10. ADMIN
     function sendGlobalBroadcast() {
       if (currentUser?.email !== MASTER_ADMIN_EMAIL) return;
       const msg = $('#admin-broadcast-msg').val().trim();
       if (!msg) return;
       db.ref('system/broadcast').set(msg);
       $('#admin-broadcast-msg').val('');
-      alert('Global broadcast deployed.');
     }
 
     function clearGlobalBroadcast() {
@@ -1961,30 +1392,18 @@
 
     async function executeAdminUserUpdate() {
       if (currentUser?.email !== MASTER_ADMIN_EMAIL) return;
-      const targetUser = $('#admin-target-user').val().trim();
-      const coinsMod = parseInt($('#admin-coin-val').val()) || 0;
-      const eloMod = parseInt($('#admin-elo-val').val()) || null;
-
-      if (!targetUser) {
-        alert('Enter a valid username.');
-        return;
-      }
-
-      const snap = await db.ref('users').orderByChild('username').equalTo(targetUser).once('value');
+      const u = $('#admin-target-user').val().trim();
+      const coins = parseInt($('#admin-coin-val').val()) || 0;
+      const elo = parseInt($('#admin-elo-val').val()) || null;
+      const snap = await db.ref('users').orderByChild('username').equalTo(u).once('value');
       const val = snap.val();
-      if (!val) {
-        alert('User not found.');
-        return;
-      }
-
+      if (!val) return alert('User not found.');
       const uid = Object.keys(val)[0];
       const updates = {};
-      if (coinsMod !== 0) updates.coins = (val[uid].coins || 0) + coinsMod;
-      if (eloMod !== null) updates.elo = eloMod;
-
+      if (coins !== 0) updates.coins = (val[uid].coins || 0) + coins;
+      if (elo !== null) updates.elo = elo;
       await db.ref(`users/${uid}`).update(updates);
-      alert(`User ${targetUser} updated successfully.`);
-      $('#admin-target-user, #admin-coin-val, #admin-elo-val').val('');
+      alert('User updated.');
     }
 
     function toggleMaintenanceMode() {
@@ -1997,26 +1416,20 @@
     }
 
     async function adminResetAllElos() {
-      if (currentUser?.email !== MASTER_ADMIN_EMAIL) return;
-      if (!confirm('CAUTION: Reset ALL player Elo ratings to 500 base?')) return;
-
+      if (currentUser?.email !== MASTER_ADMIN_EMAIL || !confirm('Reset ALL player ratings to 500?')) return;
       const snap = await db.ref('users').once('value');
       const updates = {};
-      snap.forEach(child => {
-        updates[`${child.key}/elo`] = 500;
-      });
-
+      snap.forEach(c => { updates[`${c.key}/elo`] = 500; });
       await db.ref('users').update(updates);
-      alert('All user Elo ratings successfully reset to 500.');
+      alert('Reset complete.');
       loadLeaderboard();
     }
 
-    // Helper: Award Coins
     function awardCoins(amount) {
       if (!currentUser || !userProfile) return;
-      const newBalance = Math.max(0, (userProfile.coins || 0) + amount);
-      userProfile.coins = newBalance;
-      db.ref(`users/${currentUser.uid}`).update({ coins: newBalance });
+      const newBal = Math.max(0, (userProfile.coins || 0) + amount);
+      userProfile.coins = newBal;
+      db.ref(`users/${currentUser.uid}`).update({ coins: newBal });
     }
   </script>
 </body>

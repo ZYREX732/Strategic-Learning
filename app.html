@@ -96,7 +96,7 @@
       box-shadow: 0 0 12px rgba(245, 158, 11, 0.6) !important;
     }
 
-    /* Clean Piece Styling (No CSS Transform clashes) */
+    /* Clean Piece Styling */
     .piece-417db {
       filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
       cursor: grab;
@@ -493,7 +493,7 @@
       </div>
     </div>
 
-    <!-- TAB 3: DAILY LUCKY WHEEL -->
+    <!-- TAB 3: DAILY LUCKY WHEEL (ALIGNED PRECISELY) -->
     <div id="tab-wheel" class="tab-pane hidden space-y-6">
       <div class="text-center max-w-2xl mx-auto space-y-2">
         <h2 class="text-2xl font-black text-white tracking-tight flex items-center justify-center gap-2">
@@ -504,7 +504,8 @@
 
       <div class="glass-card p-8 rounded-2xl max-w-md mx-auto flex flex-col items-center space-y-6 relative">
         <div class="relative w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center">
-          <div class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 text-amber-400 text-3xl filter drop-shadow-[0_2px_8px_rgba(245,158,11,0.8)]">
+          <!-- Top Arrow Pointer -->
+          <div class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 text-amber-400 text-3xl filter drop-shadow-[0_2px_8px_rgba(245,158,11,0.8)] pointer-events-none">
             <i class="fa-solid fa-caret-down"></i>
           </div>
           <canvas id="lucky-wheel-canvas" width="340" height="340" class="w-full h-full rounded-full shadow-2xl"></canvas>
@@ -961,7 +962,7 @@
           }
         },
         onSnapEnd: () => {
-          botBoard.position(botGame.fen(), false); // Clean instant snap for player move
+          botBoard.position(botGame.fen(), false);
         }
       };
       botBoard = Chessboard('bot-chessboard', config);
@@ -987,7 +988,7 @@
       }
 
       const moveObj = botGame.move(chosenMove);
-      botBoard.position(botGame.fen(), true); // Smooth slide for bot move
+      botBoard.position(botGame.fen(), true);
 
       if (moveObj.captured) ChessAudio.playCapture();
       else if (botGame.in_check()) ChessAudio.playCheck();
@@ -1345,7 +1346,7 @@
       }, 4800);
     }
 
-    // --- 9. WHEEL ---
+    // --- 9. DAILY LUCKY WHEEL (MATHEMATICALLY EXACT ALIGNMENT) ---
     const WHEEL_PRIZES = [
       { label: '50 COINS', val: 50, type: 'coins', color: '#1e293b' },
       { label: '100 COINS', val: 100, type: 'coins', color: '#0f172a' },
@@ -1354,6 +1355,8 @@
       { label: '250 COINS', val: 250, type: 'coins', color: '#d97706' },
       { label: 'OBSIDIAN', val: 'board_obsidian', type: 'item', color: '#06b6d4' }
     ];
+
+    let currentWheelRotation = 0;
 
     function initDailyWheel() {
       const canvas = document.getElementById('lucky-wheel-canvas');
@@ -1367,10 +1370,13 @@
         const angle = i * arc;
         ctx.beginPath();
         ctx.fillStyle = p.color;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+        ctx.lineWidth = 2;
         ctx.moveTo(170, 170);
         ctx.arc(170, 170, 160, angle, angle + arc);
         ctx.lineTo(170, 170);
         ctx.fill();
+        ctx.stroke();
 
         ctx.save();
         ctx.translate(170, 170);
@@ -1378,7 +1384,7 @@
         ctx.textAlign = 'right';
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 12px "JetBrains Mono"';
-        ctx.fillText(p.label, 140, 4);
+        ctx.fillText(p.label, 145, 4);
         ctx.restore();
       });
     }
@@ -1396,11 +1402,28 @@
 
       wheelSpinning = true;
       const canvas = document.getElementById('lucky-wheel-canvas');
-      const winningIndex = Math.floor(Math.random() * WHEEL_PRIZES.length);
-      const targetDeg = 3600 + (360 - (winningIndex * 60) - 30);
+      const total = WHEEL_PRIZES.length;
+      const sliceDeg = 360 / total; // 60 deg
+
+      // Choose winning prize index
+      const winningIndex = Math.floor(Math.random() * total);
+
+      // Exact Pointer Math:
+      // Slice i center is at: (i * 60 + 30) deg in canvas coordinates (0 deg = 3 o'clock).
+      // Top pointer is at 12 o'clock = 270 deg.
+      // Rotation R satisfies: ( (i * 60 + 30) + R ) mod 360 = 270 deg
+      // => R mod 360 = (240 - i * 60 + 360) mod 360
+      const targetMod = (240 - (winningIndex * sliceDeg) + 360) % 360;
+      const currentMod = ((currentWheelRotation % 360) + 360) % 360;
+      let diff = targetMod - currentMod;
+      if (diff < 0) diff += 360;
+
+      // Add 10 full forward spins (3600 deg)
+      const totalRotation = currentWheelRotation + 3600 + diff;
+      currentWheelRotation = totalRotation;
 
       canvas.style.transition = 'transform 4.5s cubic-bezier(0.12, 0.8, 0.2, 1)';
-      canvas.style.transform = `rotate(${targetDeg}deg)`;
+      canvas.style.transform = `rotate(${totalRotation}deg)`;
 
       setTimeout(() => {
         wheelSpinning = false;
@@ -1415,6 +1438,7 @@
           if (!currentUser.inventory.includes(prize.val)) currentUser.inventory.push(prize.val);
           alert(`You unlocked: ${prize.label}!`);
         }
+        confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
         syncUserUI();
         pushUserUpdateToFirebase();
       }, 4800);

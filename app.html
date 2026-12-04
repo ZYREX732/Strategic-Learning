@@ -7,8 +7,8 @@
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -98,6 +98,26 @@
       outline: none;
     }
 
+    /* Gold Admin Frames & Highlights */
+    .admin-gold-frame {
+      border: 2px solid #f59e0b !important;
+      box-shadow: 0 0 25px rgba(245, 158, 11, 0.45), inset 0 0 10px rgba(245, 158, 11, 0.2) !important;
+      background: linear-gradient(135deg, rgba(30, 27, 75, 0.8), rgba(15, 23, 42, 0.95)) !important;
+    }
+
+    .admin-gold-text {
+      color: #fbbf24 !important;
+      font-weight: 800 !important;
+      text-shadow: 0 0 12px rgba(245, 158, 11, 0.7), 0 0 24px rgba(245, 158, 11, 0.3) !important;
+    }
+
+    .admin-gold-badge {
+      background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+      color: #000000 !important;
+      font-weight: 900 !important;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.6) !important;
+    }
+
     /* Chessboard CSS Customizations */
     .chessboard-container {
       width: 100%;
@@ -151,6 +171,23 @@
 
   <!-- Background Grid overlay -->
   <div class="fixed inset-0 bg-grid-pattern pointer-events-none z-0"></div>
+
+  <!-- Live Global Broadcast HUD Banner -->
+  <div id="globalBroadcastBanner" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 max-w-xl w-[92%] bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 text-black px-5 py-3.5 rounded-2xl shadow-[0_15px_50px_rgba(245,158,11,0.6)] border-2 border-yellow-200 flex items-center gap-4 transition-all duration-500 transform -translate-y-36 opacity-0 pointer-events-none">
+    <div class="w-10 h-10 rounded-xl bg-black/20 flex items-center justify-center text-black text-xl flex-shrink-0 animate-bounce">
+      <i class="fa-solid fa-bullhorn"></i>
+    </div>
+    <div class="flex-1">
+      <div class="flex items-center gap-2">
+        <span class="font-mono text-[10px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded bg-black text-amber-400">ADMIN TRANSMISSION</span>
+        <span id="broadcastTimestamp" class="text-[10px] font-mono font-bold text-black/70">Just now</span>
+      </div>
+      <div id="broadcastMessageText" class="font-black text-sm text-black leading-tight mt-0.5 break-words"></div>
+    </div>
+    <button onclick="dismissBroadcast()" class="p-1.5 rounded-lg hover:bg-black/10 text-black font-bold">
+      <i class="fa-solid fa-xmark text-sm"></i>
+    </button>
+  </div>
 
   <!-- Fullscreen Loading Gate -->
   <div id="appLoader" class="fixed inset-0 z-50 bg-[#030712] flex flex-col items-center justify-center transition-opacity duration-300">
@@ -210,24 +247,24 @@
         </button>
       </nav>
 
-      <!-- User Profile & Exit Button -->
+      <!-- Accurate Top-Right Profile Header & Controls -->
       <div class="flex items-center gap-3">
         <!-- Coins Balance -->
         <div class="flex items-center gap-2 bg-slate-900/80 border border-amber-500/20 px-3 py-1.5 rounded-xl shadow-inner">
           <i class="fa-solid fa-coins text-amber-400 text-sm"></i>
-          <span id="navUserCoins" class="font-mono text-xs font-bold text-amber-300">1,250</span>
+          <span id="navUserCoins" class="font-mono text-xs font-bold text-amber-300">---</span>
         </div>
 
-        <!-- User Badge -->
-        <div class="flex items-center gap-2 bg-slate-900/80 border border-white/10 px-3 py-1.5 rounded-xl">
-          <div id="navUserEmblem" class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs">
+        <!-- User Badge Card -->
+        <div id="navUserBadgeCard" class="flex items-center gap-2.5 bg-slate-900/80 border border-white/10 px-3 py-1.5 rounded-xl transition-all duration-300">
+          <div id="navUserEmblem" class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs transition-all">
             <i class="fa-solid fa-chess-king"></i>
           </div>
           <div class="hidden sm:block text-left">
-            <div id="navUserName" class="text-xs font-bold text-white leading-none">Player</div>
+            <div id="navUserName" class="text-xs font-bold text-white leading-tight flex items-center gap-1">---</div>
             <div id="navUserTitle" class="text-[10px] font-mono text-amber-400 leading-none mt-0.5">Tactical Prodigy</div>
           </div>
-          <div class="ml-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-mono font-bold" id="navUserElo">1500</div>
+          <div id="navUserElo" class="ml-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-mono font-bold">----</div>
         </div>
 
         <!-- Exit Button -->
@@ -291,9 +328,9 @@
           </div>
 
           <!-- Player Bottom Bar -->
-          <div class="w-full max-w-[520px] glass-card rounded-2xl p-4 mt-4 flex items-center justify-between">
+          <div id="botPlayerCard" class="w-full max-w-[520px] glass-card rounded-2xl p-4 mt-4 flex items-center justify-between transition-all">
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 text-lg">
+              <div id="botPlayerEmblem" class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 text-lg">
                 <i class="fa-solid fa-user-astronaut"></i>
               </div>
               <div>
@@ -549,7 +586,7 @@
           </form>
         </div>
 
-        <!-- Board Palettes (Unlocked via Crates) -->
+        <!-- Board Palettes -->
         <div class="glass-card rounded-2xl p-6 border-white/10">
           <div class="flex items-center justify-between mb-4">
             <div>
@@ -562,7 +599,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-4" id="paletteGrid"></div>
         </div>
 
-        <!-- Prestige Titles (Unlocked via Crates) -->
+        <!-- Prestige Titles -->
         <div class="glass-card rounded-2xl p-6 border-white/10">
           <div class="flex items-center justify-between mb-4">
             <div>
@@ -575,7 +612,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="titlesGrid"></div>
         </div>
 
-        <!-- Tactical Emblems (Unlocked via Crates) -->
+        <!-- Tactical Emblems -->
         <div class="glass-card rounded-2xl p-6 border-white/10">
           <div class="flex items-center justify-between mb-4">
             <div>
@@ -659,34 +696,62 @@
     <!-- TAB 8: MASTER ADMIN SUITE                 -->
     <!-- ========================================== -->
     <section id="tab-admin" class="tab-content hidden">
-      <div class="glass-card rounded-2xl p-6 border-rose-500/30 space-y-6">
-        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-white/10 pb-4">
-          <div>
-            <h2 class="text-base font-bold text-rose-400 flex items-center gap-2">
-              <i class="fa-solid fa-shield-halved"></i> Master Tactical Oversight (Admin Suite)
-            </h2>
-            <p class="text-xs text-slate-400 font-mono">Authorized: zainisgo123@gmail.com</p>
+      <div class="space-y-6">
+        
+        <!-- Tactical Broadcast & Force Reload Command Center -->
+        <div class="glass-card rounded-2xl p-6 border-amber-500/30">
+          <h2 class="text-base font-bold text-amber-400 mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-tower-broadcast"></i> Tactical Broadcast & Force Reload Center
+          </h2>
+          <p class="text-xs text-slate-400 mb-5">Transmit priority announcements or trigger global page reloads for all active players.</p>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <div class="md:col-span-8 flex gap-2">
+              <input id="adminLiveBroadcastInput" type="text" placeholder="Enter emergency announcement message..." class="glass-input flex-1 px-4 py-2.5 rounded-xl text-xs text-white font-mono">
+              <button onclick="adminSendBroadcast()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black font-extrabold text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 shadow-lg shadow-amber-500/25">
+                <i class="fa-solid fa-bullhorn"></i> Transmit
+              </button>
+            </div>
+            
+            <div class="md:col-span-4 flex justify-end">
+              <button onclick="adminTriggerGlobalReload()" class="w-full md:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-red-700 hover:from-rose-500 hover:to-red-600 text-white font-extrabold text-xs uppercase tracking-wider transition-all shadow-lg shadow-rose-600/30 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-arrows-rotate animate-spin-slow"></i> Force Global Reload
+              </button>
+            </div>
           </div>
-          <button onclick="loadAdminUserTable()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-300 border border-white/10">
-            <i class="fa-solid fa-rotate-right mr-1.5"></i> Refresh Roster
-          </button>
         </div>
 
-        <!-- Registered User Management Leaderboard -->
-        <div class="overflow-x-auto">
-          <table class="w-full text-left font-mono text-xs">
-            <thead>
-              <tr class="border-b border-white/10 text-slate-400 uppercase text-[10px]">
-                <th class="py-3 px-3">User / Call-Sign</th>
-                <th class="py-3 px-3">Email Address</th>
-                <th class="py-3 px-3">Elo Rating</th>
-                <th class="py-3 px-3">Coins</th>
-                <th class="py-3 px-3 text-right">Administrative Controls</th>
-              </tr>
-            </thead>
-            <tbody id="adminUserTableBody" class="divide-y divide-white/5"></tbody>
-          </table>
+        <!-- Master User Management Suite -->
+        <div class="glass-card rounded-2xl p-6 border-rose-500/30 space-y-4">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-white/10 pb-4">
+            <div>
+              <h2 class="text-base font-bold text-rose-400 flex items-center gap-2">
+                <i class="fa-solid fa-shield-halved"></i> Master User Tactical Oversight
+              </h2>
+              <p class="text-xs text-slate-400 font-mono">Master Administrator: <span class="text-amber-300 font-bold">zainisgo123@gmail.com</span></p>
+            </div>
+            <button onclick="loadAdminUserTable()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-300 border border-white/10 transition-all">
+              <i class="fa-solid fa-rotate-right mr-1.5"></i> Refresh Roster
+            </button>
+          </div>
+
+          <!-- Registered User Management Leaderboard -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left font-mono text-xs">
+              <thead>
+                <tr class="border-b border-white/10 text-slate-400 uppercase text-[10px]">
+                  <th class="py-3 px-3">Call-Sign</th>
+                  <th class="py-3 px-3">Email Address</th>
+                  <th class="py-3 px-3">Elo Rating</th>
+                  <th class="py-3 px-3">Coins</th>
+                  <th class="py-3 px-3 text-right">Administrative Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminUserTableBody" class="divide-y divide-white/5"></tbody>
+            </table>
+          </div>
         </div>
+
       </div>
     </section>
 
@@ -717,6 +782,13 @@
     }
 
     const ADMIN_EMAIL = 'zainisgo123@gmail.com';
+    const clientStartTime = Date.now();
+
+    function isMasterAdmin(email, displayName) {
+      if (email && email.toLowerCase().trim() === ADMIN_EMAIL.toLowerCase()) return true;
+      if (displayName && (displayName.toLowerCase() === 'zain' || displayName.toLowerCase() === 'zainisgo')) return true;
+      return false;
+    }
 
     // Current Player Profile State
     let currentUser = {
@@ -724,7 +796,7 @@
       email: '',
       displayName: 'Player',
       elo: 1500,
-      coins: 1250,
+      coins: 1000,
       title: 'Tactical Prodigy',
       emblem: 'fa-chess-king',
       palette: 'slate',
@@ -778,7 +850,7 @@
     };
 
     /* ======================================================
-       2. SESSION BRIDGE INITIALIZATION & USERNAME RESTORATION
+       2. SESSION BRIDGE INITIALIZATION & PROFILE SYNC
        ====================================================== */
     function initUserSession() {
       const storedActive = localStorage.getItem('zchess_active_user');
@@ -803,8 +875,10 @@
         try {
           const accounts = JSON.parse(accountsRaw);
           const userKey = currentUser.email.toLowerCase().trim();
-          if (accounts[userKey] && accounts[userKey].username) {
-            registeredName = accounts[userKey].username;
+          if (accounts[userKey]) {
+            if (accounts[userKey].username) registeredName = accounts[userKey].username;
+            if (accounts[userKey].elo !== undefined) currentUser.elo = accounts[userKey].elo;
+            if (accounts[userKey].coins !== undefined) currentUser.coins = accounts[userKey].coins;
           }
         } catch(e) {}
       }
@@ -812,16 +886,18 @@
       if (!registeredName || registeredName === 'Grandmaster') {
         registeredName = currentUser.email ? currentUser.email.split('@')[0] : 'Tactician';
       }
-
       currentUser.displayName = registeredName;
 
-      // Load saved user state from storage
+      // Pull active object values if available
+      if (activeObj.elo !== undefined) currentUser.elo = activeObj.elo;
+      if (activeObj.coins !== undefined) currentUser.coins = activeObj.coins;
+
+      // Load saved user profile from localStorage
       const savedProfile = localStorage.getItem('zchess_profile_' + currentUser.uid);
       if (savedProfile) {
         try {
           const parsed = JSON.parse(savedProfile);
           currentUser = Object.assign(currentUser, parsed);
-          // Preserve the true registered name
           if (registeredName && registeredName !== 'Grandmaster') {
             currentUser.displayName = registeredName;
           }
@@ -829,12 +905,36 @@
       }
 
       // Check admin status
-      if (currentUser.email.toLowerCase().trim() === ADMIN_EMAIL.toLowerCase()) {
+      const userIsAdmin = isMasterAdmin(currentUser.email, currentUser.displayName);
+      if (userIsAdmin) {
+        currentUser.title = 'ADMIN';
+        currentUser.emblem = 'fa-chess-king';
         document.getElementById('tabBtn-admin').classList.remove('hidden');
       }
 
-      saveUserProfile();
       updateUserUI();
+
+      // Listen directly to Firebase for real-time accurate stats updates
+      if (db && currentUser.uid) {
+        db.ref('users/' + currentUser.uid).on('value', snapshot => {
+          const live = snapshot.val();
+          if (live) {
+            if (live.elo !== undefined) currentUser.elo = live.elo;
+            if (live.coins !== undefined) currentUser.coins = live.coins;
+            if (live.palette) currentUser.palette = live.palette;
+            if (live.username) currentUser.displayName = live.username;
+
+            if (!userIsAdmin && live.title) currentUser.title = live.title;
+            if (!userIsAdmin && live.emblem) currentUser.emblem = live.emblem;
+
+            saveLocalOnly();
+            updateUserUI();
+          }
+        });
+      }
+
+      // Listen for Global Broadcasts and Global Force Reload
+      initGlobalSystemListeners();
 
       // Dismiss loader
       setTimeout(() => {
@@ -848,33 +948,35 @@
       }, 400);
     }
 
-    function saveUserProfile() {
+    function saveLocalOnly() {
       try {
         localStorage.setItem('zchess_profile_' + currentUser.uid, JSON.stringify(currentUser));
-        
-        // Keep active session in sync
-        const activeObj = {
+        localStorage.setItem('zchess_active_user', JSON.stringify({
           uid: currentUser.uid,
           email: currentUser.email,
           username: currentUser.displayName,
-          displayName: currentUser.displayName
-        };
-        localStorage.setItem('zchess_active_user', JSON.stringify(activeObj));
+          displayName: currentUser.displayName,
+          elo: currentUser.elo,
+          coins: currentUser.coins
+        }));
+      } catch(e) {}
+    }
 
-        // Sync with registered accounts list
+    function saveUserProfile() {
+      saveLocalOnly();
+      try {
         const accountsRaw = localStorage.getItem('zchess_registered_accounts');
         if (accountsRaw && currentUser.email) {
-          try {
-            const accounts = JSON.parse(accountsRaw);
-            const userKey = currentUser.email.toLowerCase().trim();
-            if (accounts[userKey]) {
-              accounts[userKey].username = currentUser.displayName;
-              localStorage.setItem('zchess_registered_accounts', JSON.stringify(accounts));
-            }
-          } catch(e) {}
+          const accounts = JSON.parse(accountsRaw);
+          const userKey = currentUser.email.toLowerCase().trim();
+          if (accounts[userKey]) {
+            accounts[userKey].username = currentUser.displayName;
+            accounts[userKey].elo = currentUser.elo;
+            accounts[userKey].coins = currentUser.coins;
+            localStorage.setItem('zchess_registered_accounts', JSON.stringify(accounts));
+          }
         }
 
-        // Firebase Sync
         if (db) {
           db.ref('users/' + currentUser.uid).update({
             displayName: currentUser.displayName,
@@ -892,20 +994,153 @@
       updateUserUI();
     }
 
+    /* ======================================================
+       3. TOP-RIGHT & OVERALL UI SYNC (WITH GOLD ADMIN STYLING)
+       ====================================================== */
     function updateUserUI() {
-      document.getElementById('navUserName').innerText = currentUser.displayName;
-      document.getElementById('navUserTitle').innerText = currentUser.title;
-      document.getElementById('navUserElo').innerText = currentUser.elo;
-      document.getElementById('navUserCoins').innerText = currentUser.coins.toLocaleString();
-      document.getElementById('navUserEmblem').innerHTML = `<i class="fa-solid ${currentUser.emblem}"></i>`;
-      document.getElementById('botPlayerName').innerText = `${currentUser.displayName} (White)`;
-      document.getElementById('inputNewUsername').value = currentUser.displayName;
+      const userIsAdmin = isMasterAdmin(currentUser.email, currentUser.displayName);
 
+      // Top-Right Coins & Elo
+      document.getElementById('navUserCoins').innerText = currentUser.coins.toLocaleString();
+      document.getElementById('navUserElo').innerText = currentUser.elo;
+
+      // Top-Right User Badge Elements
+      const navCard = document.getElementById('navUserBadgeCard');
+      const navName = document.getElementById('navUserName');
+      const navTitle = document.getElementById('navUserTitle');
+      const navEmblem = document.getElementById('navUserEmblem');
+
+      // Bottom Bar in Bot Match
+      const botPlayerNameEl = document.getElementById('botPlayerName');
+      const botPlayerCard = document.getElementById('botPlayerCard');
+      const botPlayerEmblem = document.getElementById('botPlayerEmblem');
+
+      if (userIsAdmin) {
+        currentUser.title = 'ADMIN';
+        currentUser.emblem = 'fa-chess-king';
+
+        // Gold frame on top right card
+        navCard.className = 'flex items-center gap-2.5 px-3 py-1.5 rounded-xl transition-all duration-300 admin-gold-frame';
+        navName.innerHTML = `<i class="fa-solid fa-crown text-[10px] text-amber-400 animate-pulse"></i> <span class="admin-gold-text">${currentUser.displayName}</span>`;
+        navTitle.className = 'text-[9px] font-mono leading-none mt-0.5 px-1.5 py-0.5 rounded uppercase admin-gold-badge tracking-wider inline-block';
+        navTitle.innerText = 'ADMIN';
+        navEmblem.className = 'w-7 h-7 rounded-lg flex items-center justify-center text-xs bg-gradient-to-br from-amber-400 to-amber-600 text-black font-extrabold shadow-[0_0_15px_rgba(245,158,11,0.7)]';
+        navEmblem.innerHTML = '<i class="fa-solid fa-chess-king"></i>';
+
+        // Bot Match Player Bar Gold Frame
+        if (botPlayerCard) botPlayerCard.className = 'w-full max-w-[520px] rounded-2xl p-4 mt-4 flex items-center justify-between transition-all admin-gold-frame';
+        if (botPlayerNameEl) botPlayerNameEl.innerHTML = `<span class="admin-gold-text">${currentUser.displayName} (White)</span> <span class="text-[9px] ml-1.5 px-1 py-0.5 rounded admin-gold-badge">ADMIN</span>`;
+        if (botPlayerEmblem) {
+          botPlayerEmblem.className = 'w-10 h-10 rounded-xl flex items-center justify-center text-lg bg-gradient-to-br from-amber-400 to-amber-600 text-black font-extrabold shadow-[0_0_15px_rgba(245,158,11,0.7)]';
+          botPlayerEmblem.innerHTML = '<i class="fa-solid fa-chess-king"></i>';
+        }
+      } else {
+        navCard.className = 'flex items-center gap-2.5 bg-slate-900/80 border border-white/10 px-3 py-1.5 rounded-xl transition-all duration-300';
+        navName.className = 'text-xs font-bold text-white leading-tight';
+        navName.innerText = currentUser.displayName;
+        navTitle.className = 'text-[10px] font-mono text-amber-400 leading-none mt-0.5';
+        navTitle.innerText = currentUser.title;
+        navEmblem.className = 'w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs';
+        navEmblem.innerHTML = `<i class="fa-solid ${currentUser.emblem}"></i>`;
+
+        if (botPlayerCard) botPlayerCard.className = 'w-full max-w-[520px] glass-card rounded-2xl p-4 mt-4 flex items-center justify-between transition-all';
+        if (botPlayerNameEl) botPlayerNameEl.innerText = `${currentUser.displayName} (White)`;
+        if (botPlayerEmblem) {
+          botPlayerEmblem.className = 'w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 text-lg';
+          botPlayerEmblem.innerHTML = `<i class="fa-solid ${currentUser.emblem}"></i>`;
+        }
+      }
+
+      document.getElementById('inputNewUsername').value = currentUser.displayName;
       applyBoardTheme(currentUser.palette || 'slate');
     }
 
     /* ======================================================
-       3. USERNAME UPDATER ACTION
+       4. BROADCASTS & GLOBAL FORCE RELOAD LISTENERS
+       ====================================================== */
+    let lastSeenBroadcastTime = clientStartTime;
+
+    function initGlobalSystemListeners() {
+      if (!db) return;
+
+      // 1. Listen for Live Admin Broadcasts
+      db.ref('system/broadcast').on('value', snapshot => {
+        const data = snapshot.val();
+        if (!data || !data.message) return;
+        if (data.timestamp && data.timestamp > lastSeenBroadcastTime) {
+          lastSeenBroadcastTime = data.timestamp;
+          displayBroadcastBanner(data.message, data.timestamp);
+        }
+      });
+
+      // 2. Listen for Forced Global Reload
+      db.ref('system/reloadTrigger').on('value', snapshot => {
+        const triggerTime = snapshot.val();
+        if (triggerTime && triggerTime > clientStartTime) {
+          playBeep(880, 'sawtooth', 0.4);
+          alert('🚨 [TACTICAL COMMAND ALERT]\n\nThe Master Admin has executed a Global Force Reload.\nUpdating tactical state now...');
+          setTimeout(() => {
+            window.location.reload(true);
+          }, 800);
+        }
+      });
+    }
+
+    function displayBroadcastBanner(message, timestamp) {
+      playBeep(700, 'triangle', 0.25);
+      const banner = document.getElementById('globalBroadcastBanner');
+      const msgEl = document.getElementById('broadcastMessageText');
+      const timeEl = document.getElementById('broadcastTimestamp');
+
+      msgEl.innerText = message;
+      timeEl.innerText = new Date(timestamp).toLocaleTimeString();
+
+      banner.classList.remove('opacity-0', '-translate-y-36', 'pointer-events-none');
+      banner.classList.add('opacity-100', 'translate-y-0');
+
+      // Auto dismiss after 10 seconds
+      setTimeout(() => {
+        dismissBroadcast();
+      }, 10000);
+    }
+
+    window.dismissBroadcast = function() {
+      const banner = document.getElementById('globalBroadcastBanner');
+      banner.classList.add('opacity-0', '-translate-y-36', 'pointer-events-none');
+      banner.classList.remove('opacity-100', 'translate-y-0');
+    };
+
+    /* Admin Suite Broadcast Action */
+    window.adminSendBroadcast = function() {
+      const input = document.getElementById('adminLiveBroadcastInput');
+      const message = input.value.trim();
+      if (!message) return alert('Please enter an announcement message.');
+
+      if (db) {
+        db.ref('system/broadcast').set({
+          message: message,
+          timestamp: Date.now(),
+          sender: currentUser.displayName
+        }).then(() => {
+          input.value = '';
+          alert('Broadcast transmitted live to all connected players!');
+        });
+      }
+    };
+
+    /* Admin Suite Force Global Reload Action */
+    window.adminTriggerGlobalReload = function() {
+      if (!confirm('⚠️ WARNING: Trigger a FORCE GLOBAL RELOAD for ALL active players currently connected to Z-CHESS?')) return;
+
+      if (db) {
+        db.ref('system/reloadTrigger').set(Date.now()).then(() => {
+          alert('Global Reload signal dispatched! All client browsers are refreshing.');
+        });
+      }
+    };
+
+    /* ======================================================
+       5. CALL-SIGN / USERNAME UPDATE ACTION
        ====================================================== */
     window.handleUpdateUsername = function(e) {
       e.preventDefault();
@@ -923,7 +1158,7 @@
     };
 
     /* ======================================================
-       4. NAVIGATION TAB SWITCHER
+       6. NAVIGATION TAB SWITCHER
        ====================================================== */
     window.switchTab = function(tabKey) {
       if (!checkResignationGuard()) return;
@@ -955,7 +1190,7 @@
     };
 
     /* ======================================================
-       5. CHESSBOARD PALETTES & THEMES
+       7. CHESSBOARD PALETTES & THEMES
        ====================================================== */
     function applyBoardTheme(paletteId) {
       const botContainer = document.getElementById('vsBotBoardContainer');
@@ -970,7 +1205,7 @@
     }
 
     /* ======================================================
-       6. Z-BOT ENGINE (NO ELO GAIN / LOSS - PRACTICE ONLY)
+       8. Z-BOT ENGINE (UNRATED PRACTICE - ZERO ELO CHANGES)
        ====================================================== */
     let vsBotGame = new Chess();
     let vsBotBoard = null;
@@ -1025,7 +1260,6 @@
       const moves = vsBotGame.moves({ verbose: true });
       if (!moves.length) return null;
 
-      // 500 Elo Blunder Chance
       if (botEloDifficulty === 500 && Math.random() < 0.35) {
         return moves[Math.floor(Math.random() * moves.length)];
       }
@@ -1174,7 +1408,6 @@
       document.getElementById('botStatusText').innerText = vsBotGame.turn() === 'w' ? 'Awaiting player tactical move' : 'Calculating optimal counter-line';
     }
 
-    // STRICT: Elo is NOT modified in bot games!
     function checkBotGameOver() {
       if (vsBotGame.game_over()) {
         let title = 'Game Concluded';
@@ -1182,7 +1415,7 @@
         if (vsBotGame.in_checkmate()) {
           if (vsBotGame.turn() === 'b') {
             title = 'VICTORY ACHIEVED!';
-            msg = 'You checkmated Z-Bot! +50 Coins earned (Unrated practice game: Elo unaffected).';
+            msg = 'You checkmated Z-Bot! +50 Coins earned (Unrated practice: Elo unaffected).';
             currentUser.coins += 50;
             confetti({ particleCount: 75, spread: 60, origin: { y: 0.6 } });
           } else {
@@ -1220,7 +1453,7 @@
     };
 
     /* ======================================================
-       7. 1v1 REALTIME MULTIPLAYER ARENA
+       9. 1v1 REALTIME MULTIPLAYER ARENA
        ====================================================== */
     let arenaBoard = null;
     let arenaPlayerColor = 'white';
@@ -1342,7 +1575,12 @@
       const log = document.getElementById('arenaChatLog');
       const div = document.createElement('div');
       div.className = 'py-1 px-2 rounded bg-white/5 border border-white/5';
-      div.innerHTML = `<span class="text-amber-400 font-bold">${author}:</span> <span class="text-slate-200">${text}</span>`;
+      const isAdm = (author === currentUser.displayName && isMasterAdmin(currentUser.email, currentUser.displayName)) || author.toLowerCase().includes('zain');
+      
+      div.innerHTML = isAdm
+        ? `<span class="admin-gold-text">[ADMIN] ${author}:</span> <span class="text-slate-100 font-bold">${text}</span>`
+        : `<span class="text-amber-400 font-bold">${author}:</span> <span class="text-slate-200">${text}</span>`;
+      
       log.appendChild(div);
       log.scrollTop = log.scrollHeight;
     }
@@ -1358,7 +1596,7 @@
     };
 
     /* ======================================================
-       8. CS:GO CRATE ROLLER ENGINE
+       10. CS:GO CRATE ROLLER ENGINE
        ====================================================== */
     const CRATE_POOL = [
       { id: 'emblem:fa-shield-halved', name: 'Aegis Shield', type: 'Emblem', rarity: 'Common', color: '#60a5fa' },
@@ -1443,7 +1681,7 @@
     };
 
     /* ======================================================
-       9. DAILY LUCKY WHEEL (CANVAS ENGINE)
+       11. DAILY LUCKY WHEEL (CANVAS ENGINE)
        ====================================================== */
     const WHEEL_SLICES = [
       { text: '100 Coins', color: '#1e293b', coins: 100 },
@@ -1535,7 +1773,7 @@
           saveUserProfile();
           playBeep(880, 'sine', 0.2);
           confetti({ particleCount: 90, spread: 60, origin: { y: 0.6 } });
-          document.getElementById('wheelCooldownTimer').innerText = `Claimed: ${reward.text}! Next spin available in 24h.`;
+          document.getElementById('wheelCooldownTimer').innerText = `Claimed: ${reward.text}! Next spin available tomorrow.`;
           alert(`🎉 Daily Wheel Reward Claimed!\n\nYou won: ${reward.text}`);
         }
       }
@@ -1544,7 +1782,7 @@
     };
 
     /* ======================================================
-       10. COSMETICS STUDIO (NO BUYING - UNLOCK ONLY)
+       12. COSMETICS STUDIO (NO BUYING - UNLOCK ONLY)
        ====================================================== */
     const COSMETIC_ITEMS = {
       palettes: [
@@ -1596,7 +1834,8 @@
       // Titles
       const tGrid = document.getElementById('titlesGrid');
       tGrid.innerHTML = COSMETIC_ITEMS.titles.map(t => {
-        const owned = t.default || currentUser.inventory.includes('title:' + t.id);
+        const isAdm = isMasterAdmin(currentUser.email, currentUser.displayName);
+        const owned = t.default || currentUser.inventory.includes('title:' + t.id) || isAdm;
         const active = currentUser.title === t.id;
         return `
           <div class="glass-card p-4 rounded-xl border-white/10 flex items-center justify-between">
@@ -1643,13 +1882,17 @@
     }
 
     window.handleEquipCosmetic = function(type, id) {
+      if (isMasterAdmin(currentUser.email, currentUser.displayName) && type === 'title') {
+        alert('Your title is locked to the supreme prestige badge: ADMIN.');
+        return;
+      }
       currentUser[type] = id;
       saveUserProfile();
       renderCosmeticsStudio();
     };
 
     /* ======================================================
-       11. FRIENDS NETWORK
+       13. FRIENDS NETWORK
        ====================================================== */
     window.handleAddFriend = function(e) {
       e.preventDefault();
@@ -1677,21 +1920,24 @@
         return;
       }
 
-      list.innerHTML = currentUser.friends.map(friend => `
-        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/60 border border-white/5">
-          <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs">
-              <i class="fa-solid fa-user-check"></i>
+      list.innerHTML = currentUser.friends.map(friend => {
+        const isAdm = friend.toLowerCase().includes('zain');
+        return `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/60 border ${isAdm ? 'border-amber-500/40 bg-amber-500/5' : 'border-white/5'}">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg ${isAdm ? 'bg-amber-500 text-black font-extrabold' : 'bg-emerald-500/20 text-emerald-400'} flex items-center justify-center text-xs">
+                <i class="fa-solid ${isAdm ? 'fa-crown' : 'fa-user-check'}"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold ${isAdm ? 'admin-gold-text' : 'text-white'}">${friend}</div>
+                <div class="text-[10px] font-mono ${isAdm ? 'text-amber-400 font-bold' : 'text-emerald-400'}">${isAdm ? 'COMMANDER [ONLINE]' : 'Online'}</div>
+              </div>
             </div>
-            <div>
-              <div class="text-xs font-bold text-white">${friend}</div>
-              <div class="text-[10px] font-mono text-emerald-400">Online</div>
-            </div>
-          </div>
-          <button onclick="removeFriend('${friend}')" class="text-rose-400 hover:text-rose-300 text-xs px-2 py-1 rounded">
-            <i class="fa-solid fa-user-minus"></i>
-          </button>
-        </div>`).join('');
+            <button onclick="removeFriend('${friend}')" class="text-rose-400 hover:text-rose-300 text-xs px-2 py-1 rounded">
+              <i class="fa-solid fa-user-minus"></i>
+            </button>
+          </div>`;
+      }).join('');
     }
 
     window.removeFriend = function(name) {
@@ -1701,28 +1947,28 @@
     };
 
     /* ======================================================
-       12. GLOBAL TOP 50 LEADERBOARD
+       14. GLOBAL TOP 50 LEADERBOARD (GOLDEN ADMIN VISIBILITY)
        ====================================================== */
     let globalLeaderboardData = [];
 
     function fetchAllRegisteredUsers() {
       const usersMap = {};
 
-      // Pull from local registration records
       const accountsRaw = localStorage.getItem('zchess_registered_accounts');
       if (accountsRaw) {
         try {
           const accounts = JSON.parse(accountsRaw);
           Object.values(accounts).forEach(acc => {
             const uid = acc.uid || acc.email;
+            const isAdm = isMasterAdmin(acc.email, acc.username);
             usersMap[uid] = {
               uid: uid,
               displayName: acc.username || (acc.email ? acc.email.split('@')[0] : 'Player'),
               email: acc.email || '',
-              elo: 1500,
-              coins: 1000,
-              title: 'Tactical Prodigy',
-              emblem: 'fa-chess-king'
+              elo: acc.elo !== undefined ? acc.elo : 1500,
+              coins: acc.coins !== undefined ? acc.coins : 1000,
+              title: isAdm ? 'ADMIN' : (acc.title || 'Tactical Prodigy'),
+              emblem: isAdm ? 'fa-chess-king' : (acc.emblem || 'fa-chess-king')
             };
           });
         } catch(e) {}
@@ -1735,8 +1981,8 @@
         email: currentUser.email,
         elo: currentUser.elo,
         coins: currentUser.coins,
-        title: currentUser.title,
-        emblem: currentUser.emblem
+        title: isMasterAdmin(currentUser.email, currentUser.displayName) ? 'ADMIN' : currentUser.title,
+        emblem: isMasterAdmin(currentUser.email, currentUser.displayName) ? 'fa-chess-king' : currentUser.emblem
       };
 
       return Object.values(usersMap);
@@ -1750,15 +1996,18 @@
             let list = fetchAllRegisteredUsers();
 
             if (data) {
-              const remoteUsers = Object.values(data).map(u => ({
-                uid: u.uid || Math.random().toString(),
-                displayName: u.username || u.displayName || (u.email ? u.email.split('@')[0] : 'Player'),
-                email: u.email || '',
-                elo: u.elo || 1500,
-                coins: u.coins || 0,
-                title: u.title || 'Tactical Prodigy',
-                emblem: u.emblem || 'fa-chess-king'
-              }));
+              const remoteUsers = Object.values(data).map(u => {
+                const isAdm = isMasterAdmin(u.email, u.username || u.displayName);
+                return {
+                  uid: u.uid || Math.random().toString(),
+                  displayName: u.username || u.displayName || (u.email ? u.email.split('@')[0] : 'Player'),
+                  email: u.email || '',
+                  elo: u.elo !== undefined ? u.elo : 1500,
+                  coins: u.coins !== undefined ? u.coins : 0,
+                  title: isAdm ? 'ADMIN' : (u.title || 'Tactical Prodigy'),
+                  emblem: isAdm ? 'fa-chess-king' : (u.emblem || 'fa-chess-king')
+                };
+              });
 
               const map = {};
               list.concat(remoteUsers).forEach(item => {
@@ -1782,22 +2031,33 @@
 
     function displayLeaderboardRows(data) {
       const tbody = document.getElementById('leaderboardTbody');
-      tbody.innerHTML = data.map((player, idx) => `
-        <tr class="hover:bg-white/5 transition-colors">
-          <td class="py-3 px-3 font-bold ${idx < 3 ? 'text-amber-400' : 'text-slate-400'}">#${idx + 1}</td>
-          <td class="py-3 px-3 font-bold text-white flex items-center gap-2">
-            <i class="fa-solid ${player.emblem || 'fa-chess-pawn'} text-amber-400"></i>
-            <span>${player.displayName}</span>
-          </td>
-          <td class="py-3 px-3 text-slate-300">${player.title || 'Tactical Prodigy'}</td>
-          <td class="py-3 px-3 text-emerald-400 font-bold">${player.elo || 1500}</td>
-          <td class="py-3 px-3 text-amber-300 font-mono">${(player.coins || 0).toLocaleString()}</td>
-          <td class="py-3 px-3 text-right">
-            <button onclick="quickAddFriend('${player.displayName}')" class="px-2.5 py-1 rounded bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/20 text-[10px]">
-              Add Friend
-            </button>
-          </td>
-        </tr>`).join('');
+      tbody.innerHTML = data.map((player, idx) => {
+        const isAdm = isMasterAdmin(player.email, player.displayName);
+        return `
+          <tr class="hover:bg-white/5 transition-colors ${isAdm ? 'bg-amber-500/10 border-y border-amber-500/30' : ''}">
+            <td class="py-3 px-3 font-bold ${idx < 3 ? 'text-amber-400' : 'text-slate-400'}">#${idx + 1}</td>
+            <td class="py-3 px-3 font-bold text-white flex items-center gap-2">
+              <i class="fa-solid ${isAdm ? 'fa-chess-king text-amber-400 drop-shadow-[0_0_8px_rgba(245,158,11,0.8)]' : (player.emblem || 'fa-chess-pawn')}"></i>
+              ${isAdm 
+                ? `<span class="admin-gold-text flex items-center gap-1.5"><i class="fa-solid fa-crown text-[10px] text-amber-400 animate-pulse"></i> ${player.displayName}</span>`
+                : `<span>${player.displayName}</span>`
+              }
+            </td>
+            <td class="py-3 px-3">
+              ${isAdm 
+                ? `<span class="px-2 py-0.5 rounded text-[10px] admin-gold-badge tracking-wider font-mono">ADMIN</span>`
+                : `<span class="text-slate-300">${player.title || 'Tactical Prodigy'}</span>`
+              }
+            </td>
+            <td class="py-3 px-3 ${isAdm ? 'text-amber-300 font-extrabold' : 'text-emerald-400'} font-bold">${player.elo}</td>
+            <td class="py-3 px-3 text-amber-300 font-mono">${(player.coins || 0).toLocaleString()}</td>
+            <td class="py-3 px-3 text-right">
+              <button onclick="quickAddFriend('${player.displayName}')" class="px-2.5 py-1 rounded bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/20 text-[10px]">
+                Add Friend
+              </button>
+            </td>
+          </tr>`;
+      }).join('');
     }
 
     window.filterLeaderboard = function(query) {
@@ -1817,10 +2077,10 @@
     };
 
     /* ======================================================
-       13. MASTER ADMIN SUITE LEADERBOARD & ACTIONS
+       15. MASTER ADMIN SUITE LEADERBOARD & ACTIONS
        ====================================================== */
     function loadAdminUserTable() {
-      if (currentUser.email.toLowerCase().trim() !== ADMIN_EMAIL.toLowerCase()) return;
+      if (!isMasterAdmin(currentUser.email, currentUser.displayName)) return;
 
       if (db) {
         db.ref('users').once('value')
@@ -1833,8 +2093,8 @@
                 uid: uid,
                 displayName: u.username || u.displayName || (u.email ? u.email.split('@')[0] : 'Player'),
                 email: u.email || '',
-                elo: u.elo || 1500,
-                coins: u.coins || 0
+                elo: u.elo !== undefined ? u.elo : 1500,
+                coins: u.coins !== undefined ? u.coins : 0
               }));
 
               const map = {};
@@ -1854,29 +2114,36 @@
 
     function renderAdminUserRows(users) {
       const tbody = document.getElementById('adminUserTableBody');
-      tbody.innerHTML = users.map(u => `
-        <tr class="hover:bg-white/5 transition-colors">
-          <td class="py-3 px-3 font-bold text-white">${u.displayName}</td>
-          <td class="py-3 px-3 text-slate-400 font-mono text-[11px]">${u.email || 'N/A'}</td>
-          <td class="py-3 px-3 text-emerald-400 font-bold">${u.elo}</td>
-          <td class="py-3 px-3 text-amber-300 font-mono">${(u.coins || 0).toLocaleString()}</td>
-          <td class="py-3 px-3 text-right">
-            <div class="flex items-center justify-end gap-1.5">
-              <button onclick="adminActionGrantCoins('${u.uid}', '${u.displayName}', '${u.email}')" class="px-2 py-1 rounded bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/20 text-[10px]">
-                <i class="fa-solid fa-coins mr-1"></i>+Coins
-              </button>
-              <button onclick="adminActionResetCoins('${u.uid}', '${u.displayName}', '${u.email}')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-white/10 text-[10px]">
-                Reset C
-              </button>
-              <button onclick="adminActionResetElo('${u.uid}', '${u.displayName}', '${u.email}')" class="px-2 py-1 rounded bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/20 text-[10px]">
-                Reset Elo
-              </button>
-              <button onclick="adminActionDeleteUser('${u.uid}', '${u.displayName}', '${u.email}')" class="px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-[10px]">
-                <i class="fa-solid fa-trash-can"></i>
-              </button>
-            </div>
-          </td>
-        </tr>`).join('');
+      tbody.innerHTML = users.map(u => {
+        const isAdm = isMasterAdmin(u.email, u.displayName);
+        return `
+          <tr class="hover:bg-white/5 transition-colors ${isAdm ? 'bg-amber-500/10 border-amber-500/30' : ''}">
+            <td class="py-3 px-3 font-bold text-white flex items-center gap-1.5">
+              ${isAdm ? `<i class="fa-solid fa-crown text-amber-400 text-xs"></i> <span class="admin-gold-text">${u.displayName}</span>` : u.displayName}
+            </td>
+            <td class="py-3 px-3 text-slate-400 font-mono text-[11px]">${u.email || 'N/A'}</td>
+            <td class="py-3 px-3 text-emerald-400 font-bold">${u.elo}</td>
+            <td class="py-3 px-3 text-amber-300 font-mono">${(u.coins || 0).toLocaleString()}</td>
+            <td class="py-3 px-3 text-right">
+              <div class="flex items-center justify-end gap-1.5">
+                <button onclick="adminActionGrantCoins('${u.uid}', '${u.displayName}', '${u.email}')" class="px-2 py-1 rounded bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/20 text-[10px]">
+                  <i class="fa-solid fa-coins mr-1"></i>+Coins
+                </button>
+                <button onclick="adminActionResetCoins('${u.uid}', '${u.displayName}', '${u.email}')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-white/10 text-[10px]">
+                  Reset C
+                </button>
+                <button onclick="adminActionResetElo('${u.uid}', '${u.displayName}', '${u.email}')" class="px-2 py-1 rounded bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/20 text-[10px]">
+                  Reset Elo
+                </button>
+                ${!isAdm ? `
+                  <button onclick="adminActionDeleteUser('${u.uid}', '${u.displayName}', '${u.email}')" class="px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-[10px]">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                ` : '<span class="text-[10px] text-amber-400 font-mono px-2">PROTECTED</span>'}
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
     }
 
     window.adminActionGrantCoins = function(uid, name, email) {
@@ -1928,7 +2195,6 @@
         db.ref(`users/${uid}`).remove();
       }
 
-      // Remove from local registered accounts
       const accountsRaw = localStorage.getItem('zchess_registered_accounts');
       if (accountsRaw && email) {
         try {
@@ -1947,7 +2213,7 @@
     };
 
     /* ======================================================
-       14. INITIALIZE BOARDS & LISTENERS
+       16. INITIALIZE BOARDS & LISTENERS
        ====================================================== */
     $(document).ready(function() {
       initUserSession();

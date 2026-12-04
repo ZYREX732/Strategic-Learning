@@ -288,23 +288,23 @@
 
   <!-- Firebase Setup & Gateway Logic -->
   <script>
-    // 1. Firebase Configuration
     const firebaseConfig = {
       databaseURL: "https://chess-7df7a-default-rtdb.asia-southeast1.firebasedatabase.app"
     };
 
-    // Initialize Firebase
-    if (!firebase.apps.length) {
-      firebase.initializeApp(firebaseConfig);
+    let auth = null;
+    let db = null;
+
+    try {
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      auth = firebase.auth();
+      db = firebase.database();
+    } catch (e) {
+      console.warn("Firebase Init:", e);
     }
-    const auth = firebase.auth();
-    const db = firebase.database();
 
-    // 2. Constants & Parameters
-    const ADMIN_EMAIL = 'zainisgo123@gmail.com';
-    const MAINTENANCE_WHITELIST = ['zainisgo123@gmail.com', 'faceca4769@afronewz.com'];
-
-    // 3. UI Helpers
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
@@ -364,12 +364,21 @@
       const overlay = document.getElementById('loading-overlay');
       if (overlay) {
         overlay.classList.add('opacity-0');
-        setTimeout(() => overlay.style.display = 'none', 300);
+        setTimeout(() => {
+          overlay.style.display = 'none';
+        }, 300);
       }
     }
 
-    // 4. Automatic Direct Redirection
+    // AUTOMATIC FAILSAFE TIMER:
+    // Guarantees that even if network or Firebase takes time, 
+    // the loading overlay will vanish within 1.8 seconds.
+    const failsafeTimer = setTimeout(() => {
+      hideLoader();
+    }, 1800);
+
     function proceedToZChess() {
+      clearTimeout(failsafeTimer);
       const overlay = document.getElementById('loading-overlay');
       const msg = document.getElementById('loading-msg');
       if (overlay) {
@@ -380,54 +389,27 @@
       window.location.replace('app.html');
     }
 
-    // 5. Auth State & Automatic Routing
-    auth.onAuthStateChanged(async (user) => {
-      if (user) {
-        try {
-          // Check maintenance mode in realtime DB
-          const maintSnap = await db.ref('system/maintenance').once('value');
-          const isMaintenance = maintSnap.val() === true;
-          const userEmail = (user.email || '').toLowerCase();
-
-          if (isMaintenance && !MAINTENANCE_WHITELIST.includes(userEmail)) {
-            hideLoader();
-            showToast('System is currently under scheduled maintenance.', 'warning');
-            auth.signOut();
-            return;
-          }
-
-          // Ensure profile record exists
-          const userRef = db.ref('users/' + user.uid);
-          const snap = await userRef.once('value');
-          if (!snap.exists()) {
-            await userRef.set({
-              username: user.displayName || user.email.split('@')[0] || 'Grandmaster',
-              email: user.email,
-              coins: 500,
-              rating: 1200,
-              wins: 0,
-              losses: 0,
-              draws: 0,
-              createdAt: firebase.database.ServerValue.TIMESTAMP
-            });
-          }
-
-          // Direct automatic entry to Z-Chess
+    // Auth State Detection
+    if (auth) {
+      auth.onAuthStateChanged((user) => {
+        clearTimeout(failsafeTimer);
+        if (user) {
           proceedToZChess();
-
-        } catch (err) {
-          console.error("Auth routing error:", err);
+        } else {
           hideLoader();
-          showToast(err.message || 'Authentication error', 'error');
         }
-      } else {
-        hideLoader();
-      }
-    });
+      });
+    } else {
+      hideLoader();
+    }
 
-    // 6. Email / Password Handlers
     async function handleEmailAuth(e, type) {
       e.preventDefault();
+      if (!auth) {
+        showToast('Firebase Authentication not ready.', 'error');
+        return;
+      }
+
       const submitBtn = document.getElementById(type === 'login' ? 'btn-submit-login' : 'btn-submit-register');
       const originalHTML = submitBtn.innerHTML;
       submitBtn.disabled = true;
@@ -447,16 +429,18 @@
           const cred = await auth.createUserWithEmailAndPassword(email, pass);
           await cred.user.updateProfile({ displayName: username });
 
-          await db.ref('users/' + cred.user.uid).set({
-            username: username,
-            email: email,
-            coins: 500,
-            rating: 1200,
-            wins: 0,
-            losses: 0,
-            draws: 0,
-            createdAt: firebase.database.ServerValue.TIMESTAMP
-          });
+          if (db) {
+            await db.ref('users/' + cred.user.uid).set({
+              username: username,
+              email: email,
+              coins: 500,
+              rating: 1200,
+              wins: 0,
+              losses: 0,
+              draws: 0,
+              createdAt: firebase.database.ServerValue.TIMESTAMP
+            });
+          }
 
           showToast('Account registered! Launching Z-Chess...', 'success');
         }
@@ -467,8 +451,11 @@
       }
     }
 
-    // 7. Google Authentication Handler
     async function handleGoogleSignIn() {
+      if (!auth) {
+        showToast('Firebase Authentication not ready.', 'error');
+        return;
+      }
       try {
         const provider = new firebase.auth.GoogleAuthProvider();
         await auth.signInWithPopup(provider);
@@ -480,8 +467,11 @@
       }
     }
 
-    // 8. Password Reset Handler
     async function handleForgotPassword() {
+      if (!auth) {
+        showToast('Firebase Authentication not ready.', 'error');
+        return;
+      }
       const email = prompt("Enter your account email to receive a password reset link:");
       if (!email) return;
       try {

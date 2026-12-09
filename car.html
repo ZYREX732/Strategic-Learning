@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Z-DRIVE // 3D TACTICAL STUNT SANDBOX</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Z-DRIVE // GTA URBAN OPEN WORLD</title>
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
   <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com">
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- FontAwesome 6 Icons CDN -->
@@ -30,7 +30,7 @@
   <style>
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #030712;
+      background-color: #040711;
       color: #f1f5f9;
       margin: 0;
       padding: 0;
@@ -43,121 +43,128 @@
       font-family: 'JetBrains Mono', monospace;
     }
 
-    /* Glassmorphism Overlays */
+    /* Tactical Orange Glassmorphism */
     .glass-panel {
-      background: rgba(10, 15, 30, 0.75);
+      background: rgba(12, 16, 28, 0.78);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
     }
 
     .glass-btn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
     .glass-btn:hover {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(6, 182, 212, 0.5);
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(249, 115, 22, 0.5);
       transform: translateY(-2px);
-      box-shadow: 0 4px 15px rgba(6, 182, 212, 0.3);
+      box-shadow: 0 4px 18px rgba(249, 115, 22, 0.25);
     }
 
-    /* Custom Touch Control Buttons */
+    /* On-Screen Touch / Mouse Control Buttons */
     .touch-btn {
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      backdrop-filter: blur(8px);
+      background: rgba(15, 20, 35, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
       touch-action: manipulation;
       transition: background 0.1s, transform 0.1s;
     }
     .touch-btn:active {
-      background: rgba(6, 182, 212, 0.4);
-      border-color: #06b6d4;
+      background: rgba(249, 115, 22, 0.45);
+      border-color: #f97316;
       transform: scale(0.92);
     }
 
-    /* Nitro Flash Animation */
-    @keyframes nitroGlow {
-      0% { box-shadow: 0 0 10px #06b6d4; }
-      50% { box-shadow: 0 0 30px #38bdf8, 0 0 50px #0284c7; }
-      100% { box-shadow: 0 0 10px #06b6d4; }
-    }
-    .nitro-active {
-      animation: nitroGlow 0.4s infinite;
+    /* GTA Mini-Map Radar */
+    #radar-container {
+      border: 2px solid rgba(249, 115, 22, 0.45);
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.8), 0 0 10px rgba(249, 115, 22, 0.2);
     }
   </style>
 </head>
 <body class="w-screen h-screen relative">
 
-  <!-- ================= 3D CANVAS CONTAINER ================= -->
+  <!-- ================= 3D CANVAS VIEWPORT ================= -->
   <div id="canvas-container" class="absolute inset-0 z-0"></div>
 
-  <!-- ================= TOP HUD: TELEMETRY & WALLET ================= -->
+  <!-- ================= TOP HUD: OPERATIVE STATS ================= -->
   <header class="absolute top-4 left-4 right-4 z-20 flex items-center justify-between pointer-events-none">
     
-    <!-- Left: Identity & Back to Arena -->
+    <!-- Left: Return to Apex Arena & Game Mode -->
     <div class="flex items-center space-x-3 pointer-events-auto">
-      <a href="app.html" class="glass-btn px-4 py-2 rounded-xl text-xs font-mono font-bold text-cyan-400 flex items-center gap-2">
+      <a href="app.html" class="glass-btn px-4 py-2 rounded-xl text-xs font-mono font-bold text-orange-400 flex items-center gap-2">
         <i class="fa-solid fa-arrow-left"></i> APEX ARENA
       </a>
-      <div class="glass-panel px-3 py-1.5 rounded-xl hidden sm:flex items-center space-x-2">
-        <i class="fa-solid fa-car-side text-amber-400 text-sm"></i>
-        <span class="text-xs font-mono font-bold text-white tracking-wider">Z-DRIVE SANDBOX</span>
+      <div class="glass-panel px-3 py-1.5 rounded-xl hidden sm:flex items-center space-x-2 border-orange-500/20">
+        <i class="fa-solid fa-city text-orange-400 text-xs"></i>
+        <span class="text-xs font-mono font-bold text-white tracking-wider">Z-CITY FREE-ROAM</span>
       </div>
     </div>
 
-    <!-- Right: Operative Name & Shared Coins -->
+    <!-- Right: Operative Name, Live Coins & Garage -->
     <div class="flex items-center space-x-3 pointer-events-auto">
-      <!-- Call-Sign Tag -->
-      <div class="glass-panel px-3 py-1.5 rounded-xl hidden md:flex items-center space-x-2 border-cyan-500/30">
-        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-        <span id="hud-callsign" class="text-xs font-mono font-bold text-cyan-300">ZYREX</span>
+      <!-- Call-Sign -->
+      <div class="glass-panel px-3 py-1.5 rounded-xl hidden md:flex items-center space-x-2 border-orange-500/30">
+        <span class="w-2 h-2 rounded-full bg-orange-400 animate-pulse"></span>
+        <span id="hud-callsign" class="text-xs font-mono font-bold text-orange-300">ZYREX</span>
       </div>
 
-      <!-- Realtime Coins Display -->
+      <!-- Realtime RTDB Coins -->
       <div class="glass-panel px-4 py-1.5 rounded-xl flex items-center space-x-2 border-amber-500/40">
         <i class="fa-solid fa-coins text-amber-400 text-sm"></i>
         <span id="hud-coins" class="text-xs font-mono font-bold text-amber-300">0</span>
       </div>
 
-      <!-- Toggle Paint Garage -->
+      <!-- Paint Garage Trigger -->
       <button onclick="toggleGarage()" class="glass-btn px-3 py-2 rounded-xl text-xs font-mono font-bold text-slate-300 hover:text-white">
-        <i class="fa-solid fa-palette text-cyan-400 mr-1.5"></i> GARAGE
+        <i class="fa-solid fa-palette text-orange-400 mr-1.5"></i> GARAGE
       </button>
     </div>
 
   </header>
 
-  <!-- ================= BOTTOM-LEFT HUD: SPEEDOMETER & NITRO ================= -->
-  <div class="absolute bottom-6 left-6 z-20 pointer-events-none flex flex-col space-y-2">
+  <!-- ================= BOTTOM-LEFT HUD: SPEEDOMETER, NITRO & GTA RADAR ================= -->
+  <div class="absolute bottom-6 left-6 z-20 pointer-events-none flex items-end space-x-4">
     
-    <!-- Speed Gauge -->
-    <div class="glass-panel p-4 rounded-2xl flex items-baseline space-x-2 border-cyan-500/20">
-      <span id="hud-speed" class="text-3xl font-mono font-extrabold text-cyan-400">0</span>
-      <span class="text-xs font-mono text-slate-400 font-bold">KM/H</span>
-    </div>
-
-    <!-- Nitro Bar -->
-    <div class="glass-panel px-3 py-2 rounded-xl w-44 space-y-1">
-      <div class="flex justify-between text-[10px] font-mono text-slate-400 font-bold">
-        <span>NITRO THRUST</span>
-        <span id="hud-nitro-pct" class="text-cyan-400">100%</span>
-      </div>
-      <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
-        <div id="hud-nitro-bar" class="h-full bg-gradient-to-r from-cyan-500 to-blue-500 w-full transition-all duration-75"></div>
+    <!-- GTA Radar / Mini-Map -->
+    <div id="radar-container" class="w-32 h-32 rounded-2xl bg-slate-950/90 overflow-hidden relative pointer-events-auto">
+      <canvas id="radar-canvas" width="128" height="128" class="w-full h-full"></canvas>
+      <div class="absolute bottom-1 left-2 text-[9px] font-mono font-bold text-orange-400 tracking-widest">
+        Z-DISTRICT
       </div>
     </div>
 
-    <!-- Air-time Alert Notification -->
-    <div id="hud-stunt-banner" class="hidden glass-panel px-3 py-1.5 rounded-xl text-center font-mono text-xs font-bold text-amber-400 border-amber-500/40 animate-bounce">
-      🚀 STUNT AIR-TIME: <span id="hud-stunt-coins">+50 COINS</span>
+    <!-- Speedometer & Nitro -->
+    <div class="flex flex-col space-y-2 pointer-events-auto">
+      <!-- Speed Gauge -->
+      <div class="glass-panel px-4 py-2 rounded-2xl flex items-baseline space-x-2 border-orange-500/30">
+        <span id="hud-speed" class="text-4xl font-mono font-extrabold text-orange-400">0</span>
+        <span class="text-xs font-mono text-slate-400 font-bold">KM/H</span>
+      </div>
+
+      <!-- Nitro Bar -->
+      <div class="glass-panel px-3 py-2 rounded-xl w-40 space-y-1 border-orange-500/20">
+        <div class="flex justify-between text-[10px] font-mono text-slate-400 font-bold">
+          <span>NITRO</span>
+          <span id="hud-nitro-pct" class="text-orange-400">100%</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+          <div id="hud-nitro-bar" class="h-full bg-gradient-to-r from-orange-500 to-amber-500 w-full transition-all duration-75"></div>
+        </div>
+      </div>
+
+      <!-- Stunt Reward Notification -->
+      <div id="hud-stunt-banner" class="hidden glass-panel px-3 py-1.5 rounded-xl text-center font-mono text-xs font-bold text-amber-400 border-amber-500/40">
+        🚀 STUNT BONUS: <span id="hud-stunt-coins">+50 COINS</span>
+      </div>
     </div>
 
   </div>
 
-  <!-- ================= BOTTOM-RIGHT TOUCH / MOUSE DRIVE CONTROLS ================= -->
+  <!-- ================= BOTTOM-RIGHT TOUCH / MOUSE CONTROLS ================= -->
   <div class="absolute bottom-6 right-6 z-20 flex items-center gap-4">
     
     <!-- Steering Left/Right -->
@@ -170,9 +177,9 @@
       </button>
     </div>
 
-    <!-- Gas / Brake / Nitro -->
+    <!-- Drive, Reverse & Nitro -->
     <div class="flex flex-col space-y-2">
-      <button id="btn-boost" class="touch-btn w-14 h-10 rounded-xl flex items-center justify-center text-cyan-400 text-xs font-mono font-bold">
+      <button id="btn-boost" class="touch-btn w-14 h-10 rounded-xl flex items-center justify-center text-orange-400 text-xs font-mono font-bold">
         <i class="fa-solid fa-bolt mr-1"></i> NOS
       </button>
       <div class="flex space-x-2">
@@ -189,26 +196,26 @@
 
   <!-- ================= TACTICAL GARAGE MODAL ================= -->
   <div id="modal-garage" class="hidden absolute inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-    <div class="glass-panel max-w-md w-full p-6 rounded-2xl space-y-5 border-cyan-500/30">
+    <div class="glass-panel max-w-md w-full p-6 rounded-2xl space-y-5 border-orange-500/30">
       
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
         <h3 class="text-base font-mono font-bold text-white flex items-center gap-2">
-          <i class="fa-solid fa-palette text-cyan-400"></i> PAINT GARAGE & CUSTOMIZATION
+          <i class="fa-solid fa-palette text-orange-400"></i> VEHICLE COATING & TUNING
         </h3>
         <button onclick="toggleGarage()" class="text-slate-400 hover:text-white">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
 
-      <!-- Color Swatches -->
+      <!-- Paint Swatches -->
       <div class="space-y-2">
-        <label class="text-xs font-mono text-slate-400">SELECT VEHICLE HULL COATING:</label>
+        <label class="text-xs font-mono text-slate-400">SELECT BODY COATING:</label>
         <div class="grid grid-cols-4 gap-3">
+          <button onclick="setCarColor('#f97316', 'Tactical Orange')" class="p-3 rounded-xl border border-white/10 bg-orange-500/20 hover:border-orange-400 text-center font-mono text-[10px] text-orange-300">
+            ORANGE
+          </button>
           <button onclick="setCarColor('#06b6d4', 'Cyber Cyan')" class="p-3 rounded-xl border border-white/10 bg-cyan-500/20 hover:border-cyan-400 text-center font-mono text-[10px] text-cyan-300">
             CYAN
-          </button>
-          <button onclick="setCarColor('#a855f7', 'Void Purple')" class="p-3 rounded-xl border border-white/10 bg-purple-500/20 hover:border-purple-400 text-center font-mono text-[10px] text-purple-300">
-            PURPLE
           </button>
           <button onclick="setCarColor('#ef4444', 'Crimson Fury')" class="p-3 rounded-xl border border-white/10 bg-rose-500/20 hover:border-rose-400 text-center font-mono text-[10px] text-rose-300">
             CRIMSON
@@ -219,27 +226,27 @@
         </div>
       </div>
 
-      <!-- Instructions & Physics Legend -->
+      <!-- Driving Guide -->
       <div class="glass-panel p-3 rounded-xl font-mono text-[11px] text-slate-400 space-y-1">
-        <p><strong class="text-white">DRIVE:</strong> [W] / [↑] or [FORWARD] Button</p>
+        <p><strong class="text-white">ACCELERATE:</strong> [W] / [↑] or [FORWARD] (Tuned 0-100 km/h)</p>
         <p><strong class="text-white">STEER:</strong> [A] / [D] or [LEFT] / [RIGHT]</p>
         <p><strong class="text-white">BRAKE / REVERSE:</strong> [S] / [↓]</p>
-        <p><strong class="text-white">NITRO BOOST:</strong> [SPACE] or [NOS] Button</p>
-        <p><strong class="text-amber-400">STUNT REWARDS:</strong> Hit ramps for air-time & coin bonuses!</p>
+        <p><strong class="text-white">NITRO:</strong> [SPACE] or [NOS] Button</p>
+        <p><strong class="text-amber-400">CITY LOOT:</strong> Collect gold crates floating at intersections!</p>
       </div>
 
       <div class="pt-2 flex justify-end">
-        <button onclick="toggleGarage()" class="px-5 py-2 rounded-xl bg-cyan-500 text-slate-950 font-mono text-xs font-bold hover:bg-cyan-400">
-          CLOSE GARAGE
+        <button onclick="toggleGarage()" class="px-5 py-2 rounded-xl bg-orange-500 text-slate-950 font-mono text-xs font-bold hover:bg-orange-400">
+          RETURN TO STREETS
         </button>
       </div>
 
     </div>
   </div>
 
-  <!-- ================= LOGIC & THREE.JS ENGINE ================= -->
+  <!-- ================= GAME LOGIC & THREE.JS ENGINE ================= -->
   <script>
-    // --- FIREBASE INITIALIZATION ---
+    // --- FIREBASE CONFIGURATION ---
     const firebaseConfig = {
       apiKey: "AIzaSyDummyKeyForDeploymentPlaceholder",
       authDomain: "chess-7df7a.firebaseapp.com",
@@ -259,13 +266,13 @@
     // Default Operative State
     let currentUser = {
       uid: "guest",
-      email: "operative@z-chess.net",
+      email: "zainisgo123@gmail.com",
       callsign: "ZYREX",
       coins: 5000,
-      carColor: "#06b6d4"
+      carColor: "#f97316"
     };
 
-    // INSTANT LOCALSTORAGE HYDRATION (PREVENTS AUTH REDIRECT BOUNCE)
+    // Synchronous LocalStorage Hydration (Prevents bouncing)
     try {
       const cached = localStorage.getItem('zchess_active_user');
       if (cached) {
@@ -277,7 +284,7 @@
       }
     } catch(e) {}
 
-    // Live Firebase Listener
+    // Live Firebase Database Hook
     auth.onAuthStateChanged((user) => {
       if (user) {
         currentUser.uid = user.uid;
@@ -293,11 +300,6 @@
           }
           syncHUD();
         });
-      } else {
-        // Only redirect if NO valid cache exists at all
-        if (!localStorage.getItem('zchess_active_user')) {
-          window.location.href = "index.html";
-        }
       }
     });
 
@@ -310,49 +312,74 @@
       currentUser.coins += amount;
       syncHUD();
 
-      // Persist to Firebase and LocalStorage
       if (currentUser.uid && currentUser.uid !== 'guest') {
         database.ref('users/' + currentUser.uid).update({ coins: currentUser.coins });
       }
       localStorage.setItem('zchess_active_user', JSON.stringify(currentUser));
 
-      // Show Stunt Banner
       const banner = document.getElementById('hud-stunt-banner');
       document.getElementById('hud-stunt-coins').innerText = `+${amount} COINS (${reason})`;
       banner.classList.remove('hidden');
       setTimeout(() => banner.classList.add('hidden'), 2500);
 
-      confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 } });
+      confetti({ particleCount: 45, spread: 55, origin: { y: 0.8 } });
     }
 
-    // --- THREE.JS 3D STUNT SANDBOX ENGINE ---
+    // --- PROCEDURAL PROCEDURAL TEXTURES FOR REALISTIC CITY ---
+    function generateWindowTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 128;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, 128, 256);
+
+      const rows = 16;
+      const cols = 6;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (Math.random() > 0.4) {
+            ctx.fillStyle = Math.random() > 0.3 ? '#fef08a' : '#f97316';
+            ctx.fillRect(c * 20 + 6, r * 15 + 4, 10, 8);
+          } else {
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(c * 20 + 6, r * 15 + 4, 10, 8);
+          }
+        }
+      }
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    // --- THREE.JS GTA CITY & VEHICLE SYSTEM ---
     let scene, camera, renderer;
     let car, carBodyMesh, carWheels = [];
-    let ramps = [], coinCrates = [];
+    let buildingColliders = [];
+    let coinCrates = [];
+    let radarCanvas, radarCtx;
 
-    // Vehicle Physics State
+    // Realistic Sports Car Dynamics (Tuned 0 to 100 KM/H)
     const carState = {
       x: 0,
       y: 0.5,
       z: 0,
-      speed: 0,
-      angle: 0,
-      steering: 0,
+      speedKmh: 0,       // Realistic speedometer value
+      angle: 0,          // Heading in radians
+      steering: 0,       // Current front wheel turn
       velocityY: 0,
       isGrounded: true,
-      nitro: 100,
-      isBoosting: false
+      nitro: 100
     };
 
-    const PHYSICS = {
-      MAX_SPEED: 1.8,
-      ACCEL: 0.035,
-      BRAKE: 0.045,
-      REVERSE_MAX: 0.6,
-      DRAG: 0.985,
-      STEER_SPEED: 0.038,
-      GRAVITY: 0.018,
-      NITRO_MULT: 1.65
+    // Physics parameters tuned so 0 -> 100 km/h takes ~4.5 seconds
+    const GTA_PHYSICS = {
+      ACCEL_KMH: 22,       // KM/H per second base buildup (smooth & realistic)
+      TOP_SPEED_KMH: 215,  // Top road speed
+      BRAKE_KMH: 70,       // Powerful brakes
+      REVERSE_MAX_KMH: 45, // Max reverse
+      DRAG_COEFF: 0.992,   // Aerodynamic coasting
+      STEER_SPEED: 0.038,  // Handling rate
+      GRAVITY: 0.02
     };
 
     const inputs = {
@@ -363,209 +390,309 @@
       nitro: false
     };
 
-    let airTimeCounter = 0;
-
     function initThreeScene() {
       const container = document.getElementById('canvas-container');
 
-      // Scene
+      // Scene with GTA Sunset Atmosphere
       scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x050814);
-      scene.fog = new THREE.FogExp2(0x050814, 0.007);
+      scene.background = new THREE.Color(0x070b18);
+      scene.fog = new THREE.FogExp2(0x070b18, 0.0035);
 
       // Camera
-      camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-      camera.position.set(0, 5, -10);
+      camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1200);
 
       // Renderer
-      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       container.appendChild(renderer.domElement);
 
-      // Ambient & Directional Lighting
-      const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+      // Sunset Lighting
+      const ambientLight = new THREE.AmbientLight(0xffedd5, 0.5);
       scene.add(ambientLight);
 
-      const dirLight = new THREE.DirectionalLight(0x06b6d4, 1.2);
-      dirLight.position.set(50, 100, 50);
-      dirLight.castShadow = true;
-      scene.add(dirLight);
+      const sunLight = new THREE.DirectionalLight(0xf97316, 1.4);
+      sunLight.position.set(150, 200, 100);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.width = 2048;
+      sunLight.shadow.mapSize.height = 2048;
+      sunLight.shadow.camera.near = 0.5;
+      sunLight.shadow.camera.far = 600;
+      sunLight.shadow.camera.left = -250;
+      sunLight.shadow.camera.right = 250;
+      sunLight.shadow.camera.top = 250;
+      sunLight.shadow.camera.bottom = -250;
+      scene.add(sunLight);
 
-      const pointLight = new THREE.PointLight(0x38bdf8, 2, 80);
-      pointLight.position.set(0, 10, 0);
-      scene.add(pointLight);
-
-      // Build Sandbox Environment
-      buildTerrain();
-      buildRamps();
-      buildCoinCrates();
+      // Build Urban City Grid
+      buildGTACity();
       buildCar();
+      buildCollectibles();
 
-      // Window Resize Listener
+      // Setup Radar
+      radarCanvas = document.getElementById('radar-canvas');
+      if (radarCanvas) radarCtx = radarCanvas.getContext('2d');
+
+      // Listeners
       window.addEventListener('resize', onWindowResize);
-
-      // Keyboard & Touch Setup
       initInputListeners();
 
-      // Start Loop
-      requestAnimationFrame(animate);
+      // Start Simulation Loop
+      let lastTime = performance.now();
+      function loop(now) {
+        requestAnimationFrame(loop);
+        const dt = Math.min((now - lastTime) / 1000, 0.1);
+        lastTime = now;
+        updatePhysics(dt);
+        updateCamera();
+        updateRadar();
+        renderer.render(scene, camera);
+      }
+      requestAnimationFrame(loop);
     }
 
-    function buildTerrain() {
-      // Ground Mesh with Cyber Grid
-      const groundGeo = new THREE.PlaneGeometry(500, 500, 50, 50);
-      const groundMat = new THREE.MeshStandardMaterial({
-        color: 0x0a0f1d,
-        roughness: 0.8,
-        metalness: 0.2
-      });
+    // --- CITY GENERATION: LARGE ROADS, BLOCKS & SKYSCRAPERS ---
+    const CITY_BLOCK_SIZE = 90;
+    const ROAD_WIDTH = 26;
+    const GRID_BLOCKS = 7; // 7x7 City Grid (over 800 meters across)
+
+    function buildGTACity() {
+      const windowTex = generateWindowTexture();
+      windowTex.wrapS = THREE.RepeatWrapping;
+      windowTex.wrapT = THREE.RepeatWrapping;
+
+      // Master Asphalt Ground
+      const totalSpan = GRID_BLOCKS * (CITY_BLOCK_SIZE + ROAD_WIDTH);
+      const groundGeo = new THREE.PlaneGeometry(totalSpan * 1.5, totalSpan * 1.5);
+      const groundMat = new THREE.MeshStandardMaterial({ color: 0x111625, roughness: 0.9 });
       const ground = new THREE.Mesh(groundGeo, groundMat);
       ground.rotation.x = -Math.PI / 2;
       ground.receiveShadow = true;
       scene.add(ground);
 
-      // Cyber Grid Overlay
-      const grid = new THREE.GridHelper(500, 100, 0x06b6d4, 0x1e293b);
-      grid.position.y = 0.02;
-      scene.add(grid);
+      const halfGrid = (GRID_BLOCKS - 1) / 2;
+      const step = CITY_BLOCK_SIZE + ROAD_WIDTH;
 
-      // Perimeter Neon Pillars
-      for (let i = -240; i <= 240; i += 60) {
-        createPillar(i, -240);
-        createPillar(i, 240);
-        createPillar(-240, i);
-        createPillar(240, i);
+      for (let bx = -halfGrid; bx <= halfGrid; bx++) {
+        for (let bz = -halfGrid; bz <= halfGrid; bz++) {
+          const centerX = bx * step;
+          const centerZ = bz * step;
+
+          // Concrete Sidewalk Slab
+          const curbGeo = new THREE.BoxGeometry(CITY_BLOCK_SIZE, 0.4, CITY_BLOCK_SIZE);
+          const curbMat = new THREE.MeshStandardMaterial({ color: 0x222a3d, roughness: 0.8 });
+          const curb = new THREE.Mesh(curbGeo, curbMat);
+          curb.position.set(centerX, 0.2, centerZ);
+          curb.receiveShadow = true;
+          scene.add(curb);
+
+          // Build Skyscrapers inside block
+          createCityBlockBuildings(centerX, centerZ, windowTex);
+
+          // Road Markings at surrounding avenues
+          createRoadStripes(centerX, centerZ, step);
+        }
+      }
+
+      // Streetlights at Intersections
+      for (let x = -halfGrid * step; x <= halfGrid * step; x += step) {
+        for (let z = -halfGrid * step; z <= halfGrid * step; z += step) {
+          createStreetLamp(x + (CITY_BLOCK_SIZE / 2) + 4, z + (CITY_BLOCK_SIZE / 2) + 4);
+        }
       }
     }
 
-    function createPillar(x, z) {
-      const geo = new THREE.BoxGeometry(2, 20, 2);
-      const mat = new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x0369a1 });
-      const pillar = new THREE.Mesh(geo, mat);
-      pillar.position.set(x, 10, z);
-      scene.add(pillar);
-    }
-
-    function buildRamps() {
-      const rampLocations = [
-        { x: 0, z: 40, rot: 0 },
-        { x: -50, z: -30, rot: Math.PI / 4 },
-        { x: 60, z: -60, rot: -Math.PI / 3 },
-        { x: -80, z: 80, rot: Math.PI / 2 },
-        { x: 70, z: 70, rot: -Math.PI / 2 }
+    function createCityBlockBuildings(blockX, blockZ, windowTex) {
+      // 2 to 4 skyscrapers per block
+      const subPlacements = [
+        { ox: -22, oz: -22, w: 38, d: 38 },
+        { ox: 22, oz: -22, w: 38, d: 38 },
+        { ox: -22, oz: 22, w: 38, d: 38 },
+        { ox: 22, oz: 22, w: 38, d: 38 }
       ];
 
-      rampLocations.forEach((loc) => {
-        const rampGroup = new THREE.Group();
-        const rampGeo = new THREE.BoxGeometry(10, 3, 14);
-        const rampMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
-        const rampMesh = new THREE.Mesh(rampGeo, rampMat);
-        rampMesh.rotation.x = Math.PI / 8;
-        rampMesh.position.y = 0.8;
-        rampMesh.castShadow = true;
-        rampMesh.receiveShadow = true;
-        rampGroup.add(rampMesh);
+      subPlacements.forEach((sp) => {
+        const height = 40 + Math.random() * 90; // Tall GTA skyscrapers
+        const bGeo = new THREE.BoxGeometry(sp.w, height, sp.d);
+        
+        // Window texture repeating
+        const tex = windowTex.clone();
+        tex.repeat.set(sp.w / 12, height / 15);
+        tex.needsUpdate = true;
 
-        // Neon edge strip
-        const stripGeo = new THREE.BoxGeometry(10.2, 0.2, 0.5);
-        const stripMat = new THREE.MeshBasicMaterial({ color: 0x06b6d4 });
-        const strip = new THREE.Mesh(stripGeo, stripMat);
-        strip.position.set(0, 2.2, 5.5);
-        rampGroup.add(strip);
-
-        rampGroup.position.set(loc.x, 0, loc.z);
-        rampGroup.rotation.y = loc.rot;
-        scene.add(rampGroup);
-
-        ramps.push({ x: loc.x, z: loc.z, mesh: rampGroup });
-      });
-    }
-
-    function buildCoinCrates() {
-      const crateCoords = [
-        { x: 0, z: 60 }, { x: -50, z: -10 }, { x: 60, z: -40 },
-        { x: -80, z: 100 }, { x: 70, z: 90 }, { x: 0, z: -80 },
-        { x: -100, z: -100 }, { x: 100, z: -100 }
-      ];
-
-      crateCoords.forEach((c) => {
-        const group = new THREE.Group();
-        const boxGeo = new THREE.BoxGeometry(2, 2, 2);
-        const boxMat = new THREE.MeshStandardMaterial({
-          color: 0xf59e0b,
-          emissive: 0xd97706,
-          roughness: 0.3
+        const bMat = new THREE.MeshStandardMaterial({
+          color: 0x1e293b,
+          map: tex,
+          roughness: 0.4,
+          metalness: 0.2
         });
-        const crate = new THREE.Mesh(boxGeo, boxMat);
-        group.add(crate);
 
-        group.position.set(c.x, 2.5, c.z);
-        scene.add(group);
-        coinCrates.push({ group, active: true, basePos: { ...c } });
+        const bMesh = new THREE.Mesh(bGeo, bMat);
+        const buildingX = blockX + sp.ox;
+        const buildingZ = blockZ + sp.oz;
+        bMesh.position.set(buildingX, height / 2 + 0.4, buildingZ);
+        bMesh.castShadow = true;
+        bMesh.receiveShadow = true;
+        scene.add(bMesh);
+
+        // Rooftop Structure
+        const roofGeo = new THREE.BoxGeometry(sp.w * 0.5, 4, sp.d * 0.5);
+        const roofMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
+        const roofMesh = new THREE.Mesh(roofGeo, roofMat);
+        roofMesh.position.set(buildingX, height + 2.4, buildingZ);
+        scene.add(roofMesh);
+
+        // Solid Collider for car impact
+        buildingColliders.push({
+          minX: buildingX - sp.w / 2 - 1.2,
+          maxX: buildingX + sp.w / 2 + 1.2,
+          minZ: buildingZ - sp.d / 2 - 1.2,
+          maxZ: buildingZ + sp.d / 2 + 1.2
+        });
       });
     }
 
+    function createRoadStripes(cx, cz, step) {
+      // Yellow double center line on horizontal avenue
+      const yellowMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+      const stripeH = new THREE.Mesh(new THREE.PlaneGeometry(step, 0.35), yellowMat);
+      stripeH.rotation.x = -Math.PI / 2;
+      stripeH.position.set(cx, 0.03, cz + CITY_BLOCK_SIZE / 2 + ROAD_WIDTH / 2);
+      scene.add(stripeH);
+
+      // Yellow double center line on vertical avenue
+      const stripeV = new THREE.Mesh(new THREE.PlaneGeometry(0.35, step), yellowMat);
+      stripeV.rotation.x = -Math.PI / 2;
+      stripeV.position.set(cx + CITY_BLOCK_SIZE / 2 + ROAD_WIDTH / 2, 0.03, cz);
+      scene.add(stripeV);
+    }
+
+    function createStreetLamp(x, z) {
+      const pole = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.22, 10, 8),
+        new THREE.MeshStandardMaterial({ color: 0x334155 })
+      );
+      pole.position.set(x, 5, z);
+      scene.add(pole);
+
+      const lampHead = new THREE.Mesh(
+        new THREE.BoxGeometry(1.2, 0.3, 0.6),
+        new THREE.MeshBasicMaterial({ color: 0xfef08a })
+      );
+      lampHead.position.set(x, 9.8, z);
+      scene.add(lampHead);
+    }
+
+    function buildCollectibles() {
+      // Strategic coin crates in city intersections
+      const halfGrid = (GRID_BLOCKS - 1) / 2;
+      const step = CITY_BLOCK_SIZE + ROAD_WIDTH;
+
+      for (let bx = -halfGrid; bx < halfGrid; bx++) {
+        for (let bz = -halfGrid; bz < halfGrid; bz++) {
+          if (Math.random() > 0.45) {
+            const px = bx * step + step / 2;
+            const pz = bz * step + step / 2;
+
+            const group = new THREE.Group();
+            const box = new THREE.Mesh(
+              new THREE.BoxGeometry(2.2, 2.2, 2.2),
+              new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, roughness: 0.2 })
+            );
+            group.add(box);
+            group.position.set(px, 1.6, pz);
+            scene.add(group);
+
+            coinCrates.push({ group, active: true, x: px, z: pz });
+          }
+        }
+      }
+    }
+
+    // --- CAR MODEL (EXOTIC SPORTS CAR) ---
     function buildCar() {
       car = new THREE.Group();
 
-      // Cyber Sports Hull
-      const bodyGeo = new THREE.BoxGeometry(2.2, 0.8, 4.4);
+      // Low profile sports chassis
+      const bodyGeo = new THREE.BoxGeometry(2.3, 0.75, 4.6);
       const bodyMat = new THREE.MeshStandardMaterial({
-        color: new THREE.Color(currentUser.carColor || '#06b6d4'),
-        roughness: 0.2,
-        metalness: 0.8
+        color: new THREE.Color(currentUser.carColor || '#f97316'),
+        roughness: 0.15,
+        metalness: 0.75
       });
       carBodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
-      carBodyMesh.position.y = 0.8;
+      carBodyMesh.position.y = 0.65;
       carBodyMesh.castShadow = true;
       car.add(carBodyMesh);
 
-      // Cabin Roof
-      const cabinGeo = new THREE.BoxGeometry(1.6, 0.6, 2.2);
-      const cabinMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1 });
+      // Cabin Glass
+      const cabinGeo = new THREE.BoxGeometry(1.7, 0.55, 2.3);
+      const cabinMat = new THREE.MeshStandardMaterial({ color: 0x050811, roughness: 0.1 });
       const cabin = new THREE.Mesh(cabinGeo, cabinMat);
-      cabin.position.set(0, 1.35, -0.2);
+      cabin.position.set(0, 1.25, -0.3);
       car.add(cabin);
 
-      // Headlights
-      const lightGeo = new THREE.BoxGeometry(0.5, 0.2, 0.1);
-      const lightMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-      const leftLight = new THREE.Mesh(lightGeo, lightMat);
-      leftLight.position.set(-0.7, 0.8, 2.21);
-      const rightLight = leftLight.clone();
-      rightLight.position.x = 0.7;
-      car.add(leftLight);
-      car.add(rightLight);
+      // Rear Spoiler / Wing
+      const wingGeo = new THREE.BoxGeometry(2.1, 0.08, 0.6);
+      const wingMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
+      const wing = new THREE.Mesh(wingGeo, wingMat);
+      wing.position.set(0, 1.35, -2.1);
+      car.add(wing);
+
+      // Glowing Headlights
+      const hLightL = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.15, 0.1), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      hLightL.position.set(-0.8, 0.65, 2.31);
+      const hLightR = hLightL.clone();
+      hLightR.position.x = 0.8;
+      car.add(hLightL);
+      car.add(hLightR);
+
+      // Headlight Beams casting onto streets
+      const spotLight = new THREE.SpotLight(0xffffff, 2.5, 45, Math.PI / 6, 0.3);
+      spotLight.position.set(0, 1.0, 2.2);
+      spotLight.target.position.set(0, 0, 30);
+      car.add(spotLight);
+      car.add(spotLight.target);
+
+      // Red Taillights
+      const tLightL = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.15, 0.1), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+      tLightL.position.set(-0.8, 0.65, -2.31);
+      const tLightR = tLightL.clone();
+      tLightR.position.x = 0.8;
+      car.add(tLightL);
+      car.add(tLightR);
 
       // Wheels
-      const wheelGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.4, 16);
-      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 });
+      const wheelGeo = new THREE.CylinderGeometry(0.44, 0.44, 0.45, 16);
+      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.8 });
 
-      const wheelPositions = [
-        { x: -1.2, y: 0.45, z: 1.3 },
-        { x: 1.2, y: 0.45, z: 1.3 },
-        { x: -1.2, y: 0.45, z: -1.3 },
-        { x: 1.2, y: 0.45, z: -1.3 }
+      const wheelOffsets = [
+        { x: -1.2, y: 0.44, z: 1.4 },
+        { x: 1.2, y: 0.44, z: 1.4 },
+        { x: -1.2, y: 0.44, z: -1.4 },
+        { x: 1.2, y: 0.44, z: -1.4 }
       ];
 
-      wheelPositions.forEach((wp) => {
-        const wheel = new THREE.Mesh(wheelGeo, wheelMat);
-        wheel.rotation.z = Math.PI / 2;
-        wheel.position.set(wp.x, wp.y, wp.z);
-        wheel.castShadow = true;
-        car.add(wheel);
-        carWheels.push(wheel);
+      wheelOffsets.forEach((wp) => {
+        const w = new THREE.Mesh(wheelGeo, wheelMat);
+        w.rotation.z = Math.PI / 2;
+        w.position.set(wp.x, wp.y, wp.z);
+        w.castShadow = true;
+        car.add(w);
+        carWheels.push(w);
       });
 
+      // Spawn on a wide avenue
+      carState.x = 0;
+      carState.z = CITY_BLOCK_SIZE / 2 + ROAD_WIDTH / 2;
+      car.position.set(carState.x, carState.y, carState.z);
       scene.add(car);
     }
 
     function applyVehiclePaint(hexColor) {
-      if (carBodyMesh) {
-        carBodyMesh.material.color.set(hexColor);
-      }
+      if (carBodyMesh) carBodyMesh.material.color.set(hexColor);
     }
 
     function setCarColor(hexColor, name) {
@@ -580,13 +707,11 @@
     }
 
     function toggleGarage() {
-      const modal = document.getElementById('modal-garage');
-      modal.classList.toggle('hidden');
+      document.getElementById('modal-garage').classList.toggle('hidden');
     }
 
-    // --- INPUT CONTROLLERS (KEYBOARD & TOUCH) ---
+    // --- CONTROLS INPUT LISTENER ---
     function initInputListeners() {
-      // Keyboard
       window.addEventListener('keydown', (e) => {
         if (e.code === 'KeyW' || e.code === 'ArrowUp') inputs.forward = true;
         if (e.code === 'KeyS' || e.code === 'ArrowDown') inputs.backward = true;
@@ -603,143 +728,195 @@
         if (e.code === 'Space') inputs.nitro = false;
       });
 
-      // On-Screen Touch/Mouse Buttons
-      bindTouchBtn('btn-gas', 'forward');
-      bindTouchBtn('btn-brake', 'backward');
-      bindTouchBtn('btn-left', 'left');
-      bindTouchBtn('btn-right', 'right');
-      bindTouchBtn('btn-boost', 'nitro');
+      bindTouch('btn-gas', 'forward');
+      bindTouch('btn-brake', 'backward');
+      bindTouch('btn-left', 'left');
+      bindTouch('btn-right', 'right');
+      bindTouch('btn-boost', 'nitro');
     }
 
-    function bindTouchBtn(elementId, inputKey) {
-      const btn = document.getElementById(elementId);
-      if (!btn) return;
-      btn.addEventListener('mousedown', () => inputs[inputKey] = true);
-      btn.addEventListener('mouseup', () => inputs[inputKey] = false);
-      btn.addEventListener('touchstart', (e) => { e.preventDefault(); inputs[inputKey] = true; });
-      btn.addEventListener('touchend', (e) => { e.preventDefault(); inputs[inputKey] = false; });
+    function bindTouch(id, key) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('mousedown', () => inputs[key] = true);
+      el.addEventListener('mouseup', () => inputs[key] = false);
+      el.addEventListener('touchstart', (e) => { e.preventDefault(); inputs[key] = true; });
+      el.addEventListener('touchend', (e) => { e.preventDefault(); inputs[key] = false; });
     }
 
-    // --- ANIMATION & PHYSICS TICK ---
-    function animate() {
-      requestAnimationFrame(animate);
+    // --- PHYSICS ENGINE: REALISTIC 0-100 ACCELERATION & COLLISIONS ---
+    function updatePhysics(dt) {
+      // Nitro Boost handling
+      let accelMultiplier = 1.0;
+      let topSpeed = GTA_PHYSICS.TOP_SPEED_KMH;
 
-      // Nitro Logic
-      let speedMult = 1.0;
-      if (inputs.nitro && carState.nitro > 0 && Math.abs(carState.speed) > 0.1) {
-        speedMult = PHYSICS.NITRO_MULT;
-        carState.nitro = Math.max(0, carState.nitro - 0.7);
-        document.body.classList.add('nitro-active');
+      if (inputs.nitro && carState.nitro > 0 && carState.speedKmh > 10) {
+        accelMultiplier = 1.6;
+        topSpeed = 260;
+        carState.nitro = Math.max(0, carState.nitro - 25 * dt);
       } else {
-        carState.nitro = Math.min(100, carState.nitro + 0.25);
-        document.body.classList.remove('nitro-active');
+        carState.nitro = Math.min(100, carState.nitro + 10 * dt);
       }
 
       document.getElementById('hud-nitro-bar').style.width = carState.nitro + '%';
       document.getElementById('hud-nitro-pct').innerText = Math.round(carState.nitro) + '%';
 
-      // Acceleration & Braking
+      // 0 to 100 KM/H Progressive Acceleration Tuning
+      // Formula builds realistic engine torque curve that tapers as air drag rises
       if (inputs.forward) {
-        carState.speed = Math.min(PHYSICS.MAX_SPEED * speedMult, carState.speed + PHYSICS.ACCEL);
+        // Torque factor: highest around 0-60, progressively smoothing up to top speed
+        const speedRatio = Math.max(0, 1 - (carState.speedKmh / topSpeed));
+        const torqueCurve = Math.pow(speedRatio, 0.7);
+        const deltaAccel = GTA_PHYSICS.ACCEL_KMH * (1.1 + torqueCurve) * accelMultiplier * dt;
+        carState.speedKmh = Math.min(topSpeed, carState.speedKmh + deltaAccel);
       } else if (inputs.backward) {
-        carState.speed = Math.max(-PHYSICS.REVERSE_MAX, carState.speed - PHYSICS.BRAKE);
+        if (carState.speedKmh > 2) {
+          // Braking
+          carState.speedKmh = Math.max(0, carState.speedKmh - GTA_PHYSICS.BRAKE_KMH * dt);
+        } else {
+          // Reverse
+          carState.speedKmh = Math.max(-GTA_PHYSICS.REVERSE_MAX_KMH, carState.speedKmh - (GTA_PHYSICS.ACCEL_KMH * 0.7) * dt);
+        }
       } else {
-        carState.speed *= PHYSICS.DRAG;
-        if (Math.abs(carState.speed) < 0.005) carState.speed = 0;
+        // Natural Road Coasting / Drag
+        carState.speedKmh *= Math.pow(GTA_PHYSICS.DRAG_COEFF, dt * 60);
+        if (Math.abs(carState.speedKmh) < 0.2) carState.speedKmh = 0;
       }
 
-      // Steering
-      if (Math.abs(carState.speed) > 0.02) {
-        const dir = carState.speed > 0 ? 1 : -1;
-        if (inputs.left) carState.angle += PHYSICS.STEER_SPEED * dir;
-        if (inputs.right) carState.angle -= PHYSICS.STEER_SPEED * dir;
+      // Steering with high-speed stability damping
+      const speedNorm = Math.abs(carState.speedKmh) / 100;
+      const steerFactor = 1 / (1 + speedNorm * 0.55); // More stable at high speed
+      if (Math.abs(carState.speedKmh) > 1) {
+        const dir = carState.speedKmh >= 0 ? 1 : -1;
+        if (inputs.left) carState.angle += GTA_PHYSICS.STEER_SPEED * steerFactor * dir;
+        if (inputs.right) carState.angle -= GTA_PHYSICS.STEER_SPEED * steerFactor * dir;
       }
 
-      // Position Update
-      carState.x += Math.sin(carState.angle) * carState.speed;
-      carState.z += Math.cos(carState.angle) * carState.speed;
+      // Convert KM/H to 3D World Displacement
+      const speedWorldUnits = (carState.speedKmh / 3.6) * dt;
+      const nextX = carState.x + Math.sin(carState.angle) * speedWorldUnits;
+      const nextZ = carState.z + Math.cos(carState.angle) * speedWorldUnits;
 
-      // Arena Bounds Clamp (-230 to 230)
-      carState.x = Math.max(-230, Math.min(230, carState.x));
-      carState.z = Math.max(-230, Math.min(230, carState.z));
-
-      // Ramp Jump & Air Time Physics
-      let onRamp = false;
-      ramps.forEach((ramp) => {
-        const dist = Math.hypot(carState.x - ramp.x, carState.z - ramp.z);
-        if (dist < 8) {
-          onRamp = true;
-          if (carState.speed > 0.5 && carState.isGrounded) {
-            carState.velocityY = carState.speed * 0.45; // Launch
-            carState.isGrounded = false;
-          }
-        }
-      });
-
-      if (!carState.isGrounded) {
-        carState.y += carState.velocityY;
-        carState.velocityY -= PHYSICS.GRAVITY;
-        airTimeCounter += 0.016;
-
-        if (carState.y <= 0.5) {
-          // Landed
-          carState.y = 0.5;
-          carState.velocityY = 0;
-          carState.isGrounded = true;
-
-          if (airTimeCounter > 0.8) {
-            const reward = Math.round(airTimeCounter * 35);
-            awardCoins(reward, 'AIR STUNT');
-          }
-          airTimeCounter = 0;
+      // Building AABB Collision Check
+      let collision = false;
+      for (let i = 0; i < buildingColliders.length; i++) {
+        const b = buildingColliders[i];
+        if (nextX >= b.minX && nextX <= b.maxX && nextZ >= b.minZ && nextZ <= b.maxZ) {
+          collision = true;
+          break;
         }
       }
 
-      // Update 3D Mesh Transform
+      if (!collision) {
+        carState.x = nextX;
+        carState.z = nextZ;
+      } else {
+        // Vehicle collision bounce & deceleration
+        carState.speedKmh = -carState.speedKmh * 0.35;
+      }
+
+      // Apply transforms to Car 3D Mesh
       if (car) {
         car.position.set(carState.x, carState.y, carState.z);
         car.rotation.y = carState.angle;
 
-        // Spin wheels
-        carWheels.forEach((w) => {
-          w.rotation.x += carState.speed * 0.8;
-        });
+        // Roll wheels
+        const wheelRot = (speedWorldUnits / 0.44);
+        carWheels.forEach((w) => w.rotation.x += wheelRot);
       }
 
-      // Smooth Third-Person Follow Camera
-      const targetCamX = carState.x - Math.sin(carState.angle) * 11;
-      const targetCamZ = carState.z - Math.cos(carState.angle) * 11;
-      const targetCamY = carState.y + 4.5;
-
-      camera.position.x += (targetCamX - camera.position.x) * 0.1;
-      camera.position.z += (targetCamZ - camera.position.z) * 0.1;
-      camera.position.y += (targetCamY - camera.position.y) * 0.1;
-      camera.lookAt(carState.x, carState.y + 1, carState.z);
-
-      // Check Coin Crate Pickups
+      // Check Collectible Crates
       coinCrates.forEach((crate) => {
         if (!crate.active) return;
-        crate.group.rotation.y += 0.03;
-
-        const dist = Math.hypot(carState.x - crate.basePos.x, carState.z - crate.basePos.z);
-        if (dist < 4) {
+        crate.group.rotation.y += 0.025;
+        const dist = Math.hypot(carState.x - crate.x, carState.z - crate.z);
+        if (dist < 3.2) {
           crate.active = false;
           crate.group.visible = false;
-          awardCoins(50, 'SUPPLY CRATE');
+          awardCoins(50, 'Z-DISTRICT CRATE');
 
-          // Respawn in 12s
+          // Respawn in 20s
           setTimeout(() => {
             crate.active = true;
             crate.group.visible = true;
-          }, 12000);
+          }, 20000);
         }
       });
 
-      // Update Speedometer
-      const kmh = Math.round(Math.abs(carState.speed) * 140);
-      document.getElementById('hud-speed').innerText = kmh;
+      // Update HUD Speedometer
+      document.getElementById('hud-speed').innerText = Math.round(Math.abs(carState.speedKmh));
+    }
 
-      renderer.render(scene, camera);
+    // --- GTA THIRD-PERSON CAMERA ---
+    function updateCamera() {
+      // Dynamic camera distance based on speed
+      const camDist = 9.5 + (Math.abs(carState.speedKmh) / 220) * 3.5;
+      const camHeight = 3.6 + (Math.abs(carState.speedKmh) / 220) * 1.0;
+
+      const targetX = carState.x - Math.sin(carState.angle) * camDist;
+      const targetZ = carState.z - Math.cos(carState.angle) * camDist;
+      const targetY = carState.y + camHeight;
+
+      camera.position.x += (targetX - camera.position.x) * 0.12;
+      camera.position.z += (targetZ - camera.position.z) * 0.12;
+      camera.position.y += (targetY - camera.position.y) * 0.12;
+      camera.lookAt(carState.x, carState.y + 1.1, carState.z);
+    }
+
+    // --- GTA RADAR MINI-MAP DRAWING ---
+    function updateRadar() {
+      if (!radarCtx) return;
+      radarCtx.clearRect(0, 0, 128, 128);
+
+      // Radar Background
+      radarCtx.fillStyle = '#060a17';
+      radarCtx.fillRect(0, 0, 128, 128);
+
+      radarCtx.save();
+      // Center radar on player
+      radarCtx.translate(64, 64);
+      radarCtx.rotate(-carState.angle);
+
+      // Draw City Blocks relative to player
+      const scale = 0.18;
+      const step = CITY_BLOCK_SIZE + ROAD_WIDTH;
+      const halfGrid = (GRID_BLOCKS - 1) / 2;
+
+      radarCtx.fillStyle = '#1e293b';
+      for (let bx = -halfGrid; bx <= halfGrid; bx++) {
+        for (let bz = -halfGrid; bz <= halfGrid; bz++) {
+          const cx = (bx * step - carState.x) * scale;
+          const cz = (bz * step - carState.z) * scale;
+          const bSize = CITY_BLOCK_SIZE * scale;
+          radarCtx.fillRect(cx - bSize / 2, cz - bSize / 2, bSize, bSize);
+        }
+      }
+
+      // Draw Collectibles as yellow blips
+      radarCtx.fillStyle = '#f59e0b';
+      coinCrates.forEach((c) => {
+        if (!c.active) return;
+        const px = (c.x - carState.x) * scale;
+        const pz = (c.z - carState.z) * scale;
+        radarCtx.beginPath();
+        radarCtx.arc(px, pz, 2.5, 0, Math.PI * 2);
+        radarCtx.fill();
+      });
+
+      radarCtx.restore();
+
+      // Draw Player Arrow at Center (Tactical Orange)
+      radarCtx.save();
+      radarCtx.translate(64, 64);
+      radarCtx.fillStyle = '#f97316';
+      radarCtx.beginPath();
+      radarCtx.moveTo(0, -6);
+      radarCtx.lineTo(5, 5);
+      radarCtx.lineTo(0, 2);
+      radarCtx.lineTo(-5, 5);
+      radarCtx.closePath();
+      radarCtx.fill();
+      radarCtx.restore();
     }
 
     function onWindowResize() {
@@ -748,7 +925,7 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     }
 
-    // Auto-boot Three.js engine immediately
+    // Auto-Boot
     syncHUD();
     initThreeScene();
   </script>

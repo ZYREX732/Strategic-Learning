@@ -1,1199 +1,809 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Z-CHESS // Tactical Command Platform</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-select=none">
+    <title>Z-DRIVE // Tactical Stunt Sandbox</title>
 
-  <!-- Tailwind CSS & FontAwesome -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;600;800;900&display=swap" rel="stylesheet">
 
-  <!-- jQuery & Chess Libraries -->
-  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <!-- FontAwesome 6.4.0 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-  <!-- Canvas Confetti -->
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Firebase SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <!-- Three.js (r128) & Canvas Confetti -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
 
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          },
-          colors: {
-            cyber: {
-              950: '#030712',
-              900: '#0b0f19',
-              800: '#111827',
-              cyan: '#06b6d4',
-              amber: '#f59e0b',
-              neon: '#10b981',
-              crimson: '#ef4444'
-            }
-          }
+    <!-- Firebase SDK (v10.7.1 Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #030712;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+            font-family: 'Plus Jakarta Sans', sans-serif;
         }
-      }
-    }
-  </script>
 
-  <style>
-    * { box-sizing: border-box; }
-    body, html { margin: 0; padding: 0; background: #030712; font-family: 'Plus Jakarta Sans', sans-serif; color: #f8fafc; min-height: 100vh; }
-    
-    .bg-grid-pattern {
-      background-size: 28px 28px;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-    }
+        #webgl-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
 
-    .glass-card {
-      background: rgba(15, 23, 42, 0.78);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-    }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
 
-    /* Admin Golden Visual Honors */
-    .admin-gold-frame {
-      border: 2px solid #f59e0b !important;
-      box-shadow: 0 0 25px rgba(245, 158, 11, 0.45), inset 0 0 10px rgba(245, 158, 11, 0.2) !important;
-      background: linear-gradient(135deg, rgba(30, 27, 75, 0.8), rgba(15, 23, 42, 0.95)) !important;
-    }
-    .admin-gold-text {
-      color: #fbbf24 !important;
-      font-weight: 800 !important;
-      text-shadow: 0 0 12px rgba(245, 158, 11, 0.7), 0 0 24px rgba(245, 158, 11, 0.3) !important;
-    }
-    .admin-gold-badge {
-      background: linear-gradient(135deg, #f59e0b, #d97706) !important;
-      color: #000000 !important;
-      font-weight: 900 !important;
-      box-shadow: 0 0 12px rgba(245, 158, 11, 0.6) !important;
-    }
+        .admin-glow-text {
+            color: #fbbf24 !important;
+            font-weight: 800 !important;
+            text-shadow: 0 0 12px rgba(245, 158, 11, 0.7) !important;
+        }
 
-    /* Chessboard Overrides */
-    .board-b72b1 { border: 2px solid rgba(255, 255, 255, 0.12) !important; border-radius: 12px; overflow: hidden; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6); }
-    .white-1e1d7 { background-color: #cbd5e1 !important; color: #334155 !important; }
-    .black-3c85d { background-color: #334155 !important; color: #cbd5e1 !important; }
-    .highlight-move { background: rgba(6, 182, 212, 0.45) !important; }
-    .highlight-check { background: rgba(239, 68, 68, 0.65) !important; }
+        .admin-gold-badge {
+            background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+            color: #000000 !important;
+            font-weight: 900 !important;
+        }
 
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: rgba(3, 7, 18, 0.5); }
-    ::-webkit-scrollbar-thumb { background: rgba(6, 182, 212, 0.3); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(6, 182, 212, 0.6); }
-  </style>
+        /* Touch Control Buttons */
+        .ctrl-btn {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            touch-action: none;
+            transition: transform 0.1s, background-color 0.1s;
+        }
+        .ctrl-btn:active, .ctrl-btn.active {
+            background: rgba(6, 182, 212, 0.4);
+            transform: scale(0.92);
+            border-color: rgba(6, 182, 212, 0.8);
+        }
+
+        @keyframes stuntPop {
+            0% { transform: scale(0.7); opacity: 0; }
+            50% { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .stunt-banner-anim {
+            animation: stuntPop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
 </head>
-<body class="bg-cyber-950 bg-grid-pattern min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
+<body class="relative">
 
-  <!-- ================= EMERGENCY ADMIN BROADCAST BANNER ================= -->
-  <div id="globalBroadcastBanner" class="hidden bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 text-slate-950 px-4 py-2 text-center text-xs font-black tracking-wider uppercase font-mono shadow-[0_0_20px_rgba(245,158,11,0.5)] z-50 flex items-center justify-center gap-2">
-    <i class="fa-solid fa-triangle-exclamation animate-bounce"></i>
-    <span id="broadcastMessageText">ATTENTION: SYSTEM TRANSMISSION ACTIVE</span>
-  </div>
+    <!-- 3D Canvas -->
+    <canvas id="webgl-canvas"></canvas>
 
-  <!-- ================= TOP HUD NAVBAR ================= -->
-  <header class="glass-card border-b border-white/5 sticky top-0 z-40 px-4 lg:px-8 py-3 flex items-center justify-between">
-    
-    <!-- Left: Brand Logo -->
-    <div class="flex items-center gap-3">
-      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-[0_0_20px_rgba(6,182,212,0.4)]">
-        <i class="fa-solid fa-chess-knight text-lg"></i>
-      </div>
-      <div>
-        <div class="text-base font-black tracking-wider flex items-center gap-1.5 font-mono">
-          <span class="text-white">Z-CHESS</span>
-          <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/30">PRO</span>
-        </div>
-        <div class="text-[10px] text-slate-400 font-mono">TACTICAL WARFARE PLATFORM</div>
-      </div>
-    </div>
-
-    <!-- Center Navigation Tabs -->
-    <nav class="hidden md:flex items-center gap-1.5 glass-card px-2 py-1.5 rounded-2xl border-white/5">
-      <button onclick="switchTab('arena')" id="tabBtn_arena" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold transition-all text-cyan-400 bg-white/5">
-        <i class="fa-solid fa-swords mr-1.5"></i> 1v1 RANKED
-      </button>
-      <button onclick="switchTab('bot')" id="tabBtn_bot" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white">
-        <i class="fa-solid fa-robot mr-1.5"></i> Z-BOT (500)
-      </button>
-      <button onclick="switchTab('crates')" id="tabBtn_crates" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white">
-        <i class="fa-solid fa-box-open mr-1.5"></i> CRATES
-      </button>
-      <button onclick="switchTab('wheel')" id="tabBtn_wheel" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white">
-        <i class="fa-solid fa-dharmachakra mr-1.5"></i> WHEEL
-      </button>
-      <button onclick="switchTab('cosmetics')" id="tabBtn_cosmetics" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white">
-        <i class="fa-solid fa-shield-halved mr-1.5"></i> ARMORY
-      </button>
-      <button onclick="switchTab('allies')" id="tabBtn_allies" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white">
-        <i class="fa-solid fa-user-group mr-1.5"></i> ALLIES
-      </button>
-      <button onclick="switchTab('leaderboard')" id="tabBtn_leaderboard" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white">
-        <i class="fa-solid fa-trophy mr-1.5"></i> TOP 50
-      </button>
-      <button onclick="switchTab('admin')" id="tabBtn_admin" class="tab-btn hidden px-4 py-2 rounded-xl text-xs font-bold transition-all text-amber-400 hover:text-amber-300">
-        <i class="fa-solid fa-crown mr-1.5"></i> MASTER ADMIN
-      </button>
-    </nav>
-
-    <!-- Right User Telemetry & Actions -->
-    <div class="flex items-center gap-3">
-      
-      <!-- 3D CAR SANDBOX LAUNCHER -->
-      <a href="car.html" class="px-3.5 py-1.5 rounded-xl border border-cyan-500/30 bg-cyan-950/40 hover:bg-cyan-900/60 text-cyan-300 font-bold text-xs flex items-center gap-2 transition-all shadow-[0_0_15px_rgba(6,182,212,0.2)]">
-        <i class="fa-solid fa-car-side text-amber-400"></i>
-        <span>3D DRIVE</span>
-      </a>
-
-      <!-- Coins Pill -->
-      <div class="glass-card px-3.5 py-1.5 rounded-xl flex items-center gap-2 border-amber-500/20 shadow-lg">
-        <i class="fa-solid fa-coins text-amber-400 text-xs shadow-sm"></i>
-        <span id="userCoins" class="font-mono font-bold text-amber-300 text-sm">0</span>
-      </div>
-
-      <!-- User Card -->
-      <div id="userCardBadge" class="glass-card px-3.5 py-1.5 rounded-xl flex items-center gap-3 border-slate-700/60 shadow-lg">
-        <div class="relative">
-          <div id="userAvatar" class="w-8 h-8 rounded-lg bg-cyan-600/30 border border-cyan-400/40 flex items-center justify-center font-black text-cyan-300 text-xs uppercase">
-            U
-          </div>
-          <div id="adminKingIcon" class="hidden absolute -top-2.5 -right-2 text-amber-400 text-[11px] drop-shadow-[0_0_6px_rgba(245,158,11,0.8)]">
-            <i class="fa-solid fa-chess-king"></i>
-          </div>
-        </div>
-        <div class="text-left">
-          <div id="navUserName" class="text-xs font-black text-slate-200 tracking-wide flex items-center gap-1.5">
-            Player
-          </div>
-          <div class="flex items-center gap-1.5 text-[9px] font-mono">
-            <span id="navUserTitle" class="font-bold text-cyan-400 uppercase">INITIATE</span>
-            <span class="text-slate-500">•</span>
-            <span id="navUserElo" class="text-slate-300 font-bold">1200 ELO</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Sign Out -->
-      <button onclick="handleSignOut()" class="w-9 h-9 rounded-xl glass-card flex items-center justify-center text-slate-400 hover:text-rose-400 transition-colors" title="Disconnect Session">
-        <i class="fa-solid fa-power-off text-xs"></i>
-      </button>
-
-    </div>
-  </header>
-
-  <!-- Mobile Tab Strip -->
-  <div class="flex md:hidden overflow-x-auto p-2 glass-card border-b border-white/5 gap-1 text-xs">
-    <button onclick="switchTab('arena')" class="px-3 py-1.5 rounded-lg font-bold text-cyan-400 bg-white/5 whitespace-nowrap">1v1 Arena</button>
-    <button onclick="switchTab('bot')" class="px-3 py-1.5 rounded-lg font-bold text-slate-400 whitespace-nowrap">Bot 500</button>
-    <button onclick="switchTab('crates')" class="px-3 py-1.5 rounded-lg font-bold text-slate-400 whitespace-nowrap">Crates</button>
-    <button onclick="switchTab('wheel')" class="px-3 py-1.5 rounded-lg font-bold text-slate-400 whitespace-nowrap">Wheel</button>
-    <button onclick="switchTab('cosmetics')" class="px-3 py-1.5 rounded-lg font-bold text-slate-400 whitespace-nowrap">Armory</button>
-    <button onclick="switchTab('allies')" class="px-3 py-1.5 rounded-lg font-bold text-slate-400 whitespace-nowrap">Allies</button>
-    <button onclick="switchTab('leaderboard')" class="px-3 py-1.5 rounded-lg font-bold text-slate-400 whitespace-nowrap">Top 50</button>
-  </div>
-
-  <!-- ================= MAIN CONTENT VIEWS ================= -->
-  <main class="flex-1 max-w-7xl w-full mx-auto p-4 lg:p-6">
-    
-    <!-- 1. 1v1 RANKED ARENA -->
-    <div id="view_arena" class="tab-view space-y-6">
-      
-      <!-- Lobby Matchmaking Strip -->
-      <div id="arenaLobbyPanel" class="glass-card p-6 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-6 border-cyan-500/20">
-        <div>
-          <h2 class="text-xl font-black text-white tracking-wide flex items-center gap-2.5">
-            <i class="fa-solid fa-swords text-cyan-400"></i> LIVE RANKED ARENA (ELO)
-          </h2>
-          <p class="text-xs text-slate-400 mt-1">Challenge online opponents worldwide in real-time. Rated match (+/- 25 Elo).</p>
-        </div>
-        <div class="flex items-center gap-3">
-          <button id="findMatchBtn" onclick="queueForRankedMatch()" class="px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black rounded-xl text-xs font-mono tracking-wider transition-all shadow-[0_0_20px_rgba(6,182,212,0.4)]">
-            SEARCH MATCH
-          </button>
-        </div>
-      </div>
-
-      <!-- Active Match Board & Arena -->
-      <div id="arenaGamePanel" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Top HUD Navigation Bar -->
+    <header class="absolute top-3 left-3 right-3 z-30 flex items-center justify-between pointer-events-none">
         
-        <!-- Chess Board Column -->
-        <div class="lg:col-span-8 flex flex-col items-center">
-          
-          <!-- Opponent Bar -->
-          <div id="opponentCard" class="w-full max-w-[500px] glass-card px-4 py-2.5 rounded-xl mb-3 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded-lg bg-rose-600/20 border border-rose-500/40 flex items-center justify-center font-bold text-rose-400 text-xs uppercase" id="oppAvatar">O</div>
-              <div>
-                <div class="text-xs font-black text-slate-200" id="oppName">Opponent</div>
-                <div class="text-[9px] font-mono text-slate-400" id="oppElo">1500 ELO</div>
-              </div>
+        <!-- Left: Back to Chess & Game Title -->
+        <div class="flex items-center gap-2.5 pointer-events-auto">
+            <a href="app.html" title="Return to Z-Chess Tactical Grid" class="glass-panel px-3.5 py-2 rounded-2xl flex items-center gap-2 hover:bg-slate-800 transition-all border border-cyan-500/30 group shadow-xl">
+                <i class="fa-solid fa-chess-knight text-cyan-400 group-hover:-translate-x-1 transition-transform"></i>
+                <span class="font-mono text-xs font-bold text-white tracking-wider">RETURN TO CHESS</span>
+            </a>
+
+            <div class="hidden sm:flex items-center gap-2 glass-panel px-3 py-2 rounded-2xl font-mono text-xs">
+                <i class="fa-solid fa-car-side text-cyan-400"></i>
+                <span class="font-bold text-slate-200">Z-DRIVE</span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-400 border border-cyan-800 font-bold">STUNT V3.5</span>
             </div>
-            <div id="oppTurnBadge" class="text-[10px] font-mono font-bold text-slate-500 uppercase">WAITING</div>
-          </div>
-
-          <!-- Board Container -->
-          <div id="arenaBoard" class="w-full max-w-[500px]"></div>
-
-          <!-- Player Bar -->
-          <div id="selfCard" class="w-full max-w-[500px] glass-card px-4 py-2.5 rounded-xl mt-3 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded-lg bg-cyan-600/20 border border-cyan-500/40 flex items-center justify-center font-bold text-cyan-400 text-xs uppercase" id="selfAvatar">P</div>
-              <div>
-                <div class="text-xs font-black text-slate-200" id="selfName">You</div>
-                <div class="text-[9px] font-mono text-cyan-400" id="selfElo">1500 ELO</div>
-              </div>
-            </div>
-            <div id="selfTurnBadge" class="text-[10px] font-mono font-bold text-cyan-400 uppercase">YOUR MOVE</div>
-          </div>
-
         </div>
 
-        <!-- Match Comms & Resignation Guard -->
-        <div class="lg:col-span-4 glass-card p-5 rounded-2xl flex flex-col justify-between">
-          <div>
-            <h3 class="text-xs font-mono font-bold text-cyan-400 uppercase tracking-wider border-b border-white/5 pb-2">
-              <i class="fa-solid fa-satellite-dish mr-1"></i> COMBAT TELEMETRY
-            </h3>
-            
-            <div class="mt-4 space-y-2 text-xs font-mono">
-              <div class="flex justify-between py-1 border-b border-white/5">
-                <span class="text-slate-400">Match Status:</span>
-                <span id="matchStatusText" class="text-emerald-400 font-bold">IN PROGRESS</span>
-              </div>
-              <div class="flex justify-between py-1 border-b border-white/5">
-                <span class="text-slate-400">Your Color:</span>
-                <span id="assignedColorText" class="text-white font-bold uppercase">WHITE</span>
-              </div>
+        <!-- Right: Wallet & Profile -->
+        <div class="flex items-center gap-2.5 pointer-events-auto">
+            <!-- Coin Wallet -->
+            <div class="glass-panel px-3 py-1.5 rounded-2xl flex items-center gap-2 font-mono text-xs shadow-lg border border-amber-500/30">
+                <i class="fa-solid fa-coins text-amber-400"></i>
+                <span id="car-wallet-coins" class="font-bold text-amber-300">0</span>
             </div>
 
-            <div class="mt-6 p-3 rounded-xl bg-rose-950/20 border border-rose-500/20 text-[11px] text-rose-300">
-              <i class="fa-solid fa-shield-halved mr-1"></i> Resignation Guard active. You cannot close or leave without officially surrendering.
+            <!-- Profile Badge -->
+            <div class="glass-panel px-3 py-1.5 rounded-2xl flex items-center gap-2 font-mono text-xs shadow-lg">
+                <div id="car-user-frame" class="w-6 h-6 rounded-lg bg-slate-800 flex items-center justify-center font-bold text-cyan-400 text-[10px] border border-white/10">
+                    <span id="car-user-initial">?</span>
+                </div>
+                <span id="car-user-name" class="font-bold text-white hidden sm:inline">Operative</span>
+                <span id="car-user-tag" class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-white/5 uppercase">TACTICIAN</span>
             </div>
-          </div>
 
-          <button onclick="surrenderRankedMatch()" class="w-full py-3 mt-6 bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border border-rose-500/40 font-black rounded-xl text-xs font-mono tracking-wider transition-all">
-            <i class="fa-solid fa-flag mr-1.5"></i> OFFICIAL RESIGNATION
-          </button>
+            <!-- Garage Button -->
+            <button onclick="toggleGarageModal()" class="glass-panel px-3 py-1.5 rounded-2xl hover:bg-slate-800 text-cyan-400 font-mono text-xs font-bold transition-all border border-cyan-500/30 flex items-center gap-1.5 shadow-lg">
+                <i class="fa-solid fa-palette"></i>
+                <span class="hidden md:inline">PAINT</span>
+            </button>
         </div>
+    </header>
 
-      </div>
-
+    <!-- Stunt Reward Banner (Pop-up) -->
+    <div id="stunt-banner" class="hidden absolute top-24 left-1/2 -translate-x-1/2 z-30 pointer-events-none text-center">
+        <div class="stunt-banner-anim glass-panel px-6 py-2.5 rounded-2xl border-2 border-amber-400/80 shadow-[0_0_30px_rgba(245,158,11,0.5)]">
+            <div id="stunt-title" class="font-mono text-[10px] text-amber-400 uppercase tracking-widest font-black">MASSIVE AIR-TIME STUNT</div>
+            <div class="flex items-center justify-center gap-2 mt-0.5">
+                <i class="fa-solid fa-coins text-amber-400 text-sm"></i>
+                <span id="stunt-reward" class="font-mono text-lg font-extrabold text-white">+50 COINS</span>
+            </div>
+        </div>
     </div>
 
-    <!-- 2. BOT PRACTICE (UNRATED 500 ELO) -->
-    <div id="view_bot" class="tab-view hidden space-y-6">
-      <div class="glass-card p-6 rounded-2xl max-w-2xl mx-auto flex flex-col items-center">
-        
-        <div class="w-full flex items-center justify-between border-b border-white/5 pb-4 mb-4">
-          <div>
-            <h2 class="text-lg font-black text-white tracking-wide flex items-center gap-2">
-              <i class="fa-solid fa-robot text-cyan-400"></i> Z-BOT COMBAT PRACTICE
-            </h2>
-            <p class="text-xs text-slate-400">Unrated practice simulator (500 ELO). Win to earn +50 Coins (0 Elo change).</p>
-          </div>
-          <button onclick="startBotGame()" class="px-4 py-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs rounded-xl transition-all font-mono">
-            NEW PRACTICE
-          </button>
-        </div>
-
-        <!-- Bot Board -->
-        <div id="botBoard" class="w-full max-w-[460px]"></div>
-
-        <div class="w-full max-w-[460px] flex justify-between items-center mt-3 text-xs font-mono text-slate-400">
-          <span>Status: <strong id="botGameStatus" class="text-cyan-400">Ready</strong></span>
-          <span class="text-amber-400"><i class="fa-solid fa-coins"></i> +50 C on Win</span>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- 3. CS:GO CRATES -->
-    <div id="view_crates" class="tab-view hidden space-y-6">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        
-        <!-- Cyber Crate -->
-        <div class="glass-card p-6 rounded-2xl border-cyan-500/20 flex flex-col justify-between">
-          <div>
-            <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-xl mb-4">
-              <i class="fa-solid fa-cube"></i>
-            </div>
-            <h3 class="text-base font-black text-white font-mono">CYBER VECTOR CRATE</h3>
-            <p class="text-xs text-slate-400 mt-1">Contains Cyberpunk themes and Neon Hologram piece skins.</p>
-          </div>
-          <button onclick="openCrate('cyber', 100)" class="mt-6 w-full py-2.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black rounded-xl text-xs font-mono transition-all">
-            OPEN (100 COINS)
-          </button>
-        </div>
-
-        <!-- Sovereign Crate -->
-        <div class="glass-card p-6 rounded-2xl border-amber-500/20 flex flex-col justify-between">
-          <div>
-            <div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-xl mb-4">
-              <i class="fa-solid fa-crown"></i>
-            </div>
-            <h3 class="text-base font-black text-amber-300 font-mono">SOVEREIGN GOLD CRATE</h3>
-            <p class="text-xs text-slate-400 mt-1">High chance for Royal Gold banners, Titles, and Grandmaster frames.</p>
-          </div>
-          <button onclick="openCrate('sovereign', 250)" class="mt-6 w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs font-mono transition-all">
-            OPEN (250 COINS)
-          </button>
-        </div>
-
-        <!-- Tactical Crate -->
-        <div class="glass-card p-6 rounded-2xl border-rose-500/20 flex flex-col justify-between">
-          <div>
-            <div class="w-12 h-12 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400 text-xl mb-4">
-              <i class="fa-solid fa-shield-virus"></i>
-            </div>
-            <h3 class="text-base font-black text-rose-300 font-mono">CRIMSON TACTICAL CRATE</h3>
-            <p class="text-xs text-slate-400 mt-1">Exclusive Crimson piece boards, Call-sign emblems, and Sound packs.</p>
-          </div>
-          <button onclick="openCrate('tactical', 175)" class="mt-6 w-full py-2.5 bg-rose-500 hover:bg-rose-400 text-slate-950 font-black rounded-xl text-xs font-mono transition-all">
-            OPEN (175 COINS)
-          </button>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- 4. LUCKY WHEEL -->
-    <div id="view_wheel" class="tab-view hidden space-y-6">
-      <div class="glass-card p-8 rounded-2xl max-w-lg mx-auto flex flex-col items-center">
-        <h2 class="text-lg font-black text-white tracking-wide font-mono flex items-center gap-2">
-          <i class="fa-solid fa-dharmachakra text-amber-400"></i> DAILY REWARD WHEEL
-        </h2>
-        <p class="text-xs text-slate-400 mt-1 text-center">Spin once every 24 hours to claim free tactical resources.</p>
-
-        <!-- Canvas Wheel Container -->
-        <div class="relative my-6 flex items-center justify-center">
-          <div class="absolute -top-3 z-20 text-rose-500 text-2xl drop-shadow-[0_0_8px_rgba(239,68,68,0.8)]">
-            <i class="fa-solid fa-caret-down"></i>
-          </div>
-          <canvas id="wheelCanvas" width="320" height="320" class="rounded-full shadow-[0_0_30px_rgba(6,182,212,0.25)] border-4 border-slate-700"></canvas>
-        </div>
-
-        <button id="spinWheelBtn" onclick="spinLuckyWheel()" class="px-8 py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black rounded-xl text-xs font-mono tracking-wider transition-all shadow-[0_0_20px_rgba(245,158,11,0.4)]">
-          CLAIM DAILY SPIN
+    <!-- On-Screen Drive Controls (Mobile & Clickable) -->
+    <div class="absolute bottom-5 left-4 z-20 flex gap-2.5 pointer-events-auto">
+        <button id="btn-left" class="ctrl-btn w-14 h-14 rounded-2xl flex items-center justify-center text-white text-xl">
+            <i class="fa-solid fa-arrow-left"></i>
         </button>
-      </div>
+        <button id="btn-right" class="ctrl-btn w-14 h-14 rounded-2xl flex items-center justify-center text-white text-xl">
+            <i class="fa-solid fa-arrow-right"></i>
+        </button>
     </div>
 
-    <!-- 5. COSMETICS & PROFILE ARMORY -->
-    <div id="view_cosmetics" class="tab-view hidden space-y-6">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        
-        <!-- Left: Call-Sign / Username Updater -->
-        <div class="glass-card p-6 rounded-2xl space-y-4">
-          <h3 class="text-xs font-mono font-bold text-cyan-400 uppercase tracking-wider flex items-center gap-2">
-            <i class="fa-solid fa-id-card"></i> CALL-SIGN MODIFICATION
-          </h3>
-          <p class="text-xs text-slate-400">Update your tactical call-sign across global systems.</p>
-          
-          <div class="space-y-2 pt-2">
-            <input type="text" id="newUsernameInput" placeholder="Enter new call-sign..." class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-500 font-mono">
-            <button onclick="updateCallSign()" class="w-full py-2.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black rounded-xl text-xs font-mono transition-all">
-              SAVE CALL-SIGN
-            </button>
-          </div>
-        </div>
-
-        <!-- Middle: Loadout Equipment (Cosmetics) -->
-        <div class="glass-card p-6 rounded-2xl space-y-4 md:col-span-2">
-          <h3 class="text-xs font-mono font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
-            <i class="fa-solid fa-shield-halved"></i> UNLOCKED EQUIPMENT LOADOUT
-          </h3>
-          <p class="text-xs text-slate-400">Equipment is unlocked via Crates and Lucky Wheel drops (Loadout only).</p>
-          
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2" id="cosmeticsInventoryList">
-            <!-- Injected via JS -->
-          </div>
-        </div>
-
-      </div>
+    <div class="absolute bottom-5 right-4 z-20 flex items-end gap-2.5 pointer-events-auto">
+        <button id="btn-brake" class="ctrl-btn w-14 h-14 rounded-2xl flex flex-col items-center justify-center text-red-400 text-sm font-mono font-bold">
+            <i class="fa-solid fa-backward text-base"></i>
+            <span class="text-[9px]">REV</span>
+        </button>
+        <button id="btn-boost" class="ctrl-btn w-14 h-14 rounded-2xl flex flex-col items-center justify-center text-amber-400 text-sm font-mono font-bold border-amber-500/30">
+            <i class="fa-solid fa-bolt text-base animate-pulse"></i>
+            <span class="text-[9px]">NITRO</span>
+        </button>
+        <button id="btn-gas" class="ctrl-btn w-16 h-16 rounded-2xl flex flex-col items-center justify-center text-cyan-400 text-sm font-mono font-bold border-cyan-500/40 bg-cyan-950/40">
+            <i class="fa-solid fa-forward text-lg"></i>
+            <span class="text-[10px]">DRIVE</span>
+        </button>
     </div>
 
-    <!-- 6. ALLIES / FRIENDS NETWORK -->
-    <div id="view_allies" class="tab-view hidden space-y-6">
-      <div class="glass-card p-6 rounded-2xl max-w-2xl mx-auto space-y-4">
-        
-        <div class="flex items-center justify-between border-b border-white/5 pb-3">
-          <div>
-            <h2 class="text-base font-black text-white tracking-wide font-mono flex items-center gap-2">
-              <i class="fa-solid fa-user-group text-cyan-400"></i> ALLIES SQUAD NETWORK
-            </h2>
-            <p class="text-xs text-slate-400">Coordinate and track allied commander statistics.</p>
-          </div>
-        </div>
-
-        <!-- REQUIRED HINT TEXT -->
-        <div class="p-3 rounded-xl bg-cyan-950/40 border border-cyan-500/30 text-xs font-mono text-cyan-300">
-          <i class="fa-solid fa-circle-info mr-1.5 text-cyan-400"></i>
-          <strong>Hint:</strong> Check the Leaderboard to discover player usernames!
-        </div>
-
-        <!-- Add Friend Form -->
-        <div class="flex gap-2 pt-2">
-          <input type="text" id="friendCallsignInput" placeholder="Enter ally call-sign..." class="flex-1 px-4 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs font-mono text-white focus:outline-none focus:border-cyan-500">
-          <button onclick="addAlly()" class="px-5 py-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black rounded-xl text-xs font-mono transition-all">
-            ADD ALLY
-          </button>
-        </div>
-
-        <!-- Allies List -->
-        <div id="alliesList" class="space-y-2 pt-3">
-          <!-- Populated via JS -->
-        </div>
-
-      </div>
-    </div>
-
-    <!-- 7. GLOBAL TOP 50 LEADERBOARD -->
-    <div id="view_leaderboard" class="tab-view hidden space-y-6">
-      <div class="glass-card p-6 rounded-2xl space-y-4">
-        <div class="flex items-center justify-between border-b border-white/5 pb-3">
-          <div>
-            <h2 class="text-base font-black text-white tracking-wide font-mono flex items-center gap-2">
-              <i class="fa-solid fa-trophy text-amber-400"></i> GLOBAL ELO TOP 50 COMMANDERS
-            </h2>
-            <p class="text-xs text-slate-400">Real-time synchronized tactical ratings.</p>
-          </div>
-          <button onclick="refreshLeaderboard()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-mono font-bold transition-colors">
-            <i class="fa-solid fa-rotate-right mr-1"></i> REFRESH
-          </button>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs font-mono">
-            <thead class="bg-slate-900/60 text-slate-400 uppercase text-[10px]">
-              <tr>
-                <th class="p-3">Rank</th>
-                <th class="p-3">Commander</th>
-                <th class="p-3">Title</th>
-                <th class="p-3 text-right">ELO Rating</th>
-              </tr>
-            </thead>
-            <tbody id="leaderboardTableBody" class="divide-y divide-white/5">
-              <!-- Injected via JS -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- 8. MASTER ADMIN SUITE -->
-    <div id="view_admin" class="tab-view hidden space-y-6">
-      <div class="glass-card p-6 rounded-2xl border-amber-500/30 space-y-6">
-        
-        <div class="flex items-center justify-between border-b border-white/5 pb-4">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-lg">
-              <i class="fa-solid fa-crown"></i>
+    <!-- Bottom Telemetry HUD (Speedometer & Nitro) -->
+    <div class="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none space-y-1.5">
+        <!-- Nitro Bar -->
+        <div class="glass-panel px-3 py-1 rounded-xl flex items-center gap-2 border border-amber-500/30">
+            <i class="fa-solid fa-bolt text-amber-400 text-xs"></i>
+            <div class="w-24 sm:w-36 h-2 rounded-full bg-slate-900 border border-white/10 overflow-hidden">
+                <div id="nitro-bar" class="h-full bg-gradient-to-r from-amber-500 to-red-500" style="width: 100%;"></div>
             </div>
-            <div>
-              <h2 class="text-base font-black text-amber-300 font-mono tracking-wide">MASTER ADMIN CONTROL CENTER</h2>
-              <p class="text-xs text-slate-400">Authorized: zainisgo123@gmail.com</p>
-            </div>
-          </div>
-          <button onclick="triggerGlobalReload()" class="px-4 py-2 bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 font-mono font-bold text-xs rounded-xl">
-            <i class="fa-solid fa-arrows-rotate mr-1"></i> FORCE GLOBAL CLIENT RELOAD
-          </button>
+            <span id="nitro-text" class="font-mono text-[9px] font-bold text-amber-300">100%</span>
         </div>
 
-        <!-- Global Transmission Broadcast -->
-        <div class="glass-card p-4 rounded-xl border-amber-500/20 space-y-3">
-          <h3 class="text-xs font-mono font-bold text-amber-400 uppercase">TRANSMIT GLOBAL EMERGENCY BANNER</h3>
-          <div class="flex gap-2">
-            <input type="text" id="adminBroadcastInput" placeholder="Enter system alert message..." class="flex-1 px-4 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs font-mono text-white">
-            <button onclick="sendEmergencyBroadcast()" class="px-5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs font-mono">
-              TRANSMIT
-            </button>
-          </div>
+        <!-- Speedometer -->
+        <div class="glass-panel px-4 py-1.5 rounded-2xl flex items-baseline gap-1 font-mono shadow-xl border border-white/10">
+            <span id="speed-display" class="text-2xl font-black text-white">0</span>
+            <span class="text-[10px] text-cyan-400 font-bold">KM/H</span>
         </div>
-
-        <!-- User Management Table -->
-        <div class="space-y-3">
-          <h3 class="text-xs font-mono font-bold text-cyan-400 uppercase">REGISTERED OPERATIVES MANAGEMENT</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs font-mono">
-              <thead class="bg-slate-900/60 text-slate-400 uppercase text-[10px]">
-                <tr>
-                  <th class="p-3">UID</th>
-                  <th class="p-3">Call-Sign</th>
-                  <th class="p-3">Email</th>
-                  <th class="p-3">Coins</th>
-                  <th class="p-3">Elo</th>
-                  <th class="p-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="adminUserTableBody" class="divide-y divide-white/5">
-                <!-- Injected via JS -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-      </div>
     </div>
 
-  </main>
+    <!-- Garage Modal Overlay -->
+    <div id="garage-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-md rounded-3xl border border-white/10 p-6 space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <h3 class="font-mono font-bold text-sm text-white flex items-center gap-2">
+                    <i class="fa-solid fa-warehouse text-cyan-400"></i> VEHICLE WORKSHOP
+                </h3>
+                <button onclick="toggleGarageModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
 
-  <!-- ================= JAVASCRIPT GAME & CHESS ENGINE ================= -->
-  <script>
-    /* ========================================================
-       FIREBASE INITIALIZATION & AUTH GUARD
-    ======================================================== */
-    const firebaseConfig = {
-      databaseURL: "https://chess-7df7a-default-rtdb.asia-southeast1.firebasedatabase.app"
-    };
-    if (!firebase.apps.length) {
-      firebase.initializeApp(firebaseConfig);
-    }
-    const rtdb = firebase.database();
+            <div class="space-y-3 font-mono text-xs">
+                <label class="block text-slate-300 font-bold">BODY PAINT</label>
+                <div class="flex flex-wrap gap-2" id="garage-color-palette"></div>
+                
+                <label class="block text-slate-300 font-bold mt-4">NEON UNDERGLOW</label>
+                <div class="flex flex-wrap gap-2" id="garage-underglow-palette"></div>
+            </div>
 
-    // Verify Active User Session
-    let activeUser = null;
-    try {
-      const stored = localStorage.getItem('zchess_active_user');
-      if (stored) activeUser = JSON.parse(stored);
-    } catch (e) {
-      console.warn("Failed to parse user session", e);
-    }
+            <button onclick="toggleGarageModal()" class="w-full py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-mono font-bold text-xs">
+                CLOSE WORKSHOP
+            </button>
+        </div>
+    </div>
 
-    if (!activeUser || !activeUser.uid) {
-      window.location.replace('index.html');
-    }
+    <!-- ================= JAVASCRIPT SIMULATION ENGINE ================= -->
+    <script>
+        /* -------------------------------------------------------------
+           1. USER DATA & WALLET (LocalStorage + Firebase Fail-Safe)
+        ------------------------------------------------------------- */
+        let currentUser = {
+            uid: 'operative_anon',
+            displayName: 'Operative',
+            email: 'operative@zchess.tactical',
+            coins: 0,
+            elo: 1500,
+            customization: { tag: 'TACTICIAN', logo: 'initial', frame: 'default' },
+            carCustomization: { color: '#06b6d4', underglow: '#06b6d4' }
+        };
 
-    function isMasterAdmin(email, displayName) {
-      if (email && email.toLowerCase().trim() === 'zainisgo123@gmail.com') return true;
-      if (displayName && (displayName.toLowerCase() === 'zain' || displayName.toLowerCase() === 'zainisgo')) return true;
-      return false;
-    }
-
-    const isAdmin = isMasterAdmin(activeUser.email, activeUser.displayName);
-
-    /* ========================================================
-       SYNTHESIZED WEB AUDIO (Chess FX)
-    ======================================================== */
-    const ChessAudio = {
-      ctx: null,
-      init() {
-        if (!this.ctx) {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          this.ctx = new AudioContext();
-        }
-      },
-      playMove() {
-        this.init();
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(440, now);
-        gain.gain.setValueAtTime(0.1, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.1);
-      },
-      playCapture() {
-        this.init();
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(220, now);
-        osc.frequency.exponentialRampToValueAtTime(110, now + 0.15);
-        gain.gain.setValueAtTime(0.2, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.15);
-      },
-      playCheck() {
-        this.init();
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(880, now);
-        gain.gain.setValueAtTime(0.15, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.2);
-      }
-    };
-
-    /* ========================================================
-       PROFILE & REAL-TIME TELEMETRY SYNC
-    ======================================================== */
-    function syncUserHUD() {
-      document.getElementById('navUserName').textContent = activeUser.displayName || 'Commander';
-      document.getElementById('userCoins').textContent = (activeUser.coins || 0).toLocaleString();
-      document.getElementById('navUserElo').textContent = `${activeUser.elo || 1500} ELO`;
-      document.getElementById('userAvatar').textContent = (activeUser.displayName || 'U').charAt(0).toUpperCase();
-
-      if (isAdmin) {
-        document.getElementById('navUserTitle').textContent = 'ADMIN';
-        document.getElementById('navUserTitle').className = 'font-bold text-amber-400 uppercase';
-        document.getElementById('navUserName').className = 'text-xs font-black text-amber-400 tracking-wide flex items-center gap-1.5';
-        document.getElementById('adminKingIcon').classList.remove('hidden');
-        document.getElementById('userCardBadge').classList.add('admin-gold-frame');
-        document.getElementById('tabBtn_admin').classList.remove('hidden');
-      } else {
-        document.getElementById('navUserTitle').textContent = activeUser.title || 'INITIATE';
-      }
-    }
-    syncUserHUD();
-
-    // Listen to profile updates from RTDB
-    rtdb.ref('users/' + activeUser.uid).on('value', (snap) => {
-      const data = snap.val();
-      if (data) {
-        activeUser.coins = data.coins !== undefined ? data.coins : activeUser.coins;
-        activeUser.elo = data.elo !== undefined ? data.elo : activeUser.elo;
-        activeUser.displayName = data.displayName || activeUser.displayName;
-        localStorage.setItem('zchess_active_user', JSON.stringify(activeUser));
-        syncUserHUD();
-      }
-    });
-
-    // Listen to Global Broadcasts
-    rtdb.ref('system/broadcast').on('value', (snap) => {
-      const data = snap.val();
-      const banner = document.getElementById('globalBroadcastBanner');
-      if (data && data.message) {
-        document.getElementById('broadcastMessageText').textContent = data.message;
-        banner.classList.remove('hidden');
-      } else {
-        banner.classList.add('hidden');
-      }
-    });
-
-    // Listen to Force Global Reload Trigger
-    rtdb.ref('system/reloadTrigger').on('value', (snap) => {
-      const trigger = snap.val();
-      if (trigger && (Date.now() - trigger) < 5000) {
-        window.location.reload();
-      }
-    });
-
-    /* ========================================================
-       TAB NAVIGATION & RESIGNATION GUARD
-    ======================================================== */
-    let currentArenaRoomId = null;
-    let arenaMatchActive = false;
-    let isResigning = false;
-
-    function switchTab(tabKey) {
-      if (!isResigning && currentArenaRoomId && arenaMatchActive && tabKey !== 'arena') {
-        alert('cannot do this, you have to resign.');
-        return;
-      }
-
-      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.remove('bg-white/5', 'text-cyan-400');
-        btn.classList.add('text-slate-400');
-      });
-
-      const target = document.getElementById('view_' + tabKey);
-      if (target) target.classList.remove('hidden');
-
-      const btn = document.getElementById('tabBtn_' + tabKey);
-      if (btn) {
-        btn.classList.add('bg-white/5', 'text-cyan-400');
-        btn.classList.remove('text-slate-400');
-      }
-
-      if (tabKey === 'leaderboard') refreshLeaderboard();
-      if (tabKey === 'allies') renderAllies();
-      if (tabKey === 'cosmetics') renderCosmetics();
-      if (tabKey === 'admin' && isAdmin) loadAdminUsers();
-      if (tabKey === 'wheel') drawWheel();
-      if (tabKey === 'bot' && !botGame) startBotGame();
-    }
-
-    /* ========================================================
-       1v1 RANKED ARENA (Realtime Firebase)
-    ======================================================== */
-    let arenaGame = null;
-    let arenaBoard = null;
-    let playerColor = 'white';
-
-    function queueForRankedMatch() {
-      const btn = document.getElementById('findMatchBtn');
-      btn.textContent = 'SEARCHING...';
-      btn.disabled = true;
-
-      const queueRef = rtdb.ref('arena_queue');
-      queueRef.once('value', (snap) => {
-        const queue = snap.val();
-        let matchedRoom = null;
-
-        if (queue) {
-          for (let roomId in queue) {
-            if (queue[roomId].hostUid !== activeUser.uid) {
-              matchedRoom = roomId;
-              break;
+        try {
+            const rawUser = localStorage.getItem('zchess_active_user');
+            if (rawUser) {
+                const parsed = JSON.parse(rawUser);
+                currentUser = { ...currentUser, ...parsed };
+                if (!currentUser.carCustomization) {
+                    currentUser.carCustomization = { color: '#06b6d4', underglow: '#06b6d4' };
+                }
             }
-          }
+        } catch (e) {
+            console.error("Local storage error:", e);
         }
 
-        if (matchedRoom) {
-          // Join existing room
-          queueRef.child(matchedRoom).remove();
-          joinArenaMatch(matchedRoom, 'black');
-        } else {
-          // Create room
-          const newRoomId = 'room_' + Date.now();
-          queueRef.child(newRoomId).set({
-            hostUid: activeUser.uid,
-            hostName: activeUser.displayName,
-            hostElo: activeUser.elo || 1500
-          });
-          listenForOpponent(newRoomId);
-        }
-      });
-    }
-
-    function listenForOpponent(roomId) {
-      currentArenaRoomId = roomId;
-      const roomRef = rtdb.ref('arena_rooms/' + roomId);
-      roomRef.on('value', (snap) => {
-        const room = snap.val();
-        if (room && room.guestUid) {
-          joinArenaMatch(roomId, 'white');
-        }
-      });
-    }
-
-    function joinArenaMatch(roomId, color) {
-      currentArenaRoomId = roomId;
-      playerColor = color;
-      arenaMatchActive = true;
-
-      document.getElementById('arenaLobbyPanel').classList.add('hidden');
-      document.getElementById('arenaGamePanel').classList.remove('hidden');
-      document.getElementById('assignedColorText').textContent = color;
-
-      arenaGame = new Chess();
-      arenaBoard = Chessboard('arenaBoard', {
-        draggable: true,
-        position: 'start',
-        orientation: color,
-        moveSpeed: 200,
-        onDragStart: (source, piece) => {
-          if (arenaGame.game_over() || !arenaMatchActive) return false;
-          if ((playerColor === 'white' && piece.search(/^b/) !== -1) ||
-              (playerColor === 'black' && piece.search(/^w/) !== -1)) return false;
-          if ((arenaGame.turn() === 'w' && playerColor !== 'white') ||
-              (arenaGame.turn() === 'b' && playerColor !== 'black')) return false;
-        },
-        onDrop: (source, target) => {
-          const move = arenaGame.move({ from: source, to: target, promotion: 'q' });
-          if (move === null) return 'snapback';
-
-          if (move.captured) ChessAudio.playCapture();
-          else ChessAudio.playMove();
-
-          if (arenaGame.in_check()) ChessAudio.playCheck();
-
-          rtdb.ref('arena_rooms/' + currentArenaRoomId + '/lastMove').set({
-            from: source,
-            to: target,
-            fen: arenaGame.fen(),
-            sender: activeUser.uid
-          });
-        }
-      });
-
-      // Listen for moves
-      rtdb.ref('arena_rooms/' + currentArenaRoomId + '/lastMove').on('value', (snap) => {
-        const moveData = snap.val();
-        if (moveData && moveData.sender !== activeUser.uid) {
-          arenaGame.load(moveData.fen);
-          arenaBoard.position(moveData.fen, true);
-          ChessAudio.playMove();
-          if (arenaGame.in_check()) ChessAudio.playCheck();
-        }
-      });
-    }
-
-    function surrenderRankedMatch() {
-      if (!arenaMatchActive) return;
-      if (confirm('Are you sure you want to officially resign? (-25 Elo)')) {
-        isResigning = true;
-        activeUser.elo = Math.max(100, (activeUser.elo || 1500) - 25);
-        rtdb.ref('users/' + activeUser.uid + '/elo').set(activeUser.elo);
-        syncUserHUD();
-
-        if (currentArenaRoomId) {
-          rtdb.ref('arena_rooms/' + currentArenaRoomId).remove();
+        const MASTER_ADMIN_EMAIL = 'zainisgo123@gmail.com';
+        function isMasterAdmin() {
+            if (!currentUser || !currentUser.email) return false;
+            return currentUser.email.toLowerCase().trim() === MASTER_ADMIN_EMAIL ||
+                   (currentUser.displayName || '').toLowerCase().trim() === 'zain';
         }
 
-        alert('Match resigned. Elo updated.');
-        resetArenaUI();
-      }
-    }
+        let userCoins = currentUser.coins || 0;
+        let carCustomization = currentUser.carCustomization;
 
-    function resetArenaUI() {
-      arenaMatchActive = false;
-      currentArenaRoomId = null;
-      isResigning = false;
-      document.getElementById('arenaLobbyPanel').classList.remove('hidden');
-      document.getElementById('arenaGamePanel').classList.add('hidden');
-      document.getElementById('findMatchBtn').textContent = 'SEARCH MATCH';
-      document.getElementById('findMatchBtn').disabled = false;
-    }
-
-    /* ========================================================
-       BOT PRACTICE (Unrated 500 Elo Engine)
-    ======================================================== */
-    let botGame = null;
-    let botBoard = null;
-
-    function startBotGame() {
-      botGame = new Chess();
-      document.getElementById('botGameStatus').textContent = 'Your move (White)';
-
-      botBoard = Chessboard('botBoard', {
-        draggable: true,
-        position: 'start',
-        moveSpeed: 200,
-        onDragStart: (src, piece) => {
-          if (botGame.game_over()) return false;
-          if (piece.search(/^b/) !== -1) return false;
-        },
-        onDrop: (source, target) => {
-          const move = botGame.move({ from: source, to: target, promotion: 'q' });
-          if (move === null) return 'snapback';
-
-          if (move.captured) ChessAudio.playCapture();
-          else ChessAudio.playMove();
-
-          if (botGame.in_check()) ChessAudio.playCheck();
-
-          if (botGame.game_over()) {
-            handleBotGameOver();
-            return;
-          }
-
-          document.getElementById('botGameStatus').textContent = 'Z-Bot is thinking...';
-          setTimeout(makeBotMove, 400);
+        // Firebase Setup with silent error protection
+        let rtdb = null;
+        try {
+            const firebaseConfig = {
+                apiKey: "AIzaSyD-PLACEHOLDER",
+                authDomain: "chess-7df7a.firebaseapp.com",
+                databaseURL: "https://chess-7df7a-default-rtdb.asia-southeast1.firebasedatabase.app",
+                projectId: "chess-7df7a",
+                storageBucket: "chess-7df7a.appspot.com",
+                messagingSenderId: "389230571991",
+                appId: "1:389230571991:web:7db5877da3f6057a70a8d6"
+            };
+            if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+            rtdb = firebase.database();
+        } catch (e) {
+            console.warn("Firebase offline or running local:", e);
         }
-      });
-    }
 
-    function makeBotMove() {
-      if (botGame.game_over()) return;
-      const moves = botGame.moves({ verbose: true });
-      if (moves.length === 0) return;
+        function syncHUD() {
+            const coinEl = document.getElementById('car-wallet-coins');
+            const nameEl = document.getElementById('car-user-name');
+            const tagEl = document.getElementById('car-user-tag');
+            const initEl = document.getElementById('car-user-initial');
 
-      // 500 Elo logic: Prioritize simple captures, else random move
-      const captureMoves = moves.filter(m => m.captured);
-      const chosenMove = (captureMoves.length > 0 && Math.random() > 0.5) 
-        ? captureMoves[Math.floor(Math.random() * captureMoves.length)]
-        : moves[Math.floor(Math.random() * moves.length)];
-
-      botGame.move(chosenMove);
-      botBoard.position(botGame.fen(), true);
-
-      if (chosenMove.captured) ChessAudio.playCapture();
-      else ChessAudio.playMove();
-
-      if (botGame.in_check()) ChessAudio.playCheck();
-
-      if (botGame.game_over()) {
-        handleBotGameOver();
-      } else {
-        document.getElementById('botGameStatus').textContent = 'Your move (White)';
-      }
-    }
-
-    function handleBotGameOver() {
-      if (botGame.in_checkmate() && botGame.turn() === 'b') {
-        document.getElementById('botGameStatus').textContent = 'VICTORY! (+50 Coins)';
-        activeUser.coins = (activeUser.coins || 0) + 50;
-        rtdb.ref('users/' + activeUser.uid + '/coins').set(activeUser.coins);
-        syncUserHUD();
-        confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-      } else {
-        document.getElementById('botGameStatus').textContent = 'Game Over (Unrated Practice)';
-      }
-    }
-
-    /* ========================================================
-       LUCKY WHEEL (Exact Pointer Alignment + Confetti)
-    ======================================================== */
-    const WHEEL_REWARDS = [
-      { text: "50 COINS", type: "coin", val: 50, color: "#06b6d4" },
-      { text: "100 COINS", type: "coin", val: 100, color: "#f59e0b" },
-      { text: "CYBER PIECE", type: "item", val: "Cyber Piece Skin", color: "#10b981" },
-      { text: "25 COINS", type: "coin", val: 25, color: "#3b82f6" },
-      { text: "250 COINS", type: "coin", val: 250, color: "#ec4899" },
-      { text: "TITLE: ACE", type: "title", val: "ACE PILOT", color: "#8b5cf6" }
-    ];
-
-    let currentWheelAngle = 0;
-
-    function drawWheel() {
-      const canvas = document.getElementById('wheelCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const numSlices = WHEEL_REWARDS.length;
-      const arc = (2 * Math.PI) / numSlices;
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      WHEEL_REWARDS.forEach((reward, i) => {
-        const angle = currentWheelAngle + i * arc;
-        ctx.beginPath();
-        ctx.fillStyle = reward.color;
-        ctx.moveTo(160, 160);
-        ctx.arc(160, 160, 155, angle, angle + arc);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.save();
-        ctx.translate(160, 160);
-        ctx.rotate(angle + arc / 2);
-        ctx.textAlign = "right";
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 11px 'JetBrains Mono'";
-        ctx.fillText(reward.text, 140, 4);
-        ctx.restore();
-      });
-    }
-
-    function spinLuckyWheel() {
-      const btn = document.getElementById('spinWheelBtn');
-      btn.disabled = true;
-
-      const winningIndex = Math.floor(Math.random() * WHEEL_REWARDS.length);
-      const sliceDeg = 360 / WHEEL_REWARDS.length;
-      const targetAngle = (360 - (winningIndex * sliceDeg)) + 1440; // 4 full spins
-
-      let startTime = null;
-      function animateWheel(time) {
-        if (!startTime) startTime = time;
-        const progress = Math.min((time - startTime) / 3500, 1);
-        const easeOut = 1 - Math.pow(1 - progress, 3);
-
-        currentWheelAngle = (easeOut * targetAngle) * (Math.PI / 180);
-        drawWheel();
-
-        if (progress < 1) {
-          requestAnimationFrame(animateWheel);
-        } else {
-          const reward = WHEEL_REWARDS[winningIndex];
-          if (reward.type === 'coin') {
-            activeUser.coins = (activeUser.coins || 0) + reward.val;
-            rtdb.ref('users/' + activeUser.uid + '/coins').set(activeUser.coins);
-          }
-          syncUserHUD();
-          confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
-          alert(`LUCKY WHEEL REWARD: ${reward.text}!`);
-          btn.disabled = false;
+            if (coinEl) coinEl.textContent = userCoins;
+            if (nameEl) {
+                nameEl.textContent = currentUser.displayName || 'Operative';
+                if (isMasterAdmin()) nameEl.className = 'font-bold admin-glow-text hidden sm:inline';
+            }
+            if (tagEl) {
+                const tag = isMasterAdmin() ? 'ADMIN' : (currentUser.customization ? currentUser.customization.tag : 'TACTICIAN');
+                tagEl.textContent = tag;
+                if (isMasterAdmin()) tagEl.className = 'text-[9px] px-1.5 py-0.5 rounded admin-gold-badge uppercase';
+            }
+            if (initEl) {
+                initEl.textContent = (currentUser.displayName || 'O').charAt(0).toUpperCase();
+            }
         }
-      }
-      requestAnimationFrame(animateWheel);
-    }
 
-    /* ========================================================
-       CS:GO CRATES ROLLER
-    ======================================================== */
-    function openCrate(crateType, cost) {
-      if ((activeUser.coins || 0) < cost) {
-        alert("Insufficient Coins to open this Crate!");
-        return;
-      }
-      activeUser.coins -= cost;
-      rtdb.ref('users/' + activeUser.uid + '/coins').set(activeUser.coins);
-      syncUserHUD();
+        function awardCoins(amount, stuntTitle) {
+            userCoins += amount;
+            currentUser.coins = userCoins;
+            localStorage.setItem('zchess_active_user', JSON.stringify(currentUser));
 
-      const drops = ["Cyberpunk Board", "Neon Pieces", "Gold Sovereign Emblem", "Elite Comm Title"];
-      const droppedItem = drops[Math.floor(Math.random() * drops.length)];
+            if (rtdb && currentUser.uid) {
+                try { rtdb.ref(`users/${currentUser.uid}/coins`).set(userCoins); } catch (e) {}
+            }
 
-      confetti({ particleCount: 90, spread: 60 });
-      alert(`CRATE UNLOCKED: You received [${droppedItem}]! Added to Armory.`);
-    }
+            syncHUD();
+            showStuntBanner(stuntTitle, amount);
+            AudioEngine.playCoin();
+        }
 
-    /* ========================================================
-       COSMETICS, CALL-SIGN & ALLIES
-    ======================================================== */
-    function updateCallSign() {
-      const name = document.getElementById('newUsernameInput').value.trim();
-      if (!name) return;
-      activeUser.displayName = name;
-      localStorage.setItem('zchess_active_user', JSON.stringify(activeUser));
-      rtdb.ref('users/' + activeUser.uid + '/displayName').set(name);
-      syncUserHUD();
-      alert("Call-sign successfully updated!");
-    }
+        function showStuntBanner(title, reward) {
+            const banner = document.getElementById('stunt-banner');
+            const titleEl = document.getElementById('stunt-title');
+            const rewardEl = document.getElementById('stunt-reward');
+            if (!banner) return;
 
-    function renderCosmetics() {
-      const container = document.getElementById('cosmeticsInventoryList');
-      container.innerHTML = `
-        <div class="p-3 rounded-xl border border-cyan-500/30 bg-cyan-950/20 flex items-center justify-between">
-          <div>
-            <div class="text-xs font-black text-white">CYBER MATRIX BOARD</div>
-            <div class="text-[10px] text-slate-400 font-mono">Unlocked via Cyber Crate</div>
-          </div>
-          <button class="px-3 py-1 bg-cyan-500 text-slate-950 text-xs font-bold rounded-lg font-mono">EQUIPPED</button>
-        </div>
-      `;
-    }
+            titleEl.textContent = title;
+            rewardEl.textContent = `+${reward} COINS`;
+            banner.classList.remove('hidden');
 
-    function addAlly() {
-      const allyName = document.getElementById('friendCallsignInput').value.trim();
-      if (!allyName) return;
-      alert(`Allied connection request transmitted to: ${allyName}`);
-      document.getElementById('friendCallsignInput').value = '';
-    }
+            confetti({ particleCount: 50, spread: 60, origin: { y: 0.3 } });
 
-    function renderAllies() {
-      const list = document.getElementById('alliesList');
-      list.innerHTML = `
-        <div class="p-3 rounded-xl glass-card flex items-center justify-between border-white/5">
-          <div class="flex items-center gap-2.5">
-            <div class="w-7 h-7 rounded-lg bg-cyan-600/20 text-cyan-400 flex items-center justify-center font-bold text-xs">V</div>
-            <div>
-              <div class="text-xs font-bold text-white">Vanguard_01</div>
-              <div class="text-[9px] font-mono text-cyan-400">1620 ELO</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-emerald-400 font-bold">ONLINE</span>
-        </div>
-      `;
-    }
+            clearTimeout(window._stuntTimer);
+            window._stuntTimer = setTimeout(() => {
+                banner.classList.add('hidden');
+            }, 2600);
+        }
 
-    /* ========================================================
-       GLOBAL TOP 50 LEADERBOARD
-    ======================================================== */
-    function refreshLeaderboard() {
-      const tbody = document.getElementById('leaderboardTableBody');
-      tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-slate-500">Loading top operatives...</td></tr>';
+        /* -------------------------------------------------------------
+           2. AUDIO SYNTHESIZER
+        ------------------------------------------------------------- */
+        const AudioEngine = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) this.ctx = new AudioContext();
+                }
+            },
+            playCoin() {
+                this.init();
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, this.ctx.currentTime);
+                osc.frequency.setValueAtTime(1320, this.ctx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.25);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.25);
+            }
+        };
 
-      rtdb.ref('users').orderByChild('elo').limitToLast(50).once('value', (snap) => {
-        tbody.innerHTML = '';
-        const users = [];
-        snap.forEach((child) => {
-          users.push({ id: child.key, ...child.val() });
-        });
-        users.reverse();
+        /* -------------------------------------------------------------
+           3. 3D WORLD & THREE.JS ENGINE
+        ------------------------------------------------------------- */
+        let scene, camera, renderer;
+        let carGroup, carBodyMesh, underglowLight;
+        let floatingCrates = [];
+        let stuntRamps = [];
 
-        users.forEach((u, i) => {
-          const isUserAdmin = isMasterAdmin(u.email, u.displayName);
-          const tr = document.createElement('tr');
-          tr.className = 'hover:bg-white/5 transition-colors';
-          tr.innerHTML = `
-            <td class="p-3 text-slate-400 font-bold">#${i + 1}</td>
-            <td class="p-3 font-bold ${isUserAdmin ? 'admin-gold-text' : 'text-slate-200'}">
-              ${isUserAdmin ? '<i class="fa-solid fa-chess-king text-amber-400 mr-1.5"></i>' : ''}
-              ${u.displayName || 'Commander'}
-            </td>
-            <td class="p-3 text-cyan-400 font-mono text-[10px]">${isUserAdmin ? 'ADMIN' : (u.title || 'OPERATIVE')}</td>
-            <td class="p-3 text-right font-black font-mono text-amber-300">${u.elo || 1500}</td>
-          `;
-          tbody.appendChild(tr);
-        });
-      });
-    }
+        const carPhysics = {
+            x: 0,
+            y: 0.6,
+            z: 0,
+            speed: 0,
+            heading: 0,
+            verticalSpeed: 0,
+            isGrounded: true,
+            nitro: 100,
+            isBoosting: false,
+            MAX_SPEED: 220,
+            ACCEL: 0.8,
+            BRAKE: 1.2,
+            DRAG: 0.985,
+            STEER_SPEED: 0.045
+        };
 
-    /* ========================================================
-       MASTER ADMIN SUITE (User Management & Overrides)
-    ======================================================== */
-    function loadAdminUsers() {
-      const tbody = document.getElementById('adminUserTableBody');
-      tbody.innerHTML = '';
+        const keys = {
+            forward: false,
+            backward: false,
+            left: false,
+            right: false,
+            boost: false
+        };
 
-      rtdb.ref('users').once('value', (snap) => {
-        snap.forEach((child) => {
-          const u = child.val();
-          const uid = child.key;
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td class="p-3 text-slate-500">${uid.substring(0, 8)}...</td>
-            <td class="p-3 text-white font-bold">${u.displayName || 'User'}</td>
-            <td class="p-3 text-slate-400">${u.email || 'N/A'}</td>
-            <td class="p-3 text-amber-300">${u.coins || 0}</td>
-            <td class="p-3 text-cyan-300">${u.elo || 1500}</td>
-            <td class="p-3 text-right space-x-1">
-              <button onclick="adminGrantCoins('${uid}')" class="px-2 py-1 bg-amber-500/20 text-amber-300 rounded text-[10px]">+Coins</button>
-              <button onclick="adminResetElo('${uid}')" class="px-2 py-1 bg-cyan-500/20 text-cyan-300 rounded text-[10px]">Reset Elo</button>
-              <button onclick="adminDeleteUser('${uid}')" class="px-2 py-1 bg-rose-500/20 text-rose-300 rounded text-[10px]">Delete</button>
-            </td>
-          `;
-          tbody.appendChild(tr);
-        });
-      });
-    }
+        function initThreeScene() {
+            const canvas = document.getElementById('webgl-canvas');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x030712);
+            scene.fog = new THREE.FogExp2(0x030712, 0.003);
 
-    function adminGrantCoins(uid) {
-      rtdb.ref('users/' + uid + '/coins').transaction(c => (c || 0) + 1000);
-      alert('Granted 1,000 Coins.');
-      loadAdminUsers();
-    }
+            camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 5, -12);
 
-    function adminResetElo(uid) {
-      rtdb.ref('users/' + uid + '/elo').set(1500);
-      alert('Elo reset to 1500.');
-      loadAdminUsers();
-    }
+            renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-    function adminDeleteUser(uid) {
-      if (confirm('Permanently delete this user from database?')) {
-        rtdb.ref('users/' + uid).remove();
-        loadAdminUsers();
-      }
-    }
+            // Lighting
+            const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+            scene.add(ambient);
 
-    function sendEmergencyBroadcast() {
-      const msg = document.getElementById('adminBroadcastInput').value.trim();
-      rtdb.ref('system/broadcast').set({ message: msg, sender: activeUser.email });
-      alert('Global broadcast deployed.');
-    }
+            const dirLight = new THREE.DirectionalLight(0x06b6d4, 1.2);
+            dirLight.position.set(60, 100, 50);
+            scene.add(dirLight);
 
-    function triggerGlobalReload() {
-      if (confirm('Force all connected clients to reload immediately?')) {
-        rtdb.ref('system/reloadTrigger').set(Date.now());
-      }
-    }
+            const sunLight = new THREE.DirectionalLight(0xf59e0b, 0.8);
+            sunLight.position.set(-60, 80, -50);
+            scene.add(sunLight);
 
-    function handleSignOut() {
-      localStorage.removeItem('zchess_active_user');
-      firebase.auth().signOut().then(() => {
-        window.location.replace('index.html');
-      });
-    }
+            // Ground & Grid
+            const floorGeo = new THREE.PlaneGeometry(1600, 1600);
+            const floorMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.9 });
+            const floor = new THREE.Mesh(floorGeo, floorMat);
+            floor.rotation.x = -Math.PI / 2;
+            scene.add(floor);
 
-    // Default initialization
-    window.onload = () => {
-      switchTab('arena');
-    };
-  </script>
+            const gridHelper = new THREE.GridHelper(1600, 160, 0x06b6d4, 0x1e293b);
+            gridHelper.position.y = 0.05;
+            scene.add(gridHelper);
+
+            // Stunt Ramps
+            createRamp(0, 0, 70, 26, 12, 38, -Math.PI);
+            createRamp(0, 0, -70, 26, 12, 38, 0);
+            createRamp(80, 0, 0, 24, 10, 32, -Math.PI / 2);
+            createRamp(-80, 0, 0, 24, 10, 32, Math.PI / 2);
+
+            // Sky Bridge
+            const bridgeGeo = new THREE.BoxGeometry(26, 2, 100);
+            const bridgeMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+            const bridge = new THREE.Mesh(bridgeGeo, bridgeMat);
+            bridge.position.set(0, 15, 180);
+            scene.add(bridge);
+            createRamp(0, 0, 115, 26, 15, 42, 0);
+            createRamp(0, 0, 245, 26, 15, 42, -Math.PI);
+
+            // Floating Crates
+            spawnCollectibleCrates();
+
+            // Build Car
+            buildPlayerCar();
+
+            window.addEventListener('resize', onWindowResize, false);
+            setupInputListeners();
+        }
+
+        function createRamp(x, y, z, width, height, length, rotY) {
+            const group = new THREE.Group();
+            const shape = new THREE.Shape();
+            shape.moveTo(0, 0);
+            shape.lineTo(length, height);
+            shape.lineTo(length, 0);
+            shape.closePath();
+
+            const geo = new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: false });
+            const mat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 });
+            const ramp = new THREE.Mesh(geo, mat);
+            ramp.rotation.y = -Math.PI / 2;
+            ramp.position.set(width / 2, 0, 0);
+            group.add(ramp);
+
+            // Glowing Edge
+            const edgeGeo = new THREE.BoxGeometry(width, 0.4, 0.4);
+            const edgeMat = new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x06b6d4 });
+            const edge = new THREE.Mesh(edgeGeo, edgeMat);
+            edge.position.set(0, height, length);
+            group.add(edge);
+
+            group.position.set(x, y, z);
+            group.rotation.y = rotY;
+            scene.add(group);
+
+            stuntRamps.push({ x, z, width, length, height, rotY });
+        }
+
+        function spawnCollectibleCrates() {
+            const crateGeo = new THREE.BoxGeometry(2.2, 2.2, 2.2);
+            const crateMat = new THREE.MeshStandardMaterial({
+                color: 0xf59e0b,
+                emissive: 0xd97706,
+                emissiveIntensity: 0.8
+            });
+
+            const positions = [
+                { x: 0, y: 17, z: 70 },
+                { x: 0, y: 17, z: -70 },
+                { x: 80, y: 14, z: 0 },
+                { x: -80, y: 14, z: 0 },
+                { x: 0, y: 19, z: 180 },
+                { x: 40, y: 2.5, z: 40 },
+                { x: -40, y: 2.5, z: -40 },
+                { x: 100, y: 2.5, z: 100 }
+            ];
+
+            positions.forEach(pos => {
+                const crate = new THREE.Mesh(crateGeo, crateMat);
+                crate.position.set(pos.x, pos.y, pos.z);
+                scene.add(crate);
+                floatingCrates.push({ mesh: crate, initialY: pos.y, active: true, value: 50 });
+            });
+        }
+
+        function buildPlayerCar() {
+            carGroup = new THREE.Group();
+
+            const bodyGeo = new THREE.BoxGeometry(2.2, 0.75, 4.4);
+            const bodyMat = new THREE.MeshStandardMaterial({
+                color: new THREE.Color(carCustomization.color || 0x06b6d4),
+                metalness: 0.85,
+                roughness: 0.2
+            });
+            carBodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+            carBodyMesh.position.y = 0.55;
+            carGroup.add(carBodyMesh);
+
+            const cabinGeo = new THREE.BoxGeometry(1.6, 0.65, 2.2);
+            const cabinMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.1 });
+            const cabin = new THREE.Mesh(cabinGeo, cabinMat);
+            cabin.position.set(0, 1.1, -0.3);
+            carGroup.add(cabin);
+
+            // Spoiler
+            const wing = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.1, 0.6), bodyMat);
+            wing.position.set(0, 1.35, -2.0);
+            carGroup.add(wing);
+
+            // Lights
+            const hlMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 2 });
+            const hl1 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.15, 0.1), hlMat); hl1.position.set(0.7, 0.6, 2.2); carGroup.add(hl1);
+            const hl2 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.15, 0.1), hlMat); hl2.position.set(-0.7, 0.6, 2.2); carGroup.add(hl2);
+
+            // Wheels
+            const wheelGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.35, 16);
+            wheelGeo.rotateZ(Math.PI / 2);
+            const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111827 });
+
+            [{ x: 1.15, y: 0.45, z: 1.4 }, { x: -1.15, y: 0.45, z: 1.4 },
+             { x: 1.15, y: 0.45, z: -1.4 }, { x: -1.15, y: 0.45, z: -1.4 }].forEach(pos => {
+                const w = new THREE.Mesh(wheelGeo, wheelMat);
+                w.position.set(pos.x, pos.y, pos.z);
+                carGroup.add(w);
+            });
+
+            // Underglow
+            underglowLight = new THREE.PointLight(new THREE.Color(carCustomization.underglow || 0x06b6d4), 3, 10);
+            underglowLight.position.set(0, 0.1, 0);
+            carGroup.add(underglowLight);
+
+            scene.add(carGroup);
+        }
+
+        /* -------------------------------------------------------------
+           4. SIMULATION LOOP & ARCADE CONTROLS
+        ------------------------------------------------------------- */
+        let airTimeCounter = 0;
+        let lastFrameTime = performance.now();
+
+        function animate(timestamp) {
+            requestAnimationFrame(animate);
+
+            const dt = Math.min((timestamp - lastFrameTime) / 1000, 0.1);
+            lastFrameTime = timestamp;
+
+            updateCarPhysics(dt);
+            updateCollectibles(timestamp);
+            updateCameraChase();
+
+            renderer.render(scene, camera);
+        }
+
+        function updateCarPhysics(dt) {
+            const p = carPhysics;
+            const topSpeed = p.MAX_SPEED;
+
+            // Nitro Boost
+            let boostMultiplier = 1.0;
+            if (keys.boost && p.nitro > 0) {
+                p.isBoosting = true;
+                boostMultiplier = 1.75;
+                p.nitro = Math.max(0, p.nitro - 30 * dt);
+            } else {
+                p.isBoosting = false;
+                p.nitro = Math.min(100, p.nitro + 15 * dt);
+            }
+
+            // Gas / Brake
+            if (keys.forward) {
+                p.speed += p.ACCEL * boostMultiplier * 60 * dt;
+                if (p.speed > topSpeed * boostMultiplier) p.speed = topSpeed * boostMultiplier;
+            } else if (keys.backward) {
+                p.speed -= p.BRAKE * 50 * dt;
+                if (p.speed < -60) p.speed = -60;
+            } else {
+                p.speed *= Math.pow(p.DRAG, dt * 60);
+                if (Math.abs(p.speed) < 0.1) p.speed = 0;
+            }
+
+            // Steering
+            const steerFactor = Math.min(Math.abs(p.speed) / 35, 1.0);
+            if (keys.left) p.heading += (p.speed >= 0 ? 1 : -1) * p.STEER_SPEED * steerFactor;
+            if (keys.right) p.heading -= (p.speed >= 0 ? 1 : -1) * p.STEER_SPEED * steerFactor;
+
+            // Motion Step
+            const moveStep = (p.speed / 3.6) * dt;
+            p.x += Math.sin(p.heading) * moveStep;
+            p.z += Math.cos(p.heading) * moveStep;
+
+            // Ramp collision
+            let targetGroundY = 0.55;
+            for (let ramp of stuntRamps) {
+                const dx = p.x - ramp.x;
+                const dz = p.z - ramp.z;
+                const dist = Math.sqrt(dx * dx + dz * dz);
+                if (dist < ramp.length * 0.7) {
+                    targetGroundY = Math.max(targetGroundY, ramp.height * (1 - dist / ramp.length) + 0.55);
+                }
+            }
+
+            // Gravity & Vertical Momentum
+            if (p.y > targetGroundY) {
+                p.verticalSpeed -= 28 * dt;
+                p.isGrounded = false;
+                airTimeCounter += dt;
+            } else {
+                p.y = targetGroundY;
+                if (!p.isGrounded && airTimeCounter > 0.8) {
+                    awardCoins(Math.round(airTimeCounter * 25), `STUNT JUMP (${airTimeCounter.toFixed(1)}s AIR)`);
+                }
+                p.verticalSpeed = 0;
+                p.isGrounded = true;
+                airTimeCounter = 0;
+            }
+
+            // Launch off ramps
+            if (targetGroundY > 3 && p.speed > 80 && p.isGrounded) {
+                p.verticalSpeed = (p.speed / 3.6) * 0.45;
+            }
+            p.y += p.verticalSpeed * dt;
+
+            // Update Car Model
+            if (carGroup) {
+                carGroup.position.set(p.x, p.y, p.z);
+                carGroup.rotation.y = p.heading;
+                const rollTarget = keys.left ? 0.08 : (keys.right ? -0.08 : 0);
+                carGroup.rotation.z = THREE.MathUtils.lerp(carGroup.rotation.z, rollTarget, 0.1);
+            }
+
+            // Speedometer & Nitro HUD
+            const speedEl = document.getElementById('speed-display');
+            if (speedEl) speedEl.textContent = Math.abs(Math.round(p.speed));
+
+            const nitroBar = document.getElementById('nitro-bar');
+            const nitroText = document.getElementById('nitro-text');
+            if (nitroBar) nitroBar.style.width = `${Math.round(p.nitro)}%`;
+            if (nitroText) nitroText.textContent = `${Math.round(p.nitro)}%`;
+        }
+
+        function updateCollectibles(timestamp) {
+            floatingCrates.forEach((c, index) => {
+                if (!c.active) return;
+                c.mesh.rotation.y += 0.025;
+                c.mesh.position.y = c.initialY + Math.sin(timestamp * 0.003 + index) * 0.5;
+
+                const dist = Math.hypot(c.mesh.position.x - carPhysics.x, c.mesh.position.z - carPhysics.z);
+                if (dist < 4.5) {
+                    c.active = false;
+                    c.mesh.visible = false;
+                    awardCoins(c.value, 'SUPPLY CRATE INTERCEPTED!');
+                    setTimeout(() => { c.active = true; c.mesh.visible = true; }, 15000);
+                }
+            });
+        }
+
+        function updateCameraChase() {
+            if (!carGroup) return;
+            const chaseDist = 11.5;
+            const chaseHeight = 4.2;
+
+            const targetX = carPhysics.x - Math.sin(carPhysics.heading) * chaseDist;
+            const targetZ = carPhysics.z - Math.cos(carPhysics.heading) * chaseDist;
+            const targetY = carPhysics.y + chaseHeight;
+
+            camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetX, 0.12);
+            camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY, 0.12);
+            camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetZ, 0.12);
+            camera.lookAt(carPhysics.x, carPhysics.y + 1.2, carPhysics.z);
+        }
+
+        function setupInputListeners() {
+            // Keyboard Controls
+            window.addEventListener('keydown', e => {
+                AudioEngine.init();
+                switch (e.code) {
+                    case 'KeyW': case 'ArrowUp': keys.forward = true; break;
+                    case 'KeyS': case 'ArrowDown': keys.backward = true; break;
+                    case 'KeyA': case 'ArrowLeft': keys.left = true; break;
+                    case 'KeyD': case 'ArrowRight': keys.right = true; break;
+                    case 'ShiftLeft': case 'ShiftRight': keys.boost = true; break;
+                    case 'KeyR':
+                        carPhysics.x = 0; carPhysics.y = 1; carPhysics.z = 0;
+                        carPhysics.speed = 0; carPhysics.verticalSpeed = 0;
+                        break;
+                }
+            });
+
+            window.addEventListener('keyup', e => {
+                switch (e.code) {
+                    case 'KeyW': case 'ArrowUp': keys.forward = false; break;
+                    case 'KeyS': case 'ArrowDown': keys.backward = false; break;
+                    case 'KeyA': case 'ArrowLeft': keys.left = false; break;
+                    case 'KeyD': case 'ArrowRight': keys.right = false; break;
+                    case 'ShiftLeft': case 'ShiftRight': keys.boost = false; break;
+                }
+            });
+
+            // Touch / On-Screen Button Binding
+            function bindButton(btnId, keyName) {
+                const btn = document.getElementById(btnId);
+                if (!btn) return;
+                const activate = (e) => { e.preventDefault(); AudioEngine.init(); keys[keyName] = true; btn.classList.add('active'); };
+                const deactivate = (e) => { e.preventDefault(); keys[keyName] = false; btn.classList.remove('active'); };
+
+                btn.addEventListener('touchstart', activate, { passive: false });
+                btn.addEventListener('touchend', deactivate, { passive: false });
+                btn.addEventListener('mousedown', activate);
+                btn.addEventListener('mouseup', deactivate);
+                btn.addEventListener('mouseleave', deactivate);
+            }
+
+            bindButton('btn-gas', 'forward');
+            bindButton('btn-brake', 'backward');
+            bindButton('btn-left', 'left');
+            bindButton('btn-right', 'right');
+            bindButton('btn-boost', 'boost');
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        /* -------------------------------------------------------------
+           5. GARAGE UI
+        ------------------------------------------------------------- */
+        const PAINT_COLORS = ['#06b6d4', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6', '#ec4899', '#f8fafc', '#0f172a'];
+        function initGarageUI() {
+            const pBox = document.getElementById('garage-color-palette');
+            const uBox = document.getElementById('garage-underglow-palette');
+
+            if (pBox) {
+                pBox.innerHTML = '';
+                PAINT_COLORS.forEach(c => {
+                    const btn = document.createElement('button');
+                    btn.className = 'w-7 h-7 rounded-lg border border-white/20';
+                    btn.style.backgroundColor = c;
+                    btn.onclick = () => {
+                        carCustomization.color = c;
+                        if (carBodyMesh) carBodyMesh.material.color.set(c);
+                        saveCustom();
+                    };
+                    pBox.appendChild(btn);
+                });
+            }
+
+            if (uBox) {
+                uBox.innerHTML = '';
+                PAINT_COLORS.forEach(c => {
+                    const btn = document.createElement('button');
+                    btn.className = 'w-7 h-7 rounded-lg border border-white/20';
+                    btn.style.backgroundColor = c;
+                    btn.onclick = () => {
+                        carCustomization.underglow = c;
+                        if (underglowLight) underglowLight.color.set(c);
+                        saveCustom();
+                    };
+                    uBox.appendChild(btn);
+                });
+            }
+        }
+
+        function toggleGarageModal() {
+            const m = document.getElementById('garage-modal');
+            if (m) m.classList.toggle('hidden');
+        }
+
+        function saveCustom() {
+            currentUser.carCustomization = carCustomization;
+            localStorage.setItem('zchess_active_user', JSON.stringify(currentUser));
+            if (rtdb && currentUser.uid) {
+                try { rtdb.ref(`users/${currentUser.uid}/carCustomization`).set(carCustomization); } catch(e){}
+            }
+        }
+
+        /* -------------------------------------------------------------
+           6. IMMEDIATE BOOTSTRAP (No DOMContentLoaded delay)
+        ------------------------------------------------------------- */
+        syncHUD();
+        initThreeScene();
+        initGarageUI();
+        requestAnimationFrame(animate);
+    </script>
 </body>
 </html>

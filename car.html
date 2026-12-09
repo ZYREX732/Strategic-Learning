@@ -1,809 +1,756 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-select=none">
-    <title>Z-DRIVE // Tactical Stunt Sandbox</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Z-DRIVE // 3D TACTICAL STUNT SANDBOX</title>
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- FontAwesome 6.4.0 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Tailwind CSS (CDN) -->
-    <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome 6 Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- Three.js (r128) & Canvas Confetti -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <!-- Three.js (r128) CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
-    <!-- Firebase SDK (v10.7.1 Compat) -->
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
 
-    <style>
-        body, html {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background-color: #030712;
-            user-select: none;
-            -webkit-user-select: none;
-            touch-action: none;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
+  <!-- Firebase Compat SDKs (v10.7.1) -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 
-        #webgl-canvas {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-        }
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #030712;
+      color: #f1f5f9;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
 
-        .glass-panel {
-            background: rgba(15, 23, 42, 0.82);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
 
-        .admin-glow-text {
-            color: #fbbf24 !important;
-            font-weight: 800 !important;
-            text-shadow: 0 0 12px rgba(245, 158, 11, 0.7) !important;
-        }
+    /* Glassmorphism Overlays */
+    .glass-panel {
+      background: rgba(10, 15, 30, 0.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
 
-        .admin-gold-badge {
-            background: linear-gradient(135deg, #f59e0b, #d97706) !important;
-            color: #000000 !important;
-            font-weight: 900 !important;
-        }
+    .glass-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .glass-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(6, 182, 212, 0.5);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(6, 182, 212, 0.3);
+    }
 
-        /* Touch Control Buttons */
-        .ctrl-btn {
-            background: rgba(15, 23, 42, 0.75);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            touch-action: none;
-            transition: transform 0.1s, background-color 0.1s;
-        }
-        .ctrl-btn:active, .ctrl-btn.active {
-            background: rgba(6, 182, 212, 0.4);
-            transform: scale(0.92);
-            border-color: rgba(6, 182, 212, 0.8);
-        }
+    /* Custom Touch Control Buttons */
+    .touch-btn {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(8px);
+      touch-action: manipulation;
+      transition: background 0.1s, transform 0.1s;
+    }
+    .touch-btn:active {
+      background: rgba(6, 182, 212, 0.4);
+      border-color: #06b6d4;
+      transform: scale(0.92);
+    }
 
-        @keyframes stuntPop {
-            0% { transform: scale(0.7); opacity: 0; }
-            50% { transform: scale(1.15); opacity: 1; }
-            100% { transform: scale(1); opacity: 1; }
-        }
-        .stunt-banner-anim {
-            animation: stuntPop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-    </style>
+    /* Nitro Flash Animation */
+    @keyframes nitroGlow {
+      0% { box-shadow: 0 0 10px #06b6d4; }
+      50% { box-shadow: 0 0 30px #38bdf8, 0 0 50px #0284c7; }
+      100% { box-shadow: 0 0 10px #06b6d4; }
+    }
+    .nitro-active {
+      animation: nitroGlow 0.4s infinite;
+    }
+  </style>
 </head>
-<body class="relative">
+<body class="w-screen h-screen relative">
 
-    <!-- 3D Canvas -->
-    <canvas id="webgl-canvas"></canvas>
+  <!-- ================= 3D CANVAS CONTAINER ================= -->
+  <div id="canvas-container" class="absolute inset-0 z-0"></div>
 
-    <!-- Top HUD Navigation Bar -->
-    <header class="absolute top-3 left-3 right-3 z-30 flex items-center justify-between pointer-events-none">
-        
-        <!-- Left: Back to Chess & Game Title -->
-        <div class="flex items-center gap-2.5 pointer-events-auto">
-            <a href="app.html" title="Return to Z-Chess Tactical Grid" class="glass-panel px-3.5 py-2 rounded-2xl flex items-center gap-2 hover:bg-slate-800 transition-all border border-cyan-500/30 group shadow-xl">
-                <i class="fa-solid fa-chess-knight text-cyan-400 group-hover:-translate-x-1 transition-transform"></i>
-                <span class="font-mono text-xs font-bold text-white tracking-wider">RETURN TO CHESS</span>
-            </a>
-
-            <div class="hidden sm:flex items-center gap-2 glass-panel px-3 py-2 rounded-2xl font-mono text-xs">
-                <i class="fa-solid fa-car-side text-cyan-400"></i>
-                <span class="font-bold text-slate-200">Z-DRIVE</span>
-                <span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-400 border border-cyan-800 font-bold">STUNT V3.5</span>
-            </div>
-        </div>
-
-        <!-- Right: Wallet & Profile -->
-        <div class="flex items-center gap-2.5 pointer-events-auto">
-            <!-- Coin Wallet -->
-            <div class="glass-panel px-3 py-1.5 rounded-2xl flex items-center gap-2 font-mono text-xs shadow-lg border border-amber-500/30">
-                <i class="fa-solid fa-coins text-amber-400"></i>
-                <span id="car-wallet-coins" class="font-bold text-amber-300">0</span>
-            </div>
-
-            <!-- Profile Badge -->
-            <div class="glass-panel px-3 py-1.5 rounded-2xl flex items-center gap-2 font-mono text-xs shadow-lg">
-                <div id="car-user-frame" class="w-6 h-6 rounded-lg bg-slate-800 flex items-center justify-center font-bold text-cyan-400 text-[10px] border border-white/10">
-                    <span id="car-user-initial">?</span>
-                </div>
-                <span id="car-user-name" class="font-bold text-white hidden sm:inline">Operative</span>
-                <span id="car-user-tag" class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-white/5 uppercase">TACTICIAN</span>
-            </div>
-
-            <!-- Garage Button -->
-            <button onclick="toggleGarageModal()" class="glass-panel px-3 py-1.5 rounded-2xl hover:bg-slate-800 text-cyan-400 font-mono text-xs font-bold transition-all border border-cyan-500/30 flex items-center gap-1.5 shadow-lg">
-                <i class="fa-solid fa-palette"></i>
-                <span class="hidden md:inline">PAINT</span>
-            </button>
-        </div>
-    </header>
-
-    <!-- Stunt Reward Banner (Pop-up) -->
-    <div id="stunt-banner" class="hidden absolute top-24 left-1/2 -translate-x-1/2 z-30 pointer-events-none text-center">
-        <div class="stunt-banner-anim glass-panel px-6 py-2.5 rounded-2xl border-2 border-amber-400/80 shadow-[0_0_30px_rgba(245,158,11,0.5)]">
-            <div id="stunt-title" class="font-mono text-[10px] text-amber-400 uppercase tracking-widest font-black">MASSIVE AIR-TIME STUNT</div>
-            <div class="flex items-center justify-center gap-2 mt-0.5">
-                <i class="fa-solid fa-coins text-amber-400 text-sm"></i>
-                <span id="stunt-reward" class="font-mono text-lg font-extrabold text-white">+50 COINS</span>
-            </div>
-        </div>
+  <!-- ================= TOP HUD: TELEMETRY & WALLET ================= -->
+  <header class="absolute top-4 left-4 right-4 z-20 flex items-center justify-between pointer-events-none">
+    
+    <!-- Left: Identity & Back to Arena -->
+    <div class="flex items-center space-x-3 pointer-events-auto">
+      <a href="app.html" class="glass-btn px-4 py-2 rounded-xl text-xs font-mono font-bold text-cyan-400 flex items-center gap-2">
+        <i class="fa-solid fa-arrow-left"></i> APEX ARENA
+      </a>
+      <div class="glass-panel px-3 py-1.5 rounded-xl hidden sm:flex items-center space-x-2">
+        <i class="fa-solid fa-car-side text-amber-400 text-sm"></i>
+        <span class="text-xs font-mono font-bold text-white tracking-wider">Z-DRIVE SANDBOX</span>
+      </div>
     </div>
 
-    <!-- On-Screen Drive Controls (Mobile & Clickable) -->
-    <div class="absolute bottom-5 left-4 z-20 flex gap-2.5 pointer-events-auto">
-        <button id="btn-left" class="ctrl-btn w-14 h-14 rounded-2xl flex items-center justify-center text-white text-xl">
-            <i class="fa-solid fa-arrow-left"></i>
-        </button>
-        <button id="btn-right" class="ctrl-btn w-14 h-14 rounded-2xl flex items-center justify-center text-white text-xl">
-            <i class="fa-solid fa-arrow-right"></i>
-        </button>
+    <!-- Right: Operative Name & Shared Coins -->
+    <div class="flex items-center space-x-3 pointer-events-auto">
+      <!-- Call-Sign Tag -->
+      <div class="glass-panel px-3 py-1.5 rounded-xl hidden md:flex items-center space-x-2 border-cyan-500/30">
+        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+        <span id="hud-callsign" class="text-xs font-mono font-bold text-cyan-300">ZYREX</span>
+      </div>
+
+      <!-- Realtime Coins Display -->
+      <div class="glass-panel px-4 py-1.5 rounded-xl flex items-center space-x-2 border-amber-500/40">
+        <i class="fa-solid fa-coins text-amber-400 text-sm"></i>
+        <span id="hud-coins" class="text-xs font-mono font-bold text-amber-300">0</span>
+      </div>
+
+      <!-- Toggle Paint Garage -->
+      <button onclick="toggleGarage()" class="glass-btn px-3 py-2 rounded-xl text-xs font-mono font-bold text-slate-300 hover:text-white">
+        <i class="fa-solid fa-palette text-cyan-400 mr-1.5"></i> GARAGE
+      </button>
     </div>
 
-    <div class="absolute bottom-5 right-4 z-20 flex items-end gap-2.5 pointer-events-auto">
-        <button id="btn-brake" class="ctrl-btn w-14 h-14 rounded-2xl flex flex-col items-center justify-center text-red-400 text-sm font-mono font-bold">
-            <i class="fa-solid fa-backward text-base"></i>
-            <span class="text-[9px]">REV</span>
-        </button>
-        <button id="btn-boost" class="ctrl-btn w-14 h-14 rounded-2xl flex flex-col items-center justify-center text-amber-400 text-sm font-mono font-bold border-amber-500/30">
-            <i class="fa-solid fa-bolt text-base animate-pulse"></i>
-            <span class="text-[9px]">NITRO</span>
-        </button>
-        <button id="btn-gas" class="ctrl-btn w-16 h-16 rounded-2xl flex flex-col items-center justify-center text-cyan-400 text-sm font-mono font-bold border-cyan-500/40 bg-cyan-950/40">
-            <i class="fa-solid fa-forward text-lg"></i>
-            <span class="text-[10px]">DRIVE</span>
-        </button>
+  </header>
+
+  <!-- ================= BOTTOM-LEFT HUD: SPEEDOMETER & NITRO ================= -->
+  <div class="absolute bottom-6 left-6 z-20 pointer-events-none flex flex-col space-y-2">
+    
+    <!-- Speed Gauge -->
+    <div class="glass-panel p-4 rounded-2xl flex items-baseline space-x-2 border-cyan-500/20">
+      <span id="hud-speed" class="text-3xl font-mono font-extrabold text-cyan-400">0</span>
+      <span class="text-xs font-mono text-slate-400 font-bold">KM/H</span>
     </div>
 
-    <!-- Bottom Telemetry HUD (Speedometer & Nitro) -->
-    <div class="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none space-y-1.5">
-        <!-- Nitro Bar -->
-        <div class="glass-panel px-3 py-1 rounded-xl flex items-center gap-2 border border-amber-500/30">
-            <i class="fa-solid fa-bolt text-amber-400 text-xs"></i>
-            <div class="w-24 sm:w-36 h-2 rounded-full bg-slate-900 border border-white/10 overflow-hidden">
-                <div id="nitro-bar" class="h-full bg-gradient-to-r from-amber-500 to-red-500" style="width: 100%;"></div>
-            </div>
-            <span id="nitro-text" class="font-mono text-[9px] font-bold text-amber-300">100%</span>
+    <!-- Nitro Bar -->
+    <div class="glass-panel px-3 py-2 rounded-xl w-44 space-y-1">
+      <div class="flex justify-between text-[10px] font-mono text-slate-400 font-bold">
+        <span>NITRO THRUST</span>
+        <span id="hud-nitro-pct" class="text-cyan-400">100%</span>
+      </div>
+      <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+        <div id="hud-nitro-bar" class="h-full bg-gradient-to-r from-cyan-500 to-blue-500 w-full transition-all duration-75"></div>
+      </div>
+    </div>
+
+    <!-- Air-time Alert Notification -->
+    <div id="hud-stunt-banner" class="hidden glass-panel px-3 py-1.5 rounded-xl text-center font-mono text-xs font-bold text-amber-400 border-amber-500/40 animate-bounce">
+      🚀 STUNT AIR-TIME: <span id="hud-stunt-coins">+50 COINS</span>
+    </div>
+
+  </div>
+
+  <!-- ================= BOTTOM-RIGHT TOUCH / MOUSE DRIVE CONTROLS ================= -->
+  <div class="absolute bottom-6 right-6 z-20 flex items-center gap-4">
+    
+    <!-- Steering Left/Right -->
+    <div class="flex items-center space-x-2">
+      <button id="btn-left" class="touch-btn w-14 h-14 rounded-2xl flex items-center justify-center text-white text-xl">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <button id="btn-right" class="touch-btn w-14 h-14 rounded-2xl flex items-center justify-center text-white text-xl">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+    </div>
+
+    <!-- Gas / Brake / Nitro -->
+    <div class="flex flex-col space-y-2">
+      <button id="btn-boost" class="touch-btn w-14 h-10 rounded-xl flex items-center justify-center text-cyan-400 text-xs font-mono font-bold">
+        <i class="fa-solid fa-bolt mr-1"></i> NOS
+      </button>
+      <div class="flex space-x-2">
+        <button id="btn-brake" class="touch-btn w-14 h-14 rounded-2xl flex items-center justify-center text-rose-400 text-lg">
+          <i class="fa-solid fa-backward"></i>
+        </button>
+        <button id="btn-gas" class="touch-btn w-14 h-14 rounded-2xl flex items-center justify-center text-emerald-400 text-lg">
+          <i class="fa-solid fa-forward"></i>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ================= TACTICAL GARAGE MODAL ================= -->
+  <div id="modal-garage" class="hidden absolute inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+    <div class="glass-panel max-w-md w-full p-6 rounded-2xl space-y-5 border-cyan-500/30">
+      
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 class="text-base font-mono font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-palette text-cyan-400"></i> PAINT GARAGE & CUSTOMIZATION
+        </h3>
+        <button onclick="toggleGarage()" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Color Swatches -->
+      <div class="space-y-2">
+        <label class="text-xs font-mono text-slate-400">SELECT VEHICLE HULL COATING:</label>
+        <div class="grid grid-cols-4 gap-3">
+          <button onclick="setCarColor('#06b6d4', 'Cyber Cyan')" class="p-3 rounded-xl border border-white/10 bg-cyan-500/20 hover:border-cyan-400 text-center font-mono text-[10px] text-cyan-300">
+            CYAN
+          </button>
+          <button onclick="setCarColor('#a855f7', 'Void Purple')" class="p-3 rounded-xl border border-white/10 bg-purple-500/20 hover:border-purple-400 text-center font-mono text-[10px] text-purple-300">
+            PURPLE
+          </button>
+          <button onclick="setCarColor('#ef4444', 'Crimson Fury')" class="p-3 rounded-xl border border-white/10 bg-rose-500/20 hover:border-rose-400 text-center font-mono text-[10px] text-rose-300">
+            CRIMSON
+          </button>
+          <button onclick="setCarColor('#eab308', '24K Sovereign Gold')" class="p-3 rounded-xl border border-white/10 bg-amber-500/20 hover:border-amber-400 text-center font-mono text-[10px] text-amber-300">
+            GOLD
+          </button>
         </div>
+      </div>
 
-        <!-- Speedometer -->
-        <div class="glass-panel px-4 py-1.5 rounded-2xl flex items-baseline gap-1 font-mono shadow-xl border border-white/10">
-            <span id="speed-display" class="text-2xl font-black text-white">0</span>
-            <span class="text-[10px] text-cyan-400 font-bold">KM/H</span>
-        </div>
+      <!-- Instructions & Physics Legend -->
+      <div class="glass-panel p-3 rounded-xl font-mono text-[11px] text-slate-400 space-y-1">
+        <p><strong class="text-white">DRIVE:</strong> [W] / [↑] or [FORWARD] Button</p>
+        <p><strong class="text-white">STEER:</strong> [A] / [D] or [LEFT] / [RIGHT]</p>
+        <p><strong class="text-white">BRAKE / REVERSE:</strong> [S] / [↓]</p>
+        <p><strong class="text-white">NITRO BOOST:</strong> [SPACE] or [NOS] Button</p>
+        <p><strong class="text-amber-400">STUNT REWARDS:</strong> Hit ramps for air-time & coin bonuses!</p>
+      </div>
+
+      <div class="pt-2 flex justify-end">
+        <button onclick="toggleGarage()" class="px-5 py-2 rounded-xl bg-cyan-500 text-slate-950 font-mono text-xs font-bold hover:bg-cyan-400">
+          CLOSE GARAGE
+        </button>
+      </div>
+
     </div>
+  </div>
 
-    <!-- Garage Modal Overlay -->
-    <div id="garage-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="glass-panel w-full max-w-md rounded-3xl border border-white/10 p-6 space-y-5 shadow-2xl">
-            <div class="flex items-center justify-between border-b border-white/10 pb-3">
-                <h3 class="font-mono font-bold text-sm text-white flex items-center gap-2">
-                    <i class="fa-solid fa-warehouse text-cyan-400"></i> VEHICLE WORKSHOP
-                </h3>
-                <button onclick="toggleGarageModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
+  <!-- ================= LOGIC & THREE.JS ENGINE ================= -->
+  <script>
+    // --- FIREBASE INITIALIZATION ---
+    const firebaseConfig = {
+      apiKey: "AIzaSyDummyKeyForDeploymentPlaceholder",
+      authDomain: "chess-7df7a.firebaseapp.com",
+      databaseURL: "https://chess-7df7a-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "chess-7df7a",
+      storageBucket: "chess-7df7a.appspot.com",
+      messagingSenderId: "1029384756",
+      appId: "1:1029384756:web:abcdef123456"
+    };
 
-            <div class="space-y-3 font-mono text-xs">
-                <label class="block text-slate-300 font-bold">BODY PAINT</label>
-                <div class="flex flex-wrap gap-2" id="garage-color-palette"></div>
-                
-                <label class="block text-slate-300 font-bold mt-4">NEON UNDERGLOW</label>
-                <div class="flex flex-wrap gap-2" id="garage-underglow-palette"></div>
-            </div>
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const auth = firebase.auth();
+    const database = firebase.database();
 
-            <button onclick="toggleGarageModal()" class="w-full py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-mono font-bold text-xs">
-                CLOSE WORKSHOP
-            </button>
-        </div>
-    </div>
+    // Default Operative State
+    let currentUser = {
+      uid: "guest",
+      email: "operative@z-chess.net",
+      callsign: "ZYREX",
+      coins: 5000,
+      carColor: "#06b6d4"
+    };
 
-    <!-- ================= JAVASCRIPT SIMULATION ENGINE ================= -->
-    <script>
-        /* -------------------------------------------------------------
-           1. USER DATA & WALLET (LocalStorage + Firebase Fail-Safe)
-        ------------------------------------------------------------- */
-        let currentUser = {
-            uid: 'operative_anon',
-            displayName: 'Operative',
-            email: 'operative@zchess.tactical',
-            coins: 0,
-            elo: 1500,
-            customization: { tag: 'TACTICIAN', logo: 'initial', frame: 'default' },
-            carCustomization: { color: '#06b6d4', underglow: '#06b6d4' }
-        };
-
-        try {
-            const rawUser = localStorage.getItem('zchess_active_user');
-            if (rawUser) {
-                const parsed = JSON.parse(rawUser);
-                currentUser = { ...currentUser, ...parsed };
-                if (!currentUser.carCustomization) {
-                    currentUser.carCustomization = { color: '#06b6d4', underglow: '#06b6d4' };
-                }
-            }
-        } catch (e) {
-            console.error("Local storage error:", e);
+    // INSTANT LOCALSTORAGE HYDRATION (PREVENTS AUTH REDIRECT BOUNCE)
+    try {
+      const cached = localStorage.getItem('zchess_active_user');
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        currentUser = Object.assign(currentUser, parsed);
+        if (currentUser.email === 'zainisgo123@gmail.com' && (!currentUser.callsign || currentUser.callsign === 'OPERATIVE')) {
+          currentUser.callsign = 'ZYREX';
         }
+      }
+    } catch(e) {}
 
-        const MASTER_ADMIN_EMAIL = 'zainisgo123@gmail.com';
-        function isMasterAdmin() {
-            if (!currentUser || !currentUser.email) return false;
-            return currentUser.email.toLowerCase().trim() === MASTER_ADMIN_EMAIL ||
-                   (currentUser.displayName || '').toLowerCase().trim() === 'zain';
+    // Live Firebase Listener
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        currentUser.uid = user.uid;
+        currentUser.email = user.email || currentUser.email;
+
+        database.ref('users/' + user.uid).on('value', (snap) => {
+          const data = snap.val() || {};
+          if (typeof data.coins === 'number') currentUser.coins = data.coins;
+          if (data.callsign) currentUser.callsign = data.callsign;
+          if (data.carColor) {
+            currentUser.carColor = data.carColor;
+            applyVehiclePaint(data.carColor);
+          }
+          syncHUD();
+        });
+      } else {
+        // Only redirect if NO valid cache exists at all
+        if (!localStorage.getItem('zchess_active_user')) {
+          window.location.href = "index.html";
         }
+      }
+    });
 
-        let userCoins = currentUser.coins || 0;
-        let carCustomization = currentUser.carCustomization;
+    function syncHUD() {
+      document.getElementById('hud-coins').innerText = currentUser.coins.toLocaleString();
+      document.getElementById('hud-callsign').innerText = currentUser.callsign || 'ZYREX';
+    }
 
-        // Firebase Setup with silent error protection
-        let rtdb = null;
-        try {
-            const firebaseConfig = {
-                apiKey: "AIzaSyD-PLACEHOLDER",
-                authDomain: "chess-7df7a.firebaseapp.com",
-                databaseURL: "https://chess-7df7a-default-rtdb.asia-southeast1.firebasedatabase.app",
-                projectId: "chess-7df7a",
-                storageBucket: "chess-7df7a.appspot.com",
-                messagingSenderId: "389230571991",
-                appId: "1:389230571991:web:7db5877da3f6057a70a8d6"
-            };
-            if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-            rtdb = firebase.database();
-        } catch (e) {
-            console.warn("Firebase offline or running local:", e);
+    function awardCoins(amount, reason) {
+      currentUser.coins += amount;
+      syncHUD();
+
+      // Persist to Firebase and LocalStorage
+      if (currentUser.uid && currentUser.uid !== 'guest') {
+        database.ref('users/' + currentUser.uid).update({ coins: currentUser.coins });
+      }
+      localStorage.setItem('zchess_active_user', JSON.stringify(currentUser));
+
+      // Show Stunt Banner
+      const banner = document.getElementById('hud-stunt-banner');
+      document.getElementById('hud-stunt-coins').innerText = `+${amount} COINS (${reason})`;
+      banner.classList.remove('hidden');
+      setTimeout(() => banner.classList.add('hidden'), 2500);
+
+      confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 } });
+    }
+
+    // --- THREE.JS 3D STUNT SANDBOX ENGINE ---
+    let scene, camera, renderer;
+    let car, carBodyMesh, carWheels = [];
+    let ramps = [], coinCrates = [];
+
+    // Vehicle Physics State
+    const carState = {
+      x: 0,
+      y: 0.5,
+      z: 0,
+      speed: 0,
+      angle: 0,
+      steering: 0,
+      velocityY: 0,
+      isGrounded: true,
+      nitro: 100,
+      isBoosting: false
+    };
+
+    const PHYSICS = {
+      MAX_SPEED: 1.8,
+      ACCEL: 0.035,
+      BRAKE: 0.045,
+      REVERSE_MAX: 0.6,
+      DRAG: 0.985,
+      STEER_SPEED: 0.038,
+      GRAVITY: 0.018,
+      NITRO_MULT: 1.65
+    };
+
+    const inputs = {
+      forward: false,
+      backward: false,
+      left: false,
+      right: false,
+      nitro: false
+    };
+
+    let airTimeCounter = 0;
+
+    function initThreeScene() {
+      const container = document.getElementById('canvas-container');
+
+      // Scene
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x050814);
+      scene.fog = new THREE.FogExp2(0x050814, 0.007);
+
+      // Camera
+      camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.set(0, 5, -10);
+
+      // Renderer
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      container.appendChild(renderer.domElement);
+
+      // Ambient & Directional Lighting
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+      scene.add(ambientLight);
+
+      const dirLight = new THREE.DirectionalLight(0x06b6d4, 1.2);
+      dirLight.position.set(50, 100, 50);
+      dirLight.castShadow = true;
+      scene.add(dirLight);
+
+      const pointLight = new THREE.PointLight(0x38bdf8, 2, 80);
+      pointLight.position.set(0, 10, 0);
+      scene.add(pointLight);
+
+      // Build Sandbox Environment
+      buildTerrain();
+      buildRamps();
+      buildCoinCrates();
+      buildCar();
+
+      // Window Resize Listener
+      window.addEventListener('resize', onWindowResize);
+
+      // Keyboard & Touch Setup
+      initInputListeners();
+
+      // Start Loop
+      requestAnimationFrame(animate);
+    }
+
+    function buildTerrain() {
+      // Ground Mesh with Cyber Grid
+      const groundGeo = new THREE.PlaneGeometry(500, 500, 50, 50);
+      const groundMat = new THREE.MeshStandardMaterial({
+        color: 0x0a0f1d,
+        roughness: 0.8,
+        metalness: 0.2
+      });
+      const ground = new THREE.Mesh(groundGeo, groundMat);
+      ground.rotation.x = -Math.PI / 2;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      // Cyber Grid Overlay
+      const grid = new THREE.GridHelper(500, 100, 0x06b6d4, 0x1e293b);
+      grid.position.y = 0.02;
+      scene.add(grid);
+
+      // Perimeter Neon Pillars
+      for (let i = -240; i <= 240; i += 60) {
+        createPillar(i, -240);
+        createPillar(i, 240);
+        createPillar(-240, i);
+        createPillar(240, i);
+      }
+    }
+
+    function createPillar(x, z) {
+      const geo = new THREE.BoxGeometry(2, 20, 2);
+      const mat = new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x0369a1 });
+      const pillar = new THREE.Mesh(geo, mat);
+      pillar.position.set(x, 10, z);
+      scene.add(pillar);
+    }
+
+    function buildRamps() {
+      const rampLocations = [
+        { x: 0, z: 40, rot: 0 },
+        { x: -50, z: -30, rot: Math.PI / 4 },
+        { x: 60, z: -60, rot: -Math.PI / 3 },
+        { x: -80, z: 80, rot: Math.PI / 2 },
+        { x: 70, z: 70, rot: -Math.PI / 2 }
+      ];
+
+      rampLocations.forEach((loc) => {
+        const rampGroup = new THREE.Group();
+        const rampGeo = new THREE.BoxGeometry(10, 3, 14);
+        const rampMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+        const rampMesh = new THREE.Mesh(rampGeo, rampMat);
+        rampMesh.rotation.x = Math.PI / 8;
+        rampMesh.position.y = 0.8;
+        rampMesh.castShadow = true;
+        rampMesh.receiveShadow = true;
+        rampGroup.add(rampMesh);
+
+        // Neon edge strip
+        const stripGeo = new THREE.BoxGeometry(10.2, 0.2, 0.5);
+        const stripMat = new THREE.MeshBasicMaterial({ color: 0x06b6d4 });
+        const strip = new THREE.Mesh(stripGeo, stripMat);
+        strip.position.set(0, 2.2, 5.5);
+        rampGroup.add(strip);
+
+        rampGroup.position.set(loc.x, 0, loc.z);
+        rampGroup.rotation.y = loc.rot;
+        scene.add(rampGroup);
+
+        ramps.push({ x: loc.x, z: loc.z, mesh: rampGroup });
+      });
+    }
+
+    function buildCoinCrates() {
+      const crateCoords = [
+        { x: 0, z: 60 }, { x: -50, z: -10 }, { x: 60, z: -40 },
+        { x: -80, z: 100 }, { x: 70, z: 90 }, { x: 0, z: -80 },
+        { x: -100, z: -100 }, { x: 100, z: -100 }
+      ];
+
+      crateCoords.forEach((c) => {
+        const group = new THREE.Group();
+        const boxGeo = new THREE.BoxGeometry(2, 2, 2);
+        const boxMat = new THREE.MeshStandardMaterial({
+          color: 0xf59e0b,
+          emissive: 0xd97706,
+          roughness: 0.3
+        });
+        const crate = new THREE.Mesh(boxGeo, boxMat);
+        group.add(crate);
+
+        group.position.set(c.x, 2.5, c.z);
+        scene.add(group);
+        coinCrates.push({ group, active: true, basePos: { ...c } });
+      });
+    }
+
+    function buildCar() {
+      car = new THREE.Group();
+
+      // Cyber Sports Hull
+      const bodyGeo = new THREE.BoxGeometry(2.2, 0.8, 4.4);
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(currentUser.carColor || '#06b6d4'),
+        roughness: 0.2,
+        metalness: 0.8
+      });
+      carBodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+      carBodyMesh.position.y = 0.8;
+      carBodyMesh.castShadow = true;
+      car.add(carBodyMesh);
+
+      // Cabin Roof
+      const cabinGeo = new THREE.BoxGeometry(1.6, 0.6, 2.2);
+      const cabinMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1 });
+      const cabin = new THREE.Mesh(cabinGeo, cabinMat);
+      cabin.position.set(0, 1.35, -0.2);
+      car.add(cabin);
+
+      // Headlights
+      const lightGeo = new THREE.BoxGeometry(0.5, 0.2, 0.1);
+      const lightMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+      const leftLight = new THREE.Mesh(lightGeo, lightMat);
+      leftLight.position.set(-0.7, 0.8, 2.21);
+      const rightLight = leftLight.clone();
+      rightLight.position.x = 0.7;
+      car.add(leftLight);
+      car.add(rightLight);
+
+      // Wheels
+      const wheelGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.4, 16);
+      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 });
+
+      const wheelPositions = [
+        { x: -1.2, y: 0.45, z: 1.3 },
+        { x: 1.2, y: 0.45, z: 1.3 },
+        { x: -1.2, y: 0.45, z: -1.3 },
+        { x: 1.2, y: 0.45, z: -1.3 }
+      ];
+
+      wheelPositions.forEach((wp) => {
+        const wheel = new THREE.Mesh(wheelGeo, wheelMat);
+        wheel.rotation.z = Math.PI / 2;
+        wheel.position.set(wp.x, wp.y, wp.z);
+        wheel.castShadow = true;
+        car.add(wheel);
+        carWheels.push(wheel);
+      });
+
+      scene.add(car);
+    }
+
+    function applyVehiclePaint(hexColor) {
+      if (carBodyMesh) {
+        carBodyMesh.material.color.set(hexColor);
+      }
+    }
+
+    function setCarColor(hexColor, name) {
+      currentUser.carColor = hexColor;
+      applyVehiclePaint(hexColor);
+
+      if (currentUser.uid && currentUser.uid !== 'guest') {
+        database.ref('users/' + currentUser.uid).update({ carColor: hexColor });
+      }
+      localStorage.setItem('zchess_active_user', JSON.stringify(currentUser));
+      toggleGarage();
+    }
+
+    function toggleGarage() {
+      const modal = document.getElementById('modal-garage');
+      modal.classList.toggle('hidden');
+    }
+
+    // --- INPUT CONTROLLERS (KEYBOARD & TOUCH) ---
+    function initInputListeners() {
+      // Keyboard
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'KeyW' || e.code === 'ArrowUp') inputs.forward = true;
+        if (e.code === 'KeyS' || e.code === 'ArrowDown') inputs.backward = true;
+        if (e.code === 'KeyA' || e.code === 'ArrowLeft') inputs.left = true;
+        if (e.code === 'KeyD' || e.code === 'ArrowRight') inputs.right = true;
+        if (e.code === 'Space') inputs.nitro = true;
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'KeyW' || e.code === 'ArrowUp') inputs.forward = false;
+        if (e.code === 'KeyS' || e.code === 'ArrowDown') inputs.backward = false;
+        if (e.code === 'KeyA' || e.code === 'ArrowLeft') inputs.left = false;
+        if (e.code === 'KeyD' || e.code === 'ArrowRight') inputs.right = false;
+        if (e.code === 'Space') inputs.nitro = false;
+      });
+
+      // On-Screen Touch/Mouse Buttons
+      bindTouchBtn('btn-gas', 'forward');
+      bindTouchBtn('btn-brake', 'backward');
+      bindTouchBtn('btn-left', 'left');
+      bindTouchBtn('btn-right', 'right');
+      bindTouchBtn('btn-boost', 'nitro');
+    }
+
+    function bindTouchBtn(elementId, inputKey) {
+      const btn = document.getElementById(elementId);
+      if (!btn) return;
+      btn.addEventListener('mousedown', () => inputs[inputKey] = true);
+      btn.addEventListener('mouseup', () => inputs[inputKey] = false);
+      btn.addEventListener('touchstart', (e) => { e.preventDefault(); inputs[inputKey] = true; });
+      btn.addEventListener('touchend', (e) => { e.preventDefault(); inputs[inputKey] = false; });
+    }
+
+    // --- ANIMATION & PHYSICS TICK ---
+    function animate() {
+      requestAnimationFrame(animate);
+
+      // Nitro Logic
+      let speedMult = 1.0;
+      if (inputs.nitro && carState.nitro > 0 && Math.abs(carState.speed) > 0.1) {
+        speedMult = PHYSICS.NITRO_MULT;
+        carState.nitro = Math.max(0, carState.nitro - 0.7);
+        document.body.classList.add('nitro-active');
+      } else {
+        carState.nitro = Math.min(100, carState.nitro + 0.25);
+        document.body.classList.remove('nitro-active');
+      }
+
+      document.getElementById('hud-nitro-bar').style.width = carState.nitro + '%';
+      document.getElementById('hud-nitro-pct').innerText = Math.round(carState.nitro) + '%';
+
+      // Acceleration & Braking
+      if (inputs.forward) {
+        carState.speed = Math.min(PHYSICS.MAX_SPEED * speedMult, carState.speed + PHYSICS.ACCEL);
+      } else if (inputs.backward) {
+        carState.speed = Math.max(-PHYSICS.REVERSE_MAX, carState.speed - PHYSICS.BRAKE);
+      } else {
+        carState.speed *= PHYSICS.DRAG;
+        if (Math.abs(carState.speed) < 0.005) carState.speed = 0;
+      }
+
+      // Steering
+      if (Math.abs(carState.speed) > 0.02) {
+        const dir = carState.speed > 0 ? 1 : -1;
+        if (inputs.left) carState.angle += PHYSICS.STEER_SPEED * dir;
+        if (inputs.right) carState.angle -= PHYSICS.STEER_SPEED * dir;
+      }
+
+      // Position Update
+      carState.x += Math.sin(carState.angle) * carState.speed;
+      carState.z += Math.cos(carState.angle) * carState.speed;
+
+      // Arena Bounds Clamp (-230 to 230)
+      carState.x = Math.max(-230, Math.min(230, carState.x));
+      carState.z = Math.max(-230, Math.min(230, carState.z));
+
+      // Ramp Jump & Air Time Physics
+      let onRamp = false;
+      ramps.forEach((ramp) => {
+        const dist = Math.hypot(carState.x - ramp.x, carState.z - ramp.z);
+        if (dist < 8) {
+          onRamp = true;
+          if (carState.speed > 0.5 && carState.isGrounded) {
+            carState.velocityY = carState.speed * 0.45; // Launch
+            carState.isGrounded = false;
+          }
         }
+      });
 
-        function syncHUD() {
-            const coinEl = document.getElementById('car-wallet-coins');
-            const nameEl = document.getElementById('car-user-name');
-            const tagEl = document.getElementById('car-user-tag');
-            const initEl = document.getElementById('car-user-initial');
+      if (!carState.isGrounded) {
+        carState.y += carState.velocityY;
+        carState.velocityY -= PHYSICS.GRAVITY;
+        airTimeCounter += 0.016;
 
-            if (coinEl) coinEl.textContent = userCoins;
-            if (nameEl) {
-                nameEl.textContent = currentUser.displayName || 'Operative';
-                if (isMasterAdmin()) nameEl.className = 'font-bold admin-glow-text hidden sm:inline';
-            }
-            if (tagEl) {
-                const tag = isMasterAdmin() ? 'ADMIN' : (currentUser.customization ? currentUser.customization.tag : 'TACTICIAN');
-                tagEl.textContent = tag;
-                if (isMasterAdmin()) tagEl.className = 'text-[9px] px-1.5 py-0.5 rounded admin-gold-badge uppercase';
-            }
-            if (initEl) {
-                initEl.textContent = (currentUser.displayName || 'O').charAt(0).toUpperCase();
-            }
+        if (carState.y <= 0.5) {
+          // Landed
+          carState.y = 0.5;
+          carState.velocityY = 0;
+          carState.isGrounded = true;
+
+          if (airTimeCounter > 0.8) {
+            const reward = Math.round(airTimeCounter * 35);
+            awardCoins(reward, 'AIR STUNT');
+          }
+          airTimeCounter = 0;
         }
+      }
 
-        function awardCoins(amount, stuntTitle) {
-            userCoins += amount;
-            currentUser.coins = userCoins;
-            localStorage.setItem('zchess_active_user', JSON.stringify(currentUser));
+      // Update 3D Mesh Transform
+      if (car) {
+        car.position.set(carState.x, carState.y, carState.z);
+        car.rotation.y = carState.angle;
 
-            if (rtdb && currentUser.uid) {
-                try { rtdb.ref(`users/${currentUser.uid}/coins`).set(userCoins); } catch (e) {}
-            }
+        // Spin wheels
+        carWheels.forEach((w) => {
+          w.rotation.x += carState.speed * 0.8;
+        });
+      }
 
-            syncHUD();
-            showStuntBanner(stuntTitle, amount);
-            AudioEngine.playCoin();
+      // Smooth Third-Person Follow Camera
+      const targetCamX = carState.x - Math.sin(carState.angle) * 11;
+      const targetCamZ = carState.z - Math.cos(carState.angle) * 11;
+      const targetCamY = carState.y + 4.5;
+
+      camera.position.x += (targetCamX - camera.position.x) * 0.1;
+      camera.position.z += (targetCamZ - camera.position.z) * 0.1;
+      camera.position.y += (targetCamY - camera.position.y) * 0.1;
+      camera.lookAt(carState.x, carState.y + 1, carState.z);
+
+      // Check Coin Crate Pickups
+      coinCrates.forEach((crate) => {
+        if (!crate.active) return;
+        crate.group.rotation.y += 0.03;
+
+        const dist = Math.hypot(carState.x - crate.basePos.x, carState.z - crate.basePos.z);
+        if (dist < 4) {
+          crate.active = false;
+          crate.group.visible = false;
+          awardCoins(50, 'SUPPLY CRATE');
+
+          // Respawn in 12s
+          setTimeout(() => {
+            crate.active = true;
+            crate.group.visible = true;
+          }, 12000);
         }
-
-        function showStuntBanner(title, reward) {
-            const banner = document.getElementById('stunt-banner');
-            const titleEl = document.getElementById('stunt-title');
-            const rewardEl = document.getElementById('stunt-reward');
-            if (!banner) return;
-
-            titleEl.textContent = title;
-            rewardEl.textContent = `+${reward} COINS`;
-            banner.classList.remove('hidden');
-
-            confetti({ particleCount: 50, spread: 60, origin: { y: 0.3 } });
-
-            clearTimeout(window._stuntTimer);
-            window._stuntTimer = setTimeout(() => {
-                banner.classList.add('hidden');
-            }, 2600);
-        }
-
-        /* -------------------------------------------------------------
-           2. AUDIO SYNTHESIZER
-        ------------------------------------------------------------- */
-        const AudioEngine = {
-            ctx: null,
-            init() {
-                if (!this.ctx) {
-                    const AudioContext = window.AudioContext || window.webkitAudioContext;
-                    if (AudioContext) this.ctx = new AudioContext();
-                }
-            },
-            playCoin() {
-                this.init();
-                if (!this.ctx) return;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(880, this.ctx.currentTime);
-                osc.frequency.setValueAtTime(1320, this.ctx.currentTime + 0.08);
-                gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.25);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start();
-                osc.stop(this.ctx.currentTime + 0.25);
-            }
-        };
-
-        /* -------------------------------------------------------------
-           3. 3D WORLD & THREE.JS ENGINE
-        ------------------------------------------------------------- */
-        let scene, camera, renderer;
-        let carGroup, carBodyMesh, underglowLight;
-        let floatingCrates = [];
-        let stuntRamps = [];
-
-        const carPhysics = {
-            x: 0,
-            y: 0.6,
-            z: 0,
-            speed: 0,
-            heading: 0,
-            verticalSpeed: 0,
-            isGrounded: true,
-            nitro: 100,
-            isBoosting: false,
-            MAX_SPEED: 220,
-            ACCEL: 0.8,
-            BRAKE: 1.2,
-            DRAG: 0.985,
-            STEER_SPEED: 0.045
-        };
-
-        const keys = {
-            forward: false,
-            backward: false,
-            left: false,
-            right: false,
-            boost: false
-        };
-
-        function initThreeScene() {
-            const canvas = document.getElementById('webgl-canvas');
-            scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x030712);
-            scene.fog = new THREE.FogExp2(0x030712, 0.003);
-
-            camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 1000);
-            camera.position.set(0, 5, -12);
-
-            renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-            // Lighting
-            const ambient = new THREE.AmbientLight(0xffffff, 0.7);
-            scene.add(ambient);
-
-            const dirLight = new THREE.DirectionalLight(0x06b6d4, 1.2);
-            dirLight.position.set(60, 100, 50);
-            scene.add(dirLight);
-
-            const sunLight = new THREE.DirectionalLight(0xf59e0b, 0.8);
-            sunLight.position.set(-60, 80, -50);
-            scene.add(sunLight);
-
-            // Ground & Grid
-            const floorGeo = new THREE.PlaneGeometry(1600, 1600);
-            const floorMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.9 });
-            const floor = new THREE.Mesh(floorGeo, floorMat);
-            floor.rotation.x = -Math.PI / 2;
-            scene.add(floor);
-
-            const gridHelper = new THREE.GridHelper(1600, 160, 0x06b6d4, 0x1e293b);
-            gridHelper.position.y = 0.05;
-            scene.add(gridHelper);
-
-            // Stunt Ramps
-            createRamp(0, 0, 70, 26, 12, 38, -Math.PI);
-            createRamp(0, 0, -70, 26, 12, 38, 0);
-            createRamp(80, 0, 0, 24, 10, 32, -Math.PI / 2);
-            createRamp(-80, 0, 0, 24, 10, 32, Math.PI / 2);
-
-            // Sky Bridge
-            const bridgeGeo = new THREE.BoxGeometry(26, 2, 100);
-            const bridgeMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
-            const bridge = new THREE.Mesh(bridgeGeo, bridgeMat);
-            bridge.position.set(0, 15, 180);
-            scene.add(bridge);
-            createRamp(0, 0, 115, 26, 15, 42, 0);
-            createRamp(0, 0, 245, 26, 15, 42, -Math.PI);
-
-            // Floating Crates
-            spawnCollectibleCrates();
-
-            // Build Car
-            buildPlayerCar();
-
-            window.addEventListener('resize', onWindowResize, false);
-            setupInputListeners();
-        }
-
-        function createRamp(x, y, z, width, height, length, rotY) {
-            const group = new THREE.Group();
-            const shape = new THREE.Shape();
-            shape.moveTo(0, 0);
-            shape.lineTo(length, height);
-            shape.lineTo(length, 0);
-            shape.closePath();
-
-            const geo = new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: false });
-            const mat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 });
-            const ramp = new THREE.Mesh(geo, mat);
-            ramp.rotation.y = -Math.PI / 2;
-            ramp.position.set(width / 2, 0, 0);
-            group.add(ramp);
-
-            // Glowing Edge
-            const edgeGeo = new THREE.BoxGeometry(width, 0.4, 0.4);
-            const edgeMat = new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x06b6d4 });
-            const edge = new THREE.Mesh(edgeGeo, edgeMat);
-            edge.position.set(0, height, length);
-            group.add(edge);
-
-            group.position.set(x, y, z);
-            group.rotation.y = rotY;
-            scene.add(group);
-
-            stuntRamps.push({ x, z, width, length, height, rotY });
-        }
-
-        function spawnCollectibleCrates() {
-            const crateGeo = new THREE.BoxGeometry(2.2, 2.2, 2.2);
-            const crateMat = new THREE.MeshStandardMaterial({
-                color: 0xf59e0b,
-                emissive: 0xd97706,
-                emissiveIntensity: 0.8
-            });
-
-            const positions = [
-                { x: 0, y: 17, z: 70 },
-                { x: 0, y: 17, z: -70 },
-                { x: 80, y: 14, z: 0 },
-                { x: -80, y: 14, z: 0 },
-                { x: 0, y: 19, z: 180 },
-                { x: 40, y: 2.5, z: 40 },
-                { x: -40, y: 2.5, z: -40 },
-                { x: 100, y: 2.5, z: 100 }
-            ];
-
-            positions.forEach(pos => {
-                const crate = new THREE.Mesh(crateGeo, crateMat);
-                crate.position.set(pos.x, pos.y, pos.z);
-                scene.add(crate);
-                floatingCrates.push({ mesh: crate, initialY: pos.y, active: true, value: 50 });
-            });
-        }
-
-        function buildPlayerCar() {
-            carGroup = new THREE.Group();
-
-            const bodyGeo = new THREE.BoxGeometry(2.2, 0.75, 4.4);
-            const bodyMat = new THREE.MeshStandardMaterial({
-                color: new THREE.Color(carCustomization.color || 0x06b6d4),
-                metalness: 0.85,
-                roughness: 0.2
-            });
-            carBodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
-            carBodyMesh.position.y = 0.55;
-            carGroup.add(carBodyMesh);
-
-            const cabinGeo = new THREE.BoxGeometry(1.6, 0.65, 2.2);
-            const cabinMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.1 });
-            const cabin = new THREE.Mesh(cabinGeo, cabinMat);
-            cabin.position.set(0, 1.1, -0.3);
-            carGroup.add(cabin);
-
-            // Spoiler
-            const wing = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.1, 0.6), bodyMat);
-            wing.position.set(0, 1.35, -2.0);
-            carGroup.add(wing);
-
-            // Lights
-            const hlMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 2 });
-            const hl1 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.15, 0.1), hlMat); hl1.position.set(0.7, 0.6, 2.2); carGroup.add(hl1);
-            const hl2 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.15, 0.1), hlMat); hl2.position.set(-0.7, 0.6, 2.2); carGroup.add(hl2);
-
-            // Wheels
-            const wheelGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.35, 16);
-            wheelGeo.rotateZ(Math.PI / 2);
-            const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111827 });
-
-            [{ x: 1.15, y: 0.45, z: 1.4 }, { x: -1.15, y: 0.45, z: 1.4 },
-             { x: 1.15, y: 0.45, z: -1.4 }, { x: -1.15, y: 0.45, z: -1.4 }].forEach(pos => {
-                const w = new THREE.Mesh(wheelGeo, wheelMat);
-                w.position.set(pos.x, pos.y, pos.z);
-                carGroup.add(w);
-            });
-
-            // Underglow
-            underglowLight = new THREE.PointLight(new THREE.Color(carCustomization.underglow || 0x06b6d4), 3, 10);
-            underglowLight.position.set(0, 0.1, 0);
-            carGroup.add(underglowLight);
-
-            scene.add(carGroup);
-        }
-
-        /* -------------------------------------------------------------
-           4. SIMULATION LOOP & ARCADE CONTROLS
-        ------------------------------------------------------------- */
-        let airTimeCounter = 0;
-        let lastFrameTime = performance.now();
-
-        function animate(timestamp) {
-            requestAnimationFrame(animate);
-
-            const dt = Math.min((timestamp - lastFrameTime) / 1000, 0.1);
-            lastFrameTime = timestamp;
-
-            updateCarPhysics(dt);
-            updateCollectibles(timestamp);
-            updateCameraChase();
-
-            renderer.render(scene, camera);
-        }
-
-        function updateCarPhysics(dt) {
-            const p = carPhysics;
-            const topSpeed = p.MAX_SPEED;
-
-            // Nitro Boost
-            let boostMultiplier = 1.0;
-            if (keys.boost && p.nitro > 0) {
-                p.isBoosting = true;
-                boostMultiplier = 1.75;
-                p.nitro = Math.max(0, p.nitro - 30 * dt);
-            } else {
-                p.isBoosting = false;
-                p.nitro = Math.min(100, p.nitro + 15 * dt);
-            }
-
-            // Gas / Brake
-            if (keys.forward) {
-                p.speed += p.ACCEL * boostMultiplier * 60 * dt;
-                if (p.speed > topSpeed * boostMultiplier) p.speed = topSpeed * boostMultiplier;
-            } else if (keys.backward) {
-                p.speed -= p.BRAKE * 50 * dt;
-                if (p.speed < -60) p.speed = -60;
-            } else {
-                p.speed *= Math.pow(p.DRAG, dt * 60);
-                if (Math.abs(p.speed) < 0.1) p.speed = 0;
-            }
-
-            // Steering
-            const steerFactor = Math.min(Math.abs(p.speed) / 35, 1.0);
-            if (keys.left) p.heading += (p.speed >= 0 ? 1 : -1) * p.STEER_SPEED * steerFactor;
-            if (keys.right) p.heading -= (p.speed >= 0 ? 1 : -1) * p.STEER_SPEED * steerFactor;
-
-            // Motion Step
-            const moveStep = (p.speed / 3.6) * dt;
-            p.x += Math.sin(p.heading) * moveStep;
-            p.z += Math.cos(p.heading) * moveStep;
-
-            // Ramp collision
-            let targetGroundY = 0.55;
-            for (let ramp of stuntRamps) {
-                const dx = p.x - ramp.x;
-                const dz = p.z - ramp.z;
-                const dist = Math.sqrt(dx * dx + dz * dz);
-                if (dist < ramp.length * 0.7) {
-                    targetGroundY = Math.max(targetGroundY, ramp.height * (1 - dist / ramp.length) + 0.55);
-                }
-            }
-
-            // Gravity & Vertical Momentum
-            if (p.y > targetGroundY) {
-                p.verticalSpeed -= 28 * dt;
-                p.isGrounded = false;
-                airTimeCounter += dt;
-            } else {
-                p.y = targetGroundY;
-                if (!p.isGrounded && airTimeCounter > 0.8) {
-                    awardCoins(Math.round(airTimeCounter * 25), `STUNT JUMP (${airTimeCounter.toFixed(1)}s AIR)`);
-                }
-                p.verticalSpeed = 0;
-                p.isGrounded = true;
-                airTimeCounter = 0;
-            }
-
-            // Launch off ramps
-            if (targetGroundY > 3 && p.speed > 80 && p.isGrounded) {
-                p.verticalSpeed = (p.speed / 3.6) * 0.45;
-            }
-            p.y += p.verticalSpeed * dt;
-
-            // Update Car Model
-            if (carGroup) {
-                carGroup.position.set(p.x, p.y, p.z);
-                carGroup.rotation.y = p.heading;
-                const rollTarget = keys.left ? 0.08 : (keys.right ? -0.08 : 0);
-                carGroup.rotation.z = THREE.MathUtils.lerp(carGroup.rotation.z, rollTarget, 0.1);
-            }
-
-            // Speedometer & Nitro HUD
-            const speedEl = document.getElementById('speed-display');
-            if (speedEl) speedEl.textContent = Math.abs(Math.round(p.speed));
-
-            const nitroBar = document.getElementById('nitro-bar');
-            const nitroText = document.getElementById('nitro-text');
-            if (nitroBar) nitroBar.style.width = `${Math.round(p.nitro)}%`;
-            if (nitroText) nitroText.textContent = `${Math.round(p.nitro)}%`;
-        }
-
-        function updateCollectibles(timestamp) {
-            floatingCrates.forEach((c, index) => {
-                if (!c.active) return;
-                c.mesh.rotation.y += 0.025;
-                c.mesh.position.y = c.initialY + Math.sin(timestamp * 0.003 + index) * 0.5;
-
-                const dist = Math.hypot(c.mesh.position.x - carPhysics.x, c.mesh.position.z - carPhysics.z);
-                if (dist < 4.5) {
-                    c.active = false;
-                    c.mesh.visible = false;
-                    awardCoins(c.value, 'SUPPLY CRATE INTERCEPTED!');
-                    setTimeout(() => { c.active = true; c.mesh.visible = true; }, 15000);
-                }
-            });
-        }
-
-        function updateCameraChase() {
-            if (!carGroup) return;
-            const chaseDist = 11.5;
-            const chaseHeight = 4.2;
-
-            const targetX = carPhysics.x - Math.sin(carPhysics.heading) * chaseDist;
-            const targetZ = carPhysics.z - Math.cos(carPhysics.heading) * chaseDist;
-            const targetY = carPhysics.y + chaseHeight;
-
-            camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetX, 0.12);
-            camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY, 0.12);
-            camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetZ, 0.12);
-            camera.lookAt(carPhysics.x, carPhysics.y + 1.2, carPhysics.z);
-        }
-
-        function setupInputListeners() {
-            // Keyboard Controls
-            window.addEventListener('keydown', e => {
-                AudioEngine.init();
-                switch (e.code) {
-                    case 'KeyW': case 'ArrowUp': keys.forward = true; break;
-                    case 'KeyS': case 'ArrowDown': keys.backward = true; break;
-                    case 'KeyA': case 'ArrowLeft': keys.left = true; break;
-                    case 'KeyD': case 'ArrowRight': keys.right = true; break;
-                    case 'ShiftLeft': case 'ShiftRight': keys.boost = true; break;
-                    case 'KeyR':
-                        carPhysics.x = 0; carPhysics.y = 1; carPhysics.z = 0;
-                        carPhysics.speed = 0; carPhysics.verticalSpeed = 0;
-                        break;
-                }
-            });
-
-            window.addEventListener('keyup', e => {
-                switch (e.code) {
-                    case 'KeyW': case 'ArrowUp': keys.forward = false; break;
-                    case 'KeyS': case 'ArrowDown': keys.backward = false; break;
-                    case 'KeyA': case 'ArrowLeft': keys.left = false; break;
-                    case 'KeyD': case 'ArrowRight': keys.right = false; break;
-                    case 'ShiftLeft': case 'ShiftRight': keys.boost = false; break;
-                }
-            });
-
-            // Touch / On-Screen Button Binding
-            function bindButton(btnId, keyName) {
-                const btn = document.getElementById(btnId);
-                if (!btn) return;
-                const activate = (e) => { e.preventDefault(); AudioEngine.init(); keys[keyName] = true; btn.classList.add('active'); };
-                const deactivate = (e) => { e.preventDefault(); keys[keyName] = false; btn.classList.remove('active'); };
-
-                btn.addEventListener('touchstart', activate, { passive: false });
-                btn.addEventListener('touchend', deactivate, { passive: false });
-                btn.addEventListener('mousedown', activate);
-                btn.addEventListener('mouseup', deactivate);
-                btn.addEventListener('mouseleave', deactivate);
-            }
-
-            bindButton('btn-gas', 'forward');
-            bindButton('btn-brake', 'backward');
-            bindButton('btn-left', 'left');
-            bindButton('btn-right', 'right');
-            bindButton('btn-boost', 'boost');
-        }
-
-        function onWindowResize() {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        }
-
-        /* -------------------------------------------------------------
-           5. GARAGE UI
-        ------------------------------------------------------------- */
-        const PAINT_COLORS = ['#06b6d4', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6', '#ec4899', '#f8fafc', '#0f172a'];
-        function initGarageUI() {
-            const pBox = document.getElementById('garage-color-palette');
-            const uBox = document.getElementById('garage-underglow-palette');
-
-            if (pBox) {
-                pBox.innerHTML = '';
-                PAINT_COLORS.forEach(c => {
-                    const btn = document.createElement('button');
-                    btn.className = 'w-7 h-7 rounded-lg border border-white/20';
-                    btn.style.backgroundColor = c;
-                    btn.onclick = () => {
-                        carCustomization.color = c;
-                        if (carBodyMesh) carBodyMesh.material.color.set(c);
-                        saveCustom();
-                    };
-                    pBox.appendChild(btn);
-                });
-            }
-
-            if (uBox) {
-                uBox.innerHTML = '';
-                PAINT_COLORS.forEach(c => {
-                    const btn = document.createElement('button');
-                    btn.className = 'w-7 h-7 rounded-lg border border-white/20';
-                    btn.style.backgroundColor = c;
-                    btn.onclick = () => {
-                        carCustomization.underglow = c;
-                        if (underglowLight) underglowLight.color.set(c);
-                        saveCustom();
-                    };
-                    uBox.appendChild(btn);
-                });
-            }
-        }
-
-        function toggleGarageModal() {
-            const m = document.getElementById('garage-modal');
-            if (m) m.classList.toggle('hidden');
-        }
-
-        function saveCustom() {
-            currentUser.carCustomization = carCustomization;
-            localStorage.setItem('zchess_active_user', JSON.stringify(currentUser));
-            if (rtdb && currentUser.uid) {
-                try { rtdb.ref(`users/${currentUser.uid}/carCustomization`).set(carCustomization); } catch(e){}
-            }
-        }
-
-        /* -------------------------------------------------------------
-           6. IMMEDIATE BOOTSTRAP (No DOMContentLoaded delay)
-        ------------------------------------------------------------- */
-        syncHUD();
-        initThreeScene();
-        initGarageUI();
-        requestAnimationFrame(animate);
-    </script>
+      });
+
+      // Update Speedometer
+      const kmh = Math.round(Math.abs(carState.speed) * 140);
+      document.getElementById('hud-speed').innerText = kmh;
+
+      renderer.render(scene, camera);
+    }
+
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    // Auto-boot Three.js engine immediately
+    syncHUD();
+    initThreeScene();
+  </script>
 </body>
 </html>

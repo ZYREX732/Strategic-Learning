@@ -3,1138 +3,472 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Z-DRIVE // GTA OPEN WORLD CITY</title>
-
-  <!-- Tailwind CSS CDN -->
+  <title>Z-DRIVE // OPEN WORLD</title>
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com">
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <!-- FontAwesome 6 Icons CDN -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-  <!-- Three.js (r128) CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-
-  <!-- Canvas Confetti -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
-
-  <!-- Firebase Compat SDKs (v10.7.1) -->
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
-
   <style>
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #0c1222;
-      color: #f1f5f9;
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    .font-mono {
-      font-family: 'JetBrains Mono', monospace;
-    }
-
-    /* Tactical Orange Glassmorphism */
-    .glass-panel {
-      background: rgba(15, 23, 42, 0.82);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
-    }
-
-    .glass-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .glass-btn:hover {
-      background: rgba(255, 255, 255, 0.18);
-      border-color: rgba(249, 115, 22, 0.6);
-      transform: translateY(-2px);
-      box-shadow: 0 4px 18px rgba(249, 115, 22, 0.3);
-    }
-
-    /* On-Screen Touch / Mouse Control Buttons */
-    .touch-btn {
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      backdrop-filter: blur(10px);
-      touch-action: manipulation;
-      transition: background 0.1s, transform 0.1s;
-    }
-    .touch-btn:active {
-      background: rgba(249, 115, 22, 0.5);
-      border-color: #f97316;
-      transform: scale(0.92);
-    }
-
-    /* GTA Mini-Map Radar */
-    #radar-container {
-      border: 2px solid rgba(249, 115, 22, 0.5);
-      box-shadow: 0 0 25px rgba(0, 0, 0, 0.7), 0 0 12px rgba(249, 115, 22, 0.25);
-    }
+    body{font-family:'Plus Jakarta Sans',sans-serif;background:#0c1222;color:#f1f5f9;margin:0;overflow:hidden;user-select:none;-webkit-user-select:none}
+    .font-mono{font-family:'JetBrains Mono',monospace}
+    .glass-panel{background:rgba(15,23,42,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.12);box-shadow:0 16px 36px rgba(0,0,0,.45)}
+    .glass-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);transition:all .2s}
+    .glass-btn:hover{background:rgba(255,255,255,.18);border-color:rgba(249,115,22,.6);transform:translateY(-2px);box-shadow:0 4px 18px rgba(249,115,22,.3)}
+    .touch-btn{background:rgba(15,23,42,.88);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(10px);touch-action:none;transition:background .1s,transform .1s}
+    .touch-btn:active{background:rgba(249,115,22,.5);border-color:#f97316;transform:scale(.92)}
+    #radar-container{border:2px solid rgba(249,115,22,.5);box-shadow:0 0 25px rgba(0,0,0,.7),0 0 12px rgba(249,115,22,.25)}
   </style>
 </head>
 <body class="w-screen h-screen relative">
-
-  <!-- ================= 3D CANVAS VIEWPORT ================= -->
   <div id="canvas-container" class="absolute inset-0 z-0"></div>
 
-  <!-- ================= TOP HUD: OPERATIVE STATS ================= -->
   <header class="absolute top-4 left-4 right-4 z-20 flex items-center justify-between pointer-events-none">
-    
-    <!-- Left: Return to Apex Arena & Game Mode -->
     <div class="flex items-center space-x-3 pointer-events-auto">
-      <a href="app.html" class="glass-btn px-4 py-2 rounded-xl text-xs font-mono font-bold text-orange-400 flex items-center gap-2">
-        <i class="fa-solid fa-arrow-left"></i> APEX ARENA
-      </a>
+      <a href="app.html" class="glass-btn px-4 py-2 rounded-xl text-xs font-mono font-bold text-orange-400 flex items-center gap-2"><i class="fa-solid fa-arrow-left"></i> APEX ARENA</a>
       <div class="glass-panel px-3 py-1.5 rounded-xl hidden sm:flex items-center space-x-2 border-orange-500/30">
-        <i class="fa-solid fa-city text-orange-400 text-xs"></i>
-        <span class="text-xs font-mono font-bold text-white tracking-wider">Z-DISTRICT OPEN CITY</span>
+        <i class="fa-solid fa-earth-americas text-orange-400 text-xs"></i>
+        <span class="text-xs font-mono font-bold text-white tracking-wider">Z-DISTRICT OPEN WORLD</span>
       </div>
     </div>
-
-    <!-- Right: Operative Name, Live Coins & Garage -->
     <div class="flex items-center space-x-3 pointer-events-auto">
-      <!-- Call-Sign -->
       <div class="glass-panel px-3 py-1.5 rounded-xl hidden md:flex items-center space-x-2 border-orange-500/40">
         <span class="w-2 h-2 rounded-full bg-orange-400 animate-pulse"></span>
-        <span id="hud-callsign" class="text-xs font-mono font-bold text-orange-300">ZYREX</span>
+        <span id="hud-callsign" class="text-xs font-mono font-bold text-orange-300">OPERATIVE</span>
       </div>
-
-      <!-- Realtime RTDB Coins -->
       <div class="glass-panel px-4 py-1.5 rounded-xl flex items-center space-x-2 border-amber-500/40">
         <i class="fa-solid fa-coins text-amber-400 text-sm"></i>
         <span id="hud-coins" class="text-xs font-mono font-bold text-amber-300">0</span>
       </div>
-
-      <!-- Paint Garage Trigger -->
-      <button onclick="toggleGarage()" class="glass-btn px-3 py-2 rounded-xl text-xs font-mono font-bold text-slate-200 hover:text-white">
-        <i class="fa-solid fa-palette text-orange-400 mr-1.5"></i> GARAGE
-      </button>
+      <button onclick="toggleGarage()" class="glass-btn px-3 py-2 rounded-xl text-xs font-mono font-bold text-slate-200 hover:text-white"><i class="fa-solid fa-palette text-orange-400 mr-1.5"></i> GARAGE</button>
     </div>
-
   </header>
 
-  <!-- ================= BOTTOM-LEFT HUD: SPEEDOMETER, NITRO & GTA RADAR ================= -->
-  <div class="absolute bottom-6 left-6 z-20 pointer-events-none flex items-end space-x-4">
-    
-    <!-- GTA Radar / Mini-Map -->
-    <div id="radar-container" class="w-32 h-32 rounded-2xl bg-slate-900/95 overflow-hidden relative pointer-events-auto">
-      <canvas id="radar-canvas" width="128" height="128" class="w-full h-full"></canvas>
-      <div class="absolute bottom-1 left-2 text-[9px] font-mono font-bold text-orange-400 tracking-widest drop-shadow">
-        DOWNTOWN
-      </div>
-    </div>
+  <!-- Air time meter -->
+  <div id="hud-air" class="hidden absolute top-20 left-1/2 -translate-x-1/2 z-20 glass-panel px-5 py-2 rounded-xl border-amber-500/40 font-mono text-sm font-extrabold text-amber-300 pointer-events-none">AIR 0.0s</div>
 
-    <!-- Speedometer & Nitro -->
-    <div class="flex flex-col space-y-2 pointer-events-auto">
-      <!-- Speed Gauge -->
+  <div class="absolute bottom-6 left-6 z-20 pointer-events-none flex items-end space-x-4">
+    <div id="radar-container" class="w-32 h-32 rounded-2xl bg-slate-900/95 overflow-hidden relative">
+      <canvas id="radar-canvas" width="128" height="128" class="w-full h-full"></canvas>
+      <div id="hud-biome" class="absolute bottom-1 left-2 text-[9px] font-mono font-bold text-orange-400 tracking-widest drop-shadow">DOWNTOWN</div>
+    </div>
+    <div class="flex flex-col space-y-2">
       <div class="glass-panel px-4 py-2 rounded-2xl flex items-baseline space-x-2 border-orange-500/40">
         <span id="hud-speed" class="text-4xl font-mono font-extrabold text-orange-400">0</span>
         <span class="text-xs font-mono text-slate-300 font-bold">KM/H</span>
       </div>
-
-      <!-- Nitro Bar -->
       <div class="glass-panel px-3 py-2 rounded-xl w-40 space-y-1 border-orange-500/30">
-        <div class="flex justify-between text-[10px] font-mono text-slate-300 font-bold">
-          <span>NITRO</span>
-          <span id="hud-nitro-pct" class="text-orange-400">100%</span>
-        </div>
-        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-          <div id="hud-nitro-bar" class="h-full bg-gradient-to-r from-orange-500 to-amber-500 w-full transition-all duration-75"></div>
-        </div>
+        <div class="flex justify-between text-[10px] font-mono text-slate-300 font-bold"><span>NITRO</span><span id="hud-nitro-pct" class="text-orange-400">100%</span></div>
+        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden"><div id="hud-nitro-bar" class="h-full bg-gradient-to-r from-orange-500 to-amber-500 w-full"></div></div>
       </div>
-
-      <!-- Stunt Reward Notification -->
-      <div id="hud-stunt-banner" class="hidden glass-panel px-3 py-1.5 rounded-xl text-center font-mono text-xs font-bold text-amber-300 border-amber-500/40">
-        🚀 STUNT BONUS: <span id="hud-stunt-coins">+50 COINS</span>
-      </div>
+      <div id="hud-stunt-banner" class="hidden glass-panel px-3 py-1.5 rounded-xl text-center font-mono text-xs font-bold text-amber-300 border-amber-500/40">🚀 <span id="hud-stunt-coins"></span></div>
     </div>
-
   </div>
 
-  <!-- ================= BOTTOM-RIGHT TOUCH / MOUSE CONTROLS ================= -->
   <div class="absolute bottom-6 right-6 z-20 flex items-center gap-4">
-    
-    <!-- Steering Left/Right -->
     <div class="flex items-center space-x-2">
-      <button id="btn-left" class="touch-btn w-14 h-14 rounded-2xl flex items-center justify-center text-white text-xl">
-        <i class="fa-solid fa-chevron-left"></i>
-      </button>
-      <button id="btn-right" class="touch-btn w-14 h-14 rounded-2xl flex items-center justify-center text-white text-xl">
-        <i class="fa-solid fa-chevron-right"></i>
-      </button>
+      <button id="btn-left" class="touch-btn w-14 h-14 rounded-2xl flex items-center justify-center text-white text-xl"><i class="fa-solid fa-chevron-left"></i></button>
+      <button id="btn-right" class="touch-btn w-14 h-14 rounded-2xl flex items-center justify-center text-white text-xl"><i class="fa-solid fa-chevron-right"></i></button>
     </div>
-
-    <!-- Drive, Reverse & Nitro -->
     <div class="flex flex-col space-y-2">
-      <button id="btn-boost" class="touch-btn w-14 h-10 rounded-xl flex items-center justify-center text-orange-400 text-xs font-mono font-bold">
-        <i class="fa-solid fa-bolt mr-1"></i> NOS
-      </button>
+      <button id="btn-boost" class="touch-btn w-14 h-10 rounded-xl flex items-center justify-center text-orange-400 text-xs font-mono font-bold"><i class="fa-solid fa-bolt mr-1"></i> NOS</button>
       <div class="flex space-x-2">
-        <button id="btn-brake" class="touch-btn w-14 h-14 rounded-2xl flex items-center justify-center text-rose-400 text-lg">
-          <i class="fa-solid fa-backward"></i>
-        </button>
-        <button id="btn-gas" class="touch-btn w-14 h-14 rounded-2xl flex items-center justify-center text-emerald-400 text-lg">
-          <i class="fa-solid fa-forward"></i>
-        </button>
+        <button id="btn-brake" class="touch-btn w-14 h-14 rounded-2xl flex items-center justify-center text-rose-400 text-lg"><i class="fa-solid fa-backward"></i></button>
+        <button id="btn-gas" class="touch-btn w-14 h-14 rounded-2xl flex items-center justify-center text-emerald-400 text-lg"><i class="fa-solid fa-forward"></i></button>
       </div>
     </div>
-
   </div>
 
-  <!-- ================= TACTICAL GARAGE MODAL ================= -->
   <div id="modal-garage" class="hidden absolute inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
     <div class="glass-panel max-w-md w-full p-6 rounded-2xl space-y-5 border-orange-500/30">
-      
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 class="text-base font-mono font-bold text-white flex items-center gap-2">
-          <i class="fa-solid fa-palette text-orange-400"></i> VEHICLE COATING & TUNING
-        </h3>
-        <button onclick="toggleGarage()" class="text-slate-400 hover:text-white">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
+        <h3 class="text-base font-mono font-bold text-white flex items-center gap-2"><i class="fa-solid fa-palette text-orange-400"></i> VEHICLE COATING & TUNING</h3>
+        <button onclick="toggleGarage()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
-
-      <!-- Paint Swatches -->
       <div class="space-y-2">
         <label class="text-xs font-mono text-slate-300">SELECT BODY COATING:</label>
-        <div class="grid grid-cols-4 gap-3">
-          <button onclick="setCarColor('#f97316', 'Tactical Orange')" class="p-3 rounded-xl border border-white/10 bg-orange-500/20 hover:border-orange-400 text-center font-mono text-[10px] text-orange-300 font-bold">
-            ORANGE
-          </button>
-          <button onclick="setCarColor('#06b6d4', 'Cyber Cyan')" class="p-3 rounded-xl border border-white/10 bg-cyan-500/20 hover:border-cyan-400 text-center font-mono text-[10px] text-cyan-300 font-bold">
-            CYAN
-          </button>
-          <button onclick="setCarColor('#ef4444', 'Crimson Fury')" class="p-3 rounded-xl border border-white/10 bg-rose-500/20 hover:border-rose-400 text-center font-mono text-[10px] text-rose-300 font-bold">
-            CRIMSON
-          </button>
-          <button onclick="setCarColor('#eab308', '24K Sovereign Gold')" class="p-3 rounded-xl border border-white/10 bg-amber-500/20 hover:border-amber-400 text-center font-mono text-[10px] text-amber-300 font-bold">
-            GOLD
-          </button>
-        </div>
+        <div id="swatches" class="grid grid-cols-4 gap-3"></div>
       </div>
-
-      <!-- Driving Guide -->
       <div class="glass-panel p-3 rounded-xl font-mono text-[11px] text-slate-300 space-y-1">
-        <p><strong class="text-white">ACCELERATE:</strong> [W] / [↑] or [FORWARD] (Tuned 0-100 km/h)</p>
-        <p><strong class="text-white">STEER:</strong> [A] / [D] or [LEFT] / [RIGHT]</p>
-        <p><strong class="text-white">BRAKE / REVERSE:</strong> [S] / [↓]</p>
-        <p><strong class="text-white">NITRO:</strong> [SPACE] or [NOS] Button</p>
-        <p><strong class="text-amber-400">UNEVEN TERRAIN:</strong> Drive up the northern hill & downtown overpasses!</p>
+        <p><strong class="text-white">DRIVE:</strong> [W]/[↑] gas, [S]/[↓] brake & reverse</p>
+        <p><strong class="text-white">STEER:</strong> [A]/[D] or [←]/[→]</p>
+        <p><strong class="text-white">NITRO:</strong> [SPACE] or NOS &nbsp; <strong class="text-white">HANDBRAKE:</strong> [SHIFT]</p>
+        <p><strong class="text-amber-400">RAMPS:</strong> Hit orange ramps fast. Longer air time = more coins!</p>
       </div>
-
-      <div class="pt-2 flex justify-end">
-        <button onclick="toggleGarage()" class="px-5 py-2 rounded-xl bg-orange-500 text-slate-950 font-mono text-xs font-bold hover:bg-orange-400">
-          RETURN TO STREETS
-        </button>
-      </div>
-
+      <div class="pt-2 flex justify-end"><button onclick="toggleGarage()" class="px-5 py-2 rounded-xl bg-orange-500 text-slate-950 font-mono text-xs font-bold hover:bg-orange-400">RETURN TO ROAD</button></div>
     </div>
   </div>
 
-  <!-- ================= GAME LOGIC & THREE.JS ENGINE ================= -->
   <script>
-    // --- FIREBASE CONFIGURATION ---
-    const firebaseConfig = {
-      apiKey: "AIzaSyDummyKeyForDeploymentPlaceholder",
+    // ---------------- FIREBASE ----------------
+    firebase.initializeApp({
+      apiKey: "AIzaSyCsV_SJg7cYhZv5srhYw_GBMDwXJ85wGmw",
       authDomain: "chess-7df7a.firebaseapp.com",
       databaseURL: "https://chess-7df7a-default-rtdb.asia-southeast1.firebasedatabase.app",
       projectId: "chess-7df7a",
-      storageBucket: "chess-7df7a.appspot.com",
-      messagingSenderId: "1029384756",
-      appId: "1:1029384756:web:abcdef123456"
-    };
+      storageBucket: "chess-7df7a.firebasestorage.app",
+      messagingSenderId: "807640572322",
+      appId: "1:807640572322:web:d2b47b747ee30e314a92fb"
+    });
+    const auth = firebase.auth(), database = firebase.database();
+    const COLORS = ['#f97316', '#06b6d4', '#ef4444', '#eab308'];
+    const COLOR_NAMES = ['ORANGE', 'CYAN', 'CRIMSON', 'GOLD'];
+    const me = { uid: null, coins: 0, callsign: 'OPERATIVE', carColor: COLORS[0] };
+    let carBody = null;
 
-    if (!firebase.apps.length) {
-      firebase.initializeApp(firebaseConfig);
-    }
-    const auth = firebase.auth();
-    const database = firebase.database();
-
-    // Default Operative State
-    let currentUser = {
-      uid: "guest",
-      email: "zainisgo123@gmail.com",
-      callsign: "ZYREX",
-      coins: 5000,
-      carColor: "#f97316"
-    };
-
-    // Synchronous LocalStorage Hydration (Prevents bouncing)
-    try {
-      const cached = localStorage.getItem('zchess_active_user');
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        currentUser = Object.assign(currentUser, parsed);
-        if (currentUser.email === 'zainisgo123@gmail.com' && (!currentUser.callsign || currentUser.callsign === 'OPERATIVE')) {
-          currentUser.callsign = 'ZYREX';
-        }
-      }
-    } catch(e) {}
-
-    // Live Firebase Hook
-    auth.onAuthStateChanged((user) => {
-      if (user) {
-        currentUser.uid = user.uid;
-        currentUser.email = user.email || currentUser.email;
-
-        database.ref('users/' + user.uid).on('value', (snap) => {
-          const data = snap.val() || {};
-          if (typeof data.coins === 'number') currentUser.coins = data.coins;
-          if (data.callsign) currentUser.callsign = data.callsign;
-          if (data.carColor) {
-            currentUser.carColor = data.carColor;
-            applyVehiclePaint(data.carColor);
-          }
-          syncHUD();
-        });
-      }
+    auth.onAuthStateChanged((u) => {
+      if (!u) { location.replace('index.html'); return; }
+      me.uid = u.uid;
+      database.ref('users/' + u.uid).on('value', (s) => {
+        const d = s.val() || {};
+        if (typeof d.coins === 'number') me.coins = d.coins;
+        if (d.callsign) me.callsign = d.callsign;
+        if (COLORS.includes(d.carColor)) { me.carColor = d.carColor; paint(d.carColor); }
+        syncHUD();
+      });
     });
 
     function syncHUD() {
-      document.getElementById('hud-coins').innerText = currentUser.coins.toLocaleString();
-      document.getElementById('hud-callsign').innerText = currentUser.callsign || 'ZYREX';
+      document.getElementById('hud-coins').textContent = me.coins.toLocaleString();
+      document.getElementById('hud-callsign').textContent = me.callsign;
+    }
+    function awardCoins(amount, label) {
+      if (me.uid) database.ref('users/' + me.uid + '/coins').transaction((c) => (typeof c === 'number' ? c : 0) + amount);
+      const b = document.getElementById('hud-stunt-banner');
+      document.getElementById('hud-stunt-coins').textContent = `${label}  +${amount} COINS`;
+      b.classList.remove('hidden');
+      clearTimeout(awardCoins.t);
+      awardCoins.t = setTimeout(() => b.classList.add('hidden'), 3000);
+      confetti({ particleCount: Math.min(120, 30 + amount / 3), spread: 60, origin: { y: 0.8 } });
+    }
+    function paint(hex) { if (carBody) carBody.material.color.set(hex); }
+    function setCarColor(hex) {
+      if (!COLORS.includes(hex)) return;
+      me.carColor = hex; paint(hex);
+      if (me.uid) database.ref('users/' + me.uid).update({ carColor: hex });
+      toggleGarage();
+    }
+    function toggleGarage() { document.getElementById('modal-garage').classList.toggle('hidden'); }
+    document.getElementById('swatches').innerHTML = COLORS.map((c, i) =>
+      `<button onclick="setCarColor('${c}')" class="p-3 rounded-xl border border-white/10 hover:border-white/50 text-center font-mono text-[10px] font-bold" style="background:${c}33;color:${c}">${COLOR_NAMES[i]}</button>`).join('');
+
+    // ---------------- WORLD MATH ----------------
+    const G = 20;                                   // gravity (m/s^2)
+    const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    let seed = 1337;
+    const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    const nz = (x, z) => Math.sin(x * .0113 + 1.3) * Math.cos(z * .0131 + .4) * .5 + Math.sin(x * .0271 + z * .0213) * .3 + Math.sin(x * .061 - z * .049 + 2) * .15 + Math.cos(x * .13 + z * .11) * .05;
+    const rz = (x, z) => 1 - Math.abs(Math.sin(x * .009 + z * .007 + 1) * .6 + Math.sin(x * .021 - z * .017) * .4);
+    // Biomes: city centre, east desert, west forest, north snow peaks, south coast. Sea around the edge.
+    function weights(x, z) { return { d: Math.hypot(x, z), e: ss(120, 520, x), w: ss(120, 520, -x), n: ss(120, 520, -z), s: ss(120, 520, z) }; }
+    function terrain(x, z) {
+      const W = weights(x, z), c = ss(380, 580, W.d);
+      let h = nz(x, z) * (3 + W.e * 6 + W.w * 16 + W.s * 2) + W.n * (25 + rz(x, z) * 110);
+      return h * c - ss(880, 1180, W.d) * 70;
+    }
+    function biomeName(x, z) {
+      const W = weights(x, z);
+      if (W.d < 400) return 'DOWNTOWN';
+      const m = Math.max(W.e, W.w, W.n, W.s);
+      if (m < .25) return 'PLAINS';
+      return m === W.e ? 'EAST DESERT' : m === W.w ? 'WEST FOREST' : m === W.n ? 'NORTH PEAKS' : 'SOUTH COAST';
+    }
+    const ramps = [], colliders = [];
+    function heightAt(x, z) {
+      let y = terrain(x, z);
+      for (const p of ramps) {
+        const dx = x - p.x, dz = z - p.z;
+        if (dx * dx + dz * dz > p.R2) continue;
+        const u = dx * p.s + dz * p.c, v = dx * p.c - dz * p.s;
+        if (u >= 0 && u <= p.L && Math.abs(v) <= p.w / 2) y = Math.max(y, p.y0 + p.h * u / p.L);
+      }
+      return y;
     }
 
-    function awardCoins(amount, reason) {
-      currentUser.coins += amount;
-      syncHUD();
-
-      if (currentUser.uid && currentUser.uid !== 'guest') {
-        database.ref('users/' + currentUser.uid).update({ coins: currentUser.coins });
-      }
-      localStorage.setItem('zchess_active_user', JSON.stringify(currentUser));
-
-      const banner = document.getElementById('hud-stunt-banner');
-      document.getElementById('hud-stunt-coins').innerText = `+${amount} COINS (${reason})`;
-      banner.classList.remove('hidden');
-      setTimeout(() => banner.classList.add('hidden'), 2500);
-
-      confetti({ particleCount: 45, spread: 55, origin: { y: 0.8 } });
-    }
-
-    // --- PROCEDURAL PROCEDURAL TEXTURES (BRIGHT DAYLIGHT CITY) ---
-    function generateBrightWindowTexture(accentHex) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 128;
-      canvas.height = 256;
-      const ctx = canvas.getContext('2d');
-
-      // Base glass color (reflective sky-blue daylight tint)
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(0, 0, 128, 256);
-
-      const rows = 16;
-      const cols = 6;
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          if (Math.random() > 0.3) {
-            // Sun reflection on window
-            ctx.fillStyle = Math.random() > 0.4 ? '#e2e8f0' : accentHex;
-            ctx.fillRect(c * 20 + 4, r * 15 + 3, 12, 9);
-          } else {
-            ctx.fillStyle = '#0f172a';
-            ctx.fillRect(c * 20 + 4, r * 15 + 3, 12, 9);
-          }
-        }
-      }
-      return new THREE.CanvasTexture(canvas);
-    }
-
-    // --- DYNAMIC ELEVATION FUNCTION (UNEVEN TERRAIN & HILLS) ---
-    function getElevation(x, z) {
-      // Northern Hill district: x: -50 to 250, z: -250 to -50
-      let hill = 0;
-      const dHill = Math.hypot(x - 80, z + 120);
-      if (dHill < 180) {
-        hill = (1 - (dHill / 180)) * 24; // Climbs 24 meters high
-      }
-
-      // Rolling undulating elevation across city
-      const rolling = Math.sin(x * 0.012) * Math.cos(z * 0.012) * 3.5;
-      
-      // Southern Overpass ramp
-      let overpass = 0;
-      if (Math.abs(x) < 20 && z > 80 && z < 220) {
-        overpass = Math.sin((z - 80) / 140 * Math.PI) * 7;
-      }
-
-      return Math.max(0, hill + rolling + overpass);
-    }
-
-    // --- THREE.JS OPEN CITY & VEHICLE SYSTEM ---
-    let scene, camera, renderer;
-    let car, carBodyMesh, carWheels = [];
-    let buildingColliders = [];
-    let coinCrates = [];
-    let radarCanvas, radarCtx;
-
-    // Vehicle State
-    const carState = {
-      x: 0,
-      y: 0.5,
-      z: 0,
-      speedKmh: 0,
-      angle: 0,
-      pitch: 0,
-      roll: 0,
-      steering: 0,
-      nitro: 100
-    };
-
-    // Realistic Acceleration: 0 to 100 KM/H takes ~4.5 seconds
-    const GTA_PHYSICS = {
-      ACCEL_KMH: 22,
-      TOP_SPEED_KMH: 215,
-      BRAKE_KMH: 75,
-      REVERSE_MAX_KMH: 45,
-      DRAG_COEFF: 0.992,
-      STEER_SPEED: 0.038
-    };
-
-    const inputs = {
-      forward: false,
-      backward: false,
-      left: false,
-      right: false,
-      nitro: false
-    };
-
-    function initThreeScene() {
-      const container = document.getElementById('canvas-container');
-
-      // Scene with Bright Daylight Sky
-      scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x93c5fd); // Clear bright daytime sky
-      scene.fog = new THREE.FogExp2(0x93c5fd, 0.0015); // Light atmospheric haze
-
-      // Camera
-      camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1400);
-
-      // Renderer
-      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      container.appendChild(renderer.domElement);
-
-      // --- BRIGHT DAYLIGHT ILLUMINATION ---
-      const ambientLight = new THREE.AmbientLight(0xffffff, 1.25);
-      scene.add(ambientLight);
-
-      const hemiLight = new THREE.HemisphereLight(0xbae6fd, 0x475569, 0.95);
-      scene.add(hemiLight);
-
-      // Strong Sun Light
-      const sunLight = new THREE.DirectionalLight(0xfffbeb, 2.2);
-      sunLight.position.set(180, 320, 140);
-      sunLight.castShadow = true;
-      sunLight.shadow.mapSize.width = 2048;
-      sunLight.shadow.mapSize.height = 2048;
-      sunLight.shadow.camera.near = 1;
-      sunLight.shadow.camera.far = 900;
-      sunLight.shadow.camera.left = -350;
-      sunLight.shadow.camera.right = 350;
-      sunLight.shadow.camera.top = 350;
-      sunLight.shadow.camera.bottom = -350;
-      scene.add(sunLight);
-
-      // Build Organic GTA World
-      buildUnevenTerrain();
-      buildOrganicRoadNetwork();
-      buildDiverseSkyscrapers();
-      buildCar();
-      buildCollectibles();
-
-      // Setup Radar
-      radarCanvas = document.getElementById('radar-canvas');
-      if (radarCanvas) radarCtx = radarCanvas.getContext('2d');
-
-      window.addEventListener('resize', onWindowResize);
-      initInputListeners();
-
-      let lastTime = performance.now();
-      function loop(now) {
-        requestAnimationFrame(loop);
-        const dt = Math.min((now - lastTime) / 1000, 0.1);
-        lastTime = now;
-        updatePhysics(dt);
-        updateCamera();
-        updateRadar();
-        renderer.render(scene, camera);
-      }
-      requestAnimationFrame(loop);
-    }
-
-    // --- UNEVEN GROUND MESH ---
-    function buildUnevenTerrain() {
-      const terrainGeo = new THREE.PlaneGeometry(900, 900, 90, 90);
-      terrainGeo.rotateX(-Math.PI / 2);
-
-      const pos = terrainGeo.attributes.position;
+    // ---------------- SCENE ----------------
+    let scene, camera, renderer, sun, car, wheels = [], radarCtx;
+    function buildWorld() {
+      // Terrain (2400 x 2400)
+      const geo = new THREE.PlaneGeometry(2400, 2400, 300, 300); geo.rotateX(-Math.PI / 2);
+      const pos = geo.attributes.position, cols = new Float32Array(pos.count * 3);
+      const C = (h) => new THREE.Color(h), gr = C(0x4f8f3b), fo = C(0x2e6a30), de = C(0xdcb870), ro = C(0x80858f), sn = C(0xf1f5f9), sa = C(0xe6d7a3), co = C(0x6f7782), t = new THREE.Color();
       for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i);
-        const z = pos.getZ(i);
-        const y = getElevation(x, z);
-        pos.setY(i, y);
+        const x = pos.getX(i), z = pos.getZ(i), h = terrain(x, z), W = weights(x, z);
+        pos.setY(i, h);
+        t.copy(gr).lerp(fo, W.w).lerp(de, W.e).lerp(ro, W.n * ss(5, 40, h)).lerp(sn, W.n * ss(30, 70, h)).lerp(sa, 1 - ss(-1, 3, h)).lerp(co, 1 - ss(380, 430, W.d));
+        t.multiplyScalar(.93 + .07 * Math.sin(x * .31) * Math.cos(z * .27));
+        cols[i * 3] = t.r; cols[i * 3 + 1] = t.g; cols[i * 3 + 2] = t.b;
       }
-      terrainGeo.computeVertexNormals();
+      geo.setAttribute('color', new THREE.BufferAttribute(cols, 3)); geo.computeVertexNormals();
+      const ter = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }));
+      ter.receiveShadow = true; scene.add(ter);
+      const sea = new THREE.Mesh(new THREE.PlaneGeometry(7000, 7000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2b7fb8, transparent: true, opacity: .88, roughness: .25 }));
+      sea.position.y = -2.5; scene.add(sea);
+      buildCity(); addAllRamps(); scatter();
+    }
 
-      const terrainMat = new THREE.MeshStandardMaterial({
-        color: 0x334155, // Clean urban asphalt / concrete ground
-        roughness: 0.85,
-        metalness: 0.1
+    function buildCity() {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 1024; const g = cv.getContext('2d'), S = 1024 / 750, o = 375;
+      g.fillStyle = '#8f96a1'; g.fillRect(0, 0, 1024, 1024);
+      g.fillStyle = '#2a2f38';
+      for (let k = -4; k <= 4; k++) { const p = (k * 90 + o) * S, w = 22 * S; g.fillRect(p - w / 2, 0, w, 1024); g.fillRect(0, p - w / 2, 1024, w); }
+      g.fillStyle = '#e5e7eb';
+      for (let k = -4; k <= 4; k++) { const p = (k * 90 + o) * S; for (let q = 0; q < 1024; q += 26) { g.fillRect(p - 1, q, 2, 12); g.fillRect(q, p - 1, 12, 2); } }
+      const plane = new THREE.Mesh(new THREE.CircleGeometry(375, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(cv), roughness: .9 }));
+      plane.position.y = .05; plane.receiveShadow = true; scene.add(plane);
+
+      const list = [];
+      for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
+        const cx = (i - 3.5) * 90, cz = (j - 3.5) * 90;
+        if (Math.abs(cx) < 50 && Math.abs(cz) < 50) continue;         // central plaza
+        const dist = Math.hypot(cx, cz), two = rnd() > .5;
+        const spots = two ? [[-17, -17], [17, 17]] : [[0, 0]], sz = two ? 26 : 56;
+        spots.forEach((s) => {
+          const w = sz * (.6 + rnd() * .4), d = sz * (.6 + rnd() * .4), h = 22 + rnd() * (50 + (1 - dist / 400) * 120);
+          list.push({ x: cx + s[0], z: cz + s[1], w, d, h });
+        });
+      }
+      const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0), new THREE.MeshStandardMaterial({ roughness: .5, metalness: .3 }), list.length);
+      const m = new THREE.Object3D(), col = new THREE.Color();
+      list.forEach((b, i) => {
+        m.position.set(b.x, 0, b.z); m.scale.set(b.w, b.h, b.d); m.updateMatrix(); im.setMatrixAt(i, m.matrix);
+        im.setColorAt(i, col.setHSL(.53 + rnd() * .1, .25, .35 + rnd() * .3));
+        colliders.push({ x0: b.x - b.w / 2, x1: b.x + b.w / 2, z0: b.z - b.d / 2, z1: b.z + b.d / 2, top: b.h });
       });
-
-      const terrain = new THREE.Mesh(terrainGeo, terrainMat);
-      terrain.receiveShadow = true;
-      scene.add(terrain);
+      im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; scene.add(im);
+      const ob = new THREE.Mesh(new THREE.ConeGeometry(4, 40, 4), new THREE.MeshStandardMaterial({ color: 0xf97316, metalness: .8, roughness: .2 }));
+      ob.position.y = 20; ob.castShadow = true; scene.add(ob);
+      colliders.push({ x0: -4, x1: 4, z0: -4, z1: 4, top: 40 });
     }
 
-    // --- ORGANIC ROAD NETWORK (NO RECTANGULAR GRID) ---
-    // A Central Traffic Roundabout, Winding Coastal Expressway, Angled Diagonal Avenues, and Northern Hill Pass
-    const roadNetworkRibbons = [];
-
-    function buildOrganicRoadNetwork() {
-      // 1. Central Grand Roundabout at (0, 0)
-      createRoundabout(0, 0, 36, 18);
-
-      // 2. Sweeping Curved Western Expressway
-      createCurvedRoad([
-        { x: -280, z: -260 },
-        { x: -210, z: -100 },
-        { x: -160, z: 0 },
-        { x: -190, z: 120 },
-        { x: -260, z: 280 }
-      ], 18);
-
-      // 3. Diagonal Grand Boulevard slicing from Southwest to Roundabout
-      createCurvedRoad([
-        { x: -220, z: -200 },
-        { x: -110, z: -100 },
-        { x: -36, z: -10 }
-      ], 18);
-
-      // 4. Northeast Winding Hillside Highway (Climbing up the northern elevation)
-      createCurvedRoad([
-        { x: 36, z: -15 },
-        { x: 90, z: -60 },
-        { x: 150, z: -120 },
-        { x: 190, z: -220 },
-        { x: 260, z: -260 }
-      ], 18);
-
-      // 5. Eastern Commercial Boulevard
-      createCurvedRoad([
-        { x: 36, z: 20 },
-        { x: 120, z: 70 },
-        { x: 190, z: 160 },
-        { x: 240, z: 260 }
-      ], 18);
-
-      // 6. Southern Coastal Overpass
-      createCurvedRoad([
-        { x: -10, z: 36 },
-        { x: 0, z: 120 },
-        { x: 20, z: 220 },
-        { x: -40, z: 300 }
-      ], 18);
+    function addRamp(x, z, r, L, w, h) {
+      const y0 = terrain(x, z), a = w / 2, g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute([-a, 0, 0, a, 0, 0, -a, 0, L, a, 0, L, -a, h, L, a, h, L], 3));
+      g.setIndex([0, 1, 3, 0, 3, 2, 2, 3, 5, 2, 5, 4, 0, 1, 5, 0, 5, 4, 0, 2, 4, 1, 3, 5]); g.computeVertexNormals();
+      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0x7c2d12, side: THREE.DoubleSide, flatShading: true }));
+      m.position.set(x, y0, z); m.rotation.y = r; m.castShadow = m.receiveShadow = true; scene.add(m);
+      ramps.push({ x, z, r, L, w, h, y0, s: Math.sin(r), c: Math.cos(r), R2: (L + w) * (L + w) });
     }
-
-    function createRoundabout(cx, cz, radius, roadW) {
-      const segments = 48;
-      const innerR = radius - roadW / 2;
-      const outerR = radius + roadW / 2;
-
-      const geo = new THREE.RingGeometry(innerR, outerR, segments);
-      geo.rotateX(-Math.PI / 2);
-
-      // Elevate slightly above terrain
-      const pos = geo.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i) + cx;
-        const z = pos.getZ(i) + cz;
-        pos.setY(i, getElevation(x, z) + 0.1);
+    function addAllRamps() {
+      // City ramps on the roads
+      [[-90, -300, 0], [90, 300, Math.PI], [-270, -60, 0], [270, 60, Math.PI], [180, -200, 0], [-180, 200, Math.PI], [-360, 250, 0], [360, -250, Math.PI]]
+        .forEach((p) => addRamp(p[0], p[1], p[2], 24, 14, 6.5));
+      // Mega ramps in the desert
+      [[480, 200, Math.PI / 2], [700, -250, -Math.PI / 2], [560, -420, 0], [650, 380, Math.PI]].forEach((p) => addRamp(p[0], p[1], p[2], 70, 26, 26));
+      // Scattered ramps everywhere else
+      let n = 0, tries = 0;
+      while (n < 48 && tries++ < 2000) {
+        const x = (rnd() - .5) * 2000, z = (rnd() - .5) * 2000, d = Math.hypot(x, z);
+        if (d < 430 || d > 950 || terrain(x, z) < .5) continue;
+        addRamp(x, z, rnd() * Math.PI * 2, 22 + rnd() * 26, 14 + rnd() * 6, 5 + rnd() * 9); n++;
       }
-      geo.computeVertexNormals();
-
-      const mat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
-      const roadMesh = new THREE.Mesh(geo, mat);
-      roadMesh.position.set(cx, 0, cz);
-      roadMesh.receiveShadow = true;
-      scene.add(roadMesh);
-
-      // Roundabout Center Island Plaza with a grand modern fountain obelisk
-      const islandGeo = new THREE.CylinderGeometry(innerR - 1, innerR - 1, 1.2, 32);
-      const islandMat = new THREE.MeshStandardMaterial({ color: 0x475569 });
-      const island = new THREE.Mesh(islandGeo, islandMat);
-      island.position.set(cx, getElevation(cx, cz) + 0.6, cz);
-      scene.add(island);
-
-      const obelisk = new THREE.Mesh(
-        new THREE.ConeGeometry(3, 24, 4),
-        new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.2, metalness: 0.8 })
-      );
-      obelisk.position.set(cx, getElevation(cx, cz) + 13, cz);
-      scene.add(obelisk);
-
-      buildingColliders.push({ minX: cx - 4, maxX: cx + 4, minZ: cz - 4, maxZ: cz + 4 });
-
-      roadNetworkRibbons.push({ type: 'circle', x: cx, z: cz, r: radius });
     }
 
-    function createCurvedRoad(points, width) {
-      const curve = new THREE.CatmullRomCurve3(
-        points.map(p => new THREE.Vector3(p.x, getElevation(p.x, p.z) + 0.12, p.z))
-      );
-
-      const samples = 80;
-      const curvePts = curve.getPoints(samples);
-      const ribbonGeo = new THREE.BufferGeometry();
-      const vertices = [];
-      const normals = [];
-
-      for (let i = 0; i < curvePts.length; i++) {
-        const pt = curvePts[i];
-        let tangent = new THREE.Vector3();
-        if (i < curvePts.length - 1) {
-          tangent.subVectors(curvePts[i + 1], pt).normalize();
-        } else {
-          tangent.subVectors(pt, curvePts[i - 1]).normalize();
-        }
-
-        const perp = new THREE.Vector3(-tangent.z, 0, tangent.x).normalize().multiplyScalar(width / 2);
-
-        vertices.push(pt.x + perp.x, pt.y, pt.z + perp.z);
-        vertices.push(pt.x - perp.x, pt.y, pt.z - perp.z);
-        normals.push(0, 1, 0, 0, 1, 0);
+    function scatter() {
+      const pines = [], cacti = [], rocks = [];
+      for (let i = 0; i < 16000; i++) {
+        const x = (rnd() - .5) * 2200, z = (rnd() - .5) * 2200, W = weights(x, z);
+        if (W.d < 420 || W.d > 1000) continue;
+        const h = terrain(x, z); if (h < 1) continue; const r = rnd();
+        if (W.e > .55) { if (r < .06) cacti.push([x, h, z, .8 + rnd() * .8]); else if (r < .08) rocks.push([x, h, z, 1 + rnd() * 2]); }
+        else if (W.n > .45) { if (h < 70 && r < .25) pines.push([x, h, z, .8 + rnd() * .9, 1]); else if (h >= 70 && r < .15) rocks.push([x, h, z, 1.5 + rnd() * 3]); }
+        else if (W.w > .35) { if (r < .65) pines.push([x, h, z, .8 + rnd() * .9, 0]); }
+        else if (r < .06) pines.push([x, h, z, .8 + rnd() * .7, 0]);
       }
-
-      const indices = [];
-      for (let i = 0; i < samples; i++) {
-        const v1 = i * 2;
-        const v2 = v1 + 1;
-        const v3 = (i + 1) * 2;
-        const v4 = v3 + 1;
-        indices.push(v1, v2, v3);
-        indices.push(v2, v4, v3);
+      const o = new THREE.Object3D(), col = new THREE.Color();
+      function inst(geo, mat, arr, fn) {
+        const im = new THREE.InstancedMesh(geo, mat, arr.length || 1); im.frustumCulled = false;
+        arr.forEach((a, i) => { fn(o, a); o.updateMatrix(); im.setMatrixAt(i, o.matrix); if (a[4] !== undefined) im.setColorAt(i, col.set(a[4] ? 0xdfe9f2 : 0x2f7a3a)); });
+        im.count = arr.length; scene.add(im); return im;
       }
-
-      ribbonGeo.setIndex(indices);
-      ribbonGeo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-      ribbonGeo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-
-      const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
-      const roadMesh = new THREE.Mesh(ribbonGeo, roadMat);
-      roadMesh.receiveShadow = true;
-      scene.add(roadMesh);
-
-      roadNetworkRibbons.push({ type: 'curve', points: curvePts });
+      const put = (o, a) => { o.position.set(a[0], a[1], a[2]); o.scale.setScalar(a[3]); o.rotation.set(0, 0, 0); };
+      inst(new THREE.CylinderGeometry(.5, .7, 4, 6).translate(0, 2, 0), new THREE.MeshStandardMaterial({ color: 0x5b3a1e }), pines, put);
+      inst(new THREE.ConeGeometry(3.4, 11, 7).translate(0, 9.5, 0), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9 }), pines, put);
+      inst(new THREE.CylinderGeometry(.8, .9, 7, 7).translate(0, 3.5, 0), new THREE.MeshStandardMaterial({ color: 0x3f7d3a }), cacti, put);
+      inst(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: 0x7b8088, flatShading: true }), rocks, (o, a) => { o.position.set(a[0], a[1] + a[3] * .6, a[2]); o.scale.set(a[3] * 3, a[3] * 2.2, a[3] * 3); o.rotation.set(0, a[0], 0); });
     }
 
-    // --- DIVERSE & VARIED SKYSCRAPERS ARCHITECTURE ---
-    function buildDiverseSkyscrapers() {
-      // 3 Procedural Texture Styles: Cyan Mirrored Glass, 24K Gold Reflector, Dark Titanium Obsidian
-      const texCyan = generateBrightWindowTexture('#38bdf8');
-      const texGold = generateBrightWindowTexture('#f59e0b');
-      const texSlate = generateBrightWindowTexture('#94a3b8');
-
-      // Diverse Placements grouped in organic city clusters (avoiding roads)
-      const buildingClusters = [
-        // Downtown Cluster (Near Roundabout)
-        { x: -55, z: -55, type: 'stepped', h: 95, w: 26, d: 26, tex: texCyan },
-        { x: 55, z: -60, type: 'cylinder', h: 110, r: 14, tex: texGold },
-        { x: 60, z: 45, type: 'tapered', h: 80, w: 22, d: 22, tex: texSlate },
-        { x: -60, z: 50, type: 'spire', h: 130, w: 20, d: 20, tex: texCyan },
-
-        // North Hillside Elite District (Elevated terrain)
-        { x: 130, z: -170, type: 'cylinder', h: 85, r: 16, tex: texCyan },
-        { x: 180, z: -150, type: 'stepped', h: 70, w: 28, d: 24, tex: texGold },
-        { x: 80, z: -190, type: 'plaza', h: 35, w: 42, d: 32, tex: texSlate },
-        { x: 220, z: -190, type: 'tapered', h: 90, w: 22, d: 22, tex: texCyan },
-
-        // West Coastline Business District
-        { x: -140, z: -170, type: 'stepped', h: 105, w: 26, d: 26, tex: texGold },
-        { x: -100, z: -130, type: 'cylinder', h: 75, r: 13, tex: texCyan },
-        { x: -105, z: 90, type: 'spire', h: 120, w: 22, d: 22, tex: texSlate },
-        { x: -130, z: 160, type: 'plaza', h: 40, w: 38, d: 38, tex: texGold },
-
-        // South Bay District
-        { x: -70, z: 170, type: 'tapered', h: 85, w: 24, d: 24, tex: texCyan },
-        { x: 80, z: 140, type: 'cylinder', h: 95, r: 15, tex: texSlate },
-        { x: 130, z: 210, type: 'stepped', h: 65, w: 30, d: 30, tex: texGold },
-        { x: -60, z: 250, type: 'spire', h: 110, w: 18, d: 18, tex: texCyan },
-
-        // Outer Eastern Commercial Park
-        { x: 170, z: 20, type: 'plaza', h: 45, w: 45, d: 35, tex: texSlate },
-        { x: 210, z: 90, type: 'stepped', h: 78, w: 26, d: 26, tex: texCyan },
-        { x: 240, z: -40, type: 'cylinder', h: 88, r: 14, tex: texGold }
-      ];
-
-      buildingClusters.forEach(b => {
-        const baseElevation = getElevation(b.x, b.z);
-
-        if (b.type === 'cylinder') {
-          // Cylindrical Glass Tower
-          const geo = new THREE.CylinderGeometry(b.r, b.r, b.h, 24);
-          const mat = new THREE.MeshStandardMaterial({
-            color: 0xffffff,
-            map: b.tex,
-            roughness: 0.2,
-            metalness: 0.7
-          });
-          const mesh = new THREE.Mesh(geo, mat);
-          mesh.position.set(b.x, baseElevation + b.h / 2, b.z);
-          mesh.castShadow = true;
-          mesh.receiveShadow = true;
-          scene.add(mesh);
-
-          // Crown antenna with red flashing beacon
-          createRoofBeacon(b.x, baseElevation + b.h, b.z);
-          buildingColliders.push({ minX: b.x - b.r, maxX: b.x + b.r, minZ: b.z - b.r, maxZ: b.z + b.r });
-
-        } else if (b.type === 'stepped') {
-          // 3-Tier Stepped Art-Deco / Modern Tower
-          const tier1H = b.h * 0.5;
-          const tier2H = b.h * 0.3;
-          const tier3H = b.h * 0.2;
-
-          // Tier 1 Base
-          const m1 = new THREE.Mesh(new THREE.BoxGeometry(b.w, tier1H, b.d), new THREE.MeshStandardMaterial({ color: 0xffffff, map: b.tex, roughness: 0.3 }));
-          m1.position.set(b.x, baseElevation + tier1H / 2, b.z);
-          m1.castShadow = true;
-          scene.add(m1);
-
-          // Tier 2 Mid
-          const m2 = new THREE.Mesh(new THREE.BoxGeometry(b.w * 0.75, tier2H, b.d * 0.75), new THREE.MeshStandardMaterial({ color: 0xffffff, map: b.tex, roughness: 0.3 }));
-          m2.position.set(b.x, baseElevation + tier1H + tier2H / 2, b.z);
-          m2.castShadow = true;
-          scene.add(m2);
-
-          // Tier 3 Top
-          const m3 = new THREE.Mesh(new THREE.BoxGeometry(b.w * 0.5, tier3H, b.d * 0.5), new THREE.MeshStandardMaterial({ color: 0xffffff, map: b.tex, roughness: 0.3 }));
-          m3.position.set(b.x, baseElevation + tier1H + tier2H + tier3H / 2, b.z);
-          m3.castShadow = true;
-          scene.add(m3);
-
-          createRoofBeacon(b.x, baseElevation + b.h, b.z);
-          buildingColliders.push({ minX: b.x - b.w / 2, maxX: b.x + b.w / 2, minZ: b.z - b.d / 2, maxZ: b.z + b.d / 2 });
-
-        } else if (b.type === 'tapered') {
-          // Tapered modern tower
-          const geo = new THREE.CylinderGeometry(b.w * 0.4, b.w * 0.6, b.h, 4);
-          geo.rotateY(Math.PI / 4);
-          const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: b.tex, roughness: 0.25, metalness: 0.5 });
-          const mesh = new THREE.Mesh(geo, mat);
-          mesh.position.set(b.x, baseElevation + b.h / 2, b.z);
-          mesh.castShadow = true;
-          mesh.receiveShadow = true;
-          scene.add(mesh);
-
-          createRoofBeacon(b.x, baseElevation + b.h, b.z);
-          buildingColliders.push({ minX: b.x - b.w / 2, maxX: b.x + b.w / 2, minZ: b.z - b.d / 2, maxZ: b.z + b.d / 2 });
-
-        } else if (b.type === 'spire') {
-          // Ultra-Tall Spire Skyscraper with Needle Top
-          const bodyH = b.h * 0.85;
-          const spireH = b.h * 0.15;
-
-          const m1 = new THREE.Mesh(new THREE.BoxGeometry(b.w, bodyH, b.d), new THREE.MeshStandardMaterial({ color: 0xffffff, map: b.tex, roughness: 0.2, metalness: 0.6 }));
-          m1.position.set(b.x, baseElevation + bodyH / 2, b.z);
-          m1.castShadow = true;
-          scene.add(m1);
-
-          const needle = new THREE.Mesh(new THREE.ConeGeometry(2, spireH, 8), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9 }));
-          needle.position.set(b.x, baseElevation + bodyH + spireH / 2, b.z);
-          scene.add(needle);
-
-          createRoofBeacon(b.x, baseElevation + b.h, b.z);
-          buildingColliders.push({ minX: b.x - b.w / 2, maxX: b.x + b.w / 2, minZ: b.z - b.d / 2, maxZ: b.z + b.d / 2 });
-
-        } else {
-          // Low-Rise Commercial Shopping Plaza
-          const mesh = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), new THREE.MeshStandardMaterial({ color: 0xffffff, map: b.tex, roughness: 0.4 }));
-          mesh.position.set(b.x, baseElevation + b.h / 2, b.z);
-          mesh.castShadow = true;
-          mesh.receiveShadow = true;
-          scene.add(mesh);
-
-          buildingColliders.push({ minX: b.x - b.w / 2, maxX: b.x + b.w / 2, minZ: b.z - b.d / 2, maxZ: b.z + b.d / 2 });
-        }
-      });
-    }
-
-    function createRoofBeacon(x, y, z) {
-      const beacon = new THREE.Mesh(
-        new THREE.SphereGeometry(0.6, 8, 8),
-        new THREE.MeshBasicMaterial({ color: 0xef4444 })
-      );
-      beacon.position.set(x, y + 0.6, z);
-      scene.add(beacon);
-    }
-
-    function buildCollectibles() {
-      // 8 Floating Gold Crates along the organic avenues & hills
-      const locations = [
-        { x: 0, z: -80 }, { x: 120, z: -100 }, { x: 210, z: -240 },
-        { x: -170, z: -50 }, { x: -120, z: 80 }, { x: 140, z: 120 },
-        { x: 0, z: 160 }, { x: -220, z: 220 }
-      ];
-
-      locations.forEach(loc => {
-        const y = getElevation(loc.x, loc.z) + 1.8;
-        const group = new THREE.Group();
-        const box = new THREE.Mesh(
-          new THREE.BoxGeometry(2.4, 2.4, 2.4),
-          new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xb45309, roughness: 0.2 })
-        );
-        group.add(box);
-        group.position.set(loc.x, y, loc.z);
-        scene.add(group);
-        coinCrates.push({ group, active: true, x: loc.x, y: y, z: loc.z });
-      });
-    }
-
-    // --- CAR 3D MESH (EXOTIC SPORTS CAR) ---
+    // ---------------- CAR ----------------
     function buildCar() {
-      car = new THREE.Group();
-
-      // Sports chassis with glossy orange coat
-      const bodyGeo = new THREE.BoxGeometry(2.3, 0.75, 4.6);
-      const bodyMat = new THREE.MeshStandardMaterial({
-        color: new THREE.Color(currentUser.carColor || '#f97316'),
-        roughness: 0.12,
-        metalness: 0.8
+      car = new THREE.Group(); car.rotation.order = 'YXZ';
+      const box = (w, h, d, c, x, y, z, extra) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial(Object.assign({ color: c }, extra || {}))); m.position.set(x, y, z); m.castShadow = true; car.add(m); return m; };
+      carBody = box(2.3, .75, 4.6, me.carColor, 0, .65, 0, { roughness: .12, metalness: .8 });
+      box(1.7, .55, 2.3, 0x050811, 0, 1.25, -.3, { roughness: .1 });
+      box(2.1, .08, .6, 0x0f172a, 0, 1.35, -2.1);
+      [[-.8, .65, 2.31, 0xffffff], [.8, .65, 2.31, 0xffffff], [-.8, .65, -2.31, 0xef4444], [.8, .65, -2.31, 0xef4444]].forEach((l) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(.45, .15, .1), new THREE.MeshBasicMaterial({ color: l[3] })); m.position.set(l[0], l[1], l[2]); car.add(m);
       });
-      carBodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
-      carBodyMesh.position.y = 0.65;
-      carBodyMesh.castShadow = true;
-      car.add(carBodyMesh);
-
-      // Tinted cabin glass
-      const cabinGeo = new THREE.BoxGeometry(1.7, 0.55, 2.3);
-      const cabinMat = new THREE.MeshStandardMaterial({ color: 0x050811, roughness: 0.1 });
-      const cabin = new THREE.Mesh(cabinGeo, cabinMat);
-      cabin.position.set(0, 1.25, -0.3);
-      car.add(cabin);
-
-      // Carbon fiber wing
-      const wing = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.08, 0.6), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-      wing.position.set(0, 1.35, -2.1);
-      car.add(wing);
-
-      // Headlights & Taillights
-      const hLightL = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.15, 0.1), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-      hLightL.position.set(-0.8, 0.65, 2.31);
-      const hLightR = hLightL.clone();
-      hLightR.position.x = 0.8;
-      car.add(hLightL);
-      car.add(hLightR);
-
-      const tLightL = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.15, 0.1), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
-      tLightL.position.set(-0.8, 0.65, -2.31);
-      const tLightR = tLightL.clone();
-      tLightR.position.x = 0.8;
-      car.add(tLightL);
-      car.add(tLightR);
-
-      // Wheels
-      const wheelGeo = new THREE.CylinderGeometry(0.44, 0.44, 0.45, 16);
-      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.8 });
-
-      const wheelOffsets = [
-        { x: -1.2, y: 0.44, z: 1.4 },
-        { x: 1.2, y: 0.44, z: 1.4 },
-        { x: -1.2, y: 0.44, z: -1.4 },
-        { x: 1.2, y: 0.44, z: -1.4 }
-      ];
-
-      wheelOffsets.forEach((wp) => {
-        const w = new THREE.Mesh(wheelGeo, wheelMat);
-        w.rotation.z = Math.PI / 2;
-        w.position.set(wp.x, wp.y, wp.z);
-        w.castShadow = true;
-        car.add(w);
-        carWheels.push(w);
+      const wg = new THREE.CylinderGeometry(.44, .44, .45, 16), wm = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: .8 });
+      [[-1.2, 1.4], [1.2, 1.4], [-1.2, -1.4], [1.2, -1.4]].forEach((p) => {
+        const w = new THREE.Mesh(wg, wm); w.rotation.z = Math.PI / 2; w.position.set(p[0], .44, p[1]); w.castShadow = true;
+        const holder = new THREE.Group(); holder.position.copy(w.position); w.position.set(0, 0, 0); holder.add(w); car.add(holder); wheels.push(w);
       });
-
-      // Spawn on western entrance of Roundabout
-      carState.x = -36;
-      carState.z = 0;
-      carState.y = getElevation(carState.x, carState.z) + 0.45;
-      car.position.set(carState.x, carState.y, carState.z);
       scene.add(car);
     }
 
-    function applyVehiclePaint(hexColor) {
-      if (carBodyMesh) carBodyMesh.material.color.set(hexColor);
-    }
+    // ---------------- PHYSICS ----------------
+    const P = { x: -36, z: 0, y: 0, a: Math.PI / 2, vx: 0, vz: 0, vy: 0, grounded: true, air: 0, steer: 0, nitro: 100, pitch: 0, roll: 0, lastVy: 0, spin: 0 };
+    const input = { forward: false, backward: false, left: false, right: false, nitro: false, hand: false };
+    const CAR_R = 1.7;
 
-    function setCarColor(hexColor, name) {
-      currentUser.carColor = hexColor;
-      applyVehiclePaint(hexColor);
+    function step(h) {
+      const fx = Math.sin(P.a), fz = Math.cos(P.a), lx = Math.cos(P.a), lz = -Math.sin(P.a);
+      let vf = P.vx * fx + P.vz * fz, vl = P.vx * lx + P.vz * lz;
+      const ti = (input.left ? 1 : 0) - (input.right ? 1 : 0);
+      P.steer += (ti - P.steer) * Math.min(1, h * (ti ? 7 : 10));
+      const useN = input.nitro && P.nitro > 0 && vf > 5 && P.grounded;
+      P.nitro = useN ? Math.max(0, P.nitro - 28 * h) : Math.min(100, P.nitro + 10 * h);
 
-      if (currentUser.uid && currentUser.uid !== 'guest') {
-        database.ref('users/' + currentUser.uid).update({ carColor: hexColor });
-      }
-      localStorage.setItem('zchess_active_user', JSON.stringify(currentUser));
-      toggleGarage();
-    }
-
-    function toggleGarage() {
-      document.getElementById('modal-garage').classList.toggle('hidden');
-    }
-
-    // --- CONTROLS INPUT LISTENER ---
-    function initInputListeners() {
-      window.addEventListener('keydown', (e) => {
-        if (e.code === 'KeyW' || e.code === 'ArrowUp') inputs.forward = true;
-        if (e.code === 'KeyS' || e.code === 'ArrowDown') inputs.backward = true;
-        if (e.code === 'KeyA' || e.code === 'ArrowLeft') inputs.left = true;
-        if (e.code === 'KeyD' || e.code === 'ArrowRight') inputs.right = true;
-        if (e.code === 'Space') inputs.nitro = true;
-      });
-
-      window.addEventListener('keyup', (e) => {
-        if (e.code === 'KeyW' || e.code === 'ArrowUp') inputs.forward = false;
-        if (e.code === 'KeyS' || e.code === 'ArrowDown') inputs.backward = false;
-        if (e.code === 'KeyA' || e.code === 'ArrowLeft') inputs.left = false;
-        if (e.code === 'KeyD' || e.code === 'ArrowRight') inputs.right = false;
-        if (e.code === 'Space') inputs.nitro = false;
-      });
-
-      bindTouch('btn-gas', 'forward');
-      bindTouch('btn-brake', 'backward');
-      bindTouch('btn-left', 'left');
-      bindTouch('btn-right', 'right');
-      bindTouch('btn-boost', 'nitro');
-    }
-
-    function bindTouch(id, key) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.addEventListener('mousedown', () => inputs[key] = true);
-      el.addEventListener('mouseup', () => inputs[key] = false);
-      el.addEventListener('touchstart', (e) => { e.preventDefault(); inputs[key] = true; });
-      el.addEventListener('touchend', (e) => { e.preventDefault(); inputs[key] = false; });
-    }
-
-    // --- PHYSICS ENGINE: 0-100 ACCELERATION & UNEVEN TERRAIN ADAPTATION ---
-    function updatePhysics(dt) {
-      // Nitro Boost Handling
-      let accelMultiplier = 1.0;
-      let topSpeed = GTA_PHYSICS.TOP_SPEED_KMH;
-
-      if (inputs.nitro && carState.nitro > 0 && carState.speedKmh > 10) {
-        accelMultiplier = 1.55;
-        topSpeed = 255;
-        carState.nitro = Math.max(0, carState.nitro - 25 * dt);
+      if (P.grounded) {
+        const top = useN ? 72 : 58;
+        if (input.forward) vf += (vf < 0 ? 20 : 9 * (1 - Math.pow(Math.max(0, vf) / top, 2)) * (useN ? 1.7 : 1)) * h;
+        else if (input.backward) vf += (vf > .5 ? -24 : -7 * Math.max(0, 1 - Math.pow(-vf / 14, 2))) * h;
+        else vf -= Math.sign(vf) * Math.min(Math.abs(vf), 1.5 * h);                 // engine braking
+        vf -= (Math.sign(vf) * .6 + .0018 * vf * Math.abs(vf)) * h;                  // rolling + air drag
+        if (input.hand) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 14 * h);        // handbrake
+        vl *= Math.exp(-(input.hand ? 1.6 : 10) * h);                                // tyre grip
+        P.vx = vf * fx + vl * lx; P.vz = vf * fz + vl * lz;
+        // slope: uphill slows, downhill speeds up
+        const gx = Math.max(-1.2, Math.min(1.2, (heightAt(P.x + 1, P.z) - heightAt(P.x - 1, P.z)) / 2));
+        const gz = Math.max(-1.2, Math.min(1.2, (heightAt(P.x, P.z + 1) - heightAt(P.x, P.z - 1)) / 2));
+        P.vx -= G * .8 * gx * h; P.vz -= G * .8 * gz * h;
+        const sa = P.steer * .62 / (1 + Math.pow(Math.abs(vf) / 12, 2));
+        P.a += vf * Math.tan(sa) / 2.8 * (input.hand ? 1.5 : 1) * h;
       } else {
-        carState.nitro = Math.min(100, carState.nitro + 12 * dt);
+        P.a += P.steer * .8 * h;                                                     // small air steering
       }
 
-      document.getElementById('hud-nitro-bar').style.width = carState.nitro + '%';
-      document.getElementById('hud-nitro-pct').innerText = Math.round(carState.nitro) + '%';
+      P.x += P.vx * h; P.z += P.vz * h;
 
-      // 0 to 100 km/h progressive buildup (~4.5s)
-      if (inputs.forward) {
-        const speedRatio = Math.max(0, 1 - (carState.speedKmh / topSpeed));
-        const torqueCurve = Math.pow(speedRatio, 0.7);
-        const deltaAccel = GTA_PHYSICS.ACCEL_KMH * (1.1 + torqueCurve) * accelMultiplier * dt;
-        carState.speedKmh = Math.min(topSpeed, carState.speedKmh + deltaAccel);
-      } else if (inputs.backward) {
-        if (carState.speedKmh > 2) {
-          carState.speedKmh = Math.max(0, carState.speedKmh - GTA_PHYSICS.BRAKE_KMH * dt);
+      // Buildings (can be jumped over if you're high enough)
+      for (const b of colliders) {
+        if (P.y > b.top) continue;
+        const l = P.x - (b.x0 - CAR_R), r = (b.x1 + CAR_R) - P.x, t = P.z - (b.z0 - CAR_R), d = (b.z1 + CAR_R) - P.z;
+        if (l < 0 || r < 0 || t < 0 || d < 0) continue;
+        if (Math.min(l, r) < Math.min(t, d)) {
+          const n = l < r ? -1 : 1; P.x = n < 0 ? b.x0 - CAR_R : b.x1 + CAR_R;
+          const vn = P.vx * n; if (vn < 0) P.vx -= 1.35 * vn; P.vz *= .97;
         } else {
-          carState.speedKmh = Math.max(-GTA_PHYSICS.REVERSE_MAX_KMH, carState.speedKmh - (GTA_PHYSICS.ACCEL_KMH * 0.7) * dt);
+          const n = t < d ? -1 : 1; P.z = n < 0 ? b.z0 - CAR_R : b.z1 + CAR_R;
+          const vn = P.vz * n; if (vn < 0) P.vz -= 1.35 * vn; P.vx *= .97;
+        }
+      }
+      // World edge
+      const rr = Math.hypot(P.x, P.z);
+      if (rr > 1090) { const k = 1090 / rr; P.x *= k; P.z *= k; const nx = P.x / 1090, nz2 = P.z / 1090, vn = P.vx * nx + P.vz * nz2; if (vn > 0) { P.vx -= 1.3 * vn * nx; P.vz -= 1.3 * vn * nz2; } }
+
+      // Vertical: grounded <-> airborne
+      const g = heightAt(P.x, P.z);
+      if (P.grounded) {
+        const freeY = P.y + P.lastVy * h - .5 * G * h * h;
+        if (g < freeY - .04) { P.grounded = false; P.vy = P.lastVy - G * h; P.y = freeY; P.air = h; }   // drove off an edge / ramp lip
+        else {
+          const vyG = (g - P.y) / h;
+          P.lastVy = Math.max(-30, Math.min(40, P.lastVy * .5 + vyG * .5)); P.y = g;
         }
       } else {
-        carState.speedKmh *= Math.pow(GTA_PHYSICS.DRAG_COEFF, dt * 60);
-        if (Math.abs(carState.speedKmh) < 0.2) carState.speedKmh = 0;
-      }
-
-      // Steering
-      const speedNorm = Math.abs(carState.speedKmh) / 100;
-      const steerFactor = 1 / (1 + speedNorm * 0.55);
-      if (Math.abs(carState.speedKmh) > 1) {
-        const dir = carState.speedKmh >= 0 ? 1 : -1;
-        if (inputs.left) carState.angle += GTA_PHYSICS.STEER_SPEED * steerFactor * dir;
-        if (inputs.right) carState.angle -= GTA_PHYSICS.STEER_SPEED * steerFactor * dir;
-      }
-
-      // Convert speed to 3D world movement
-      const speedWorldUnits = (carState.speedKmh / 3.6) * dt;
-      const nextX = carState.x + Math.sin(carState.angle) * speedWorldUnits;
-      const nextZ = carState.z + Math.cos(carState.angle) * speedWorldUnits;
-
-      // Building AABB Collisions
-      let collision = false;
-      for (let i = 0; i < buildingColliders.length; i++) {
-        const b = buildingColliders[i];
-        if (nextX >= b.minX - 1.2 && nextX <= b.maxX + 1.2 && nextZ >= b.minZ - 1.2 && nextZ <= b.maxZ + 1.2) {
-          collision = true;
-          break;
+        P.vy -= G * h; P.y += P.vy * h; P.air += h;
+        if (P.y <= g) {                                                                  // landing
+          const impact = -P.vy, air = P.air;
+          P.y = g; P.grounded = true; P.lastVy = 0; P.vy = 0; P.air = 0;
+          if (impact > 18) { P.vx *= .93; P.vz *= .93; }
+          if (air >= .8) awardCoins(Math.min(600, Math.round(air * air * 18 + air * 22)), `AIR TIME ${air.toFixed(1)}s`);
         }
       }
-
-      if (!collision) {
-        carState.x = nextX;
-        carState.z = nextZ;
-      } else {
-        carState.speedKmh = -carState.speedKmh * 0.35;
-      }
-
-      // Dynamic Height on Uneven Terrain & Hill Clamping
-      const groundY = getElevation(carState.x, carState.z) + 0.45;
-      carState.y += (groundY - carState.y) * 0.25;
-
-      // Calculate Terrain Slope Pitch & Roll
-      const forwardY = getElevation(carState.x + Math.sin(carState.angle) * 2, carState.z + Math.cos(carState.angle) * 2);
-      const slopePitch = Math.atan2(forwardY - groundY, 2);
-      carState.pitch += (slopePitch - carState.pitch) * 0.15;
-
-      // Apply transforms to Car 3D Mesh
-      if (car) {
-        car.position.set(carState.x, carState.y, carState.z);
-        car.rotation.set(0, carState.angle, 0);
-        car.rotateX(-carState.pitch);
-
-        const wheelRot = (speedWorldUnits / 0.44);
-        carWheels.forEach((w) => w.rotation.x += wheelRot);
-      }
-
-      // Check Collectible Crates
-      coinCrates.forEach((crate) => {
-        if (!crate.active) return;
-        crate.group.rotation.y += 0.025;
-        const dist = Math.hypot(carState.x - crate.x, carState.z - crate.z);
-        if (dist < 3.5) {
-          crate.active = false;
-          crate.group.visible = false;
-          awardCoins(50, 'Z-DISTRICT LOOT');
-
-          setTimeout(() => {
-            crate.active = true;
-            crate.group.visible = true;
-          }, 20000);
-        }
-      });
-
-      // Update HUD Speedometer
-      document.getElementById('hud-speed').innerText = Math.round(Math.abs(carState.speedKmh));
     }
 
-    // --- GTA THIRD-PERSON CAMERA ---
-    function updateCamera() {
-      const camDist = 9.5 + (Math.abs(carState.speedKmh) / 220) * 3.5;
-      const camHeight = 3.8 + (Math.abs(carState.speedKmh) / 220) * 1.2;
-
-      const targetX = carState.x - Math.sin(carState.angle) * camDist;
-      const targetZ = carState.z - Math.cos(carState.angle) * camDist;
-      const targetY = carState.y + camHeight;
-
-      camera.position.x += (targetX - camera.position.x) * 0.12;
-      camera.position.z += (targetZ - camera.position.z) * 0.12;
-      camera.position.y += (targetY - camera.position.y) * 0.12;
-      camera.lookAt(carState.x, carState.y + 1.2, carState.z);
+    // ---------------- INPUT ----------------
+    const keyMap = { KeyW: 'forward', ArrowUp: 'forward', KeyS: 'backward', ArrowDown: 'backward', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', Space: 'nitro', ShiftLeft: 'hand', ShiftRight: 'hand' };
+    function initInput() {
+      addEventListener('keydown', (e) => { if (keyMap[e.code]) { input[keyMap[e.code]] = true; e.preventDefault(); } });
+      addEventListener('keyup', (e) => { if (keyMap[e.code]) input[keyMap[e.code]] = false; });
+      addEventListener('blur', () => { for (const k in input) input[k] = false; });
+      [['btn-gas', 'forward'], ['btn-brake', 'backward'], ['btn-left', 'left'], ['btn-right', 'right'], ['btn-boost', 'nitro']].forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        el.addEventListener('pointerdown', (e) => { e.preventDefault(); input[key] = true; });
+        ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => el.addEventListener(ev, () => { input[key] = false; }));
+      });
     }
 
-    // --- ORGANIC GTA RADAR MINI-MAP ---
-    function updateRadar() {
-      if (!radarCtx) return;
-      radarCtx.clearRect(0, 0, 128, 128);
+    // ---------------- RENDER LOOP ----------------
+    function updateVisuals(dt) {
+      const fx = Math.sin(P.a), fz = Math.cos(P.a), lx = Math.cos(P.a), lz = -Math.sin(P.a);
+      let tp, tr;
+      if (P.grounded) {
+        tp = Math.atan2(heightAt(P.x + fx * 1.4, P.z + fz * 1.4) - heightAt(P.x - fx * 1.4, P.z - fz * 1.4), 2.8);
+        tr = Math.atan2(heightAt(P.x + lx, P.z + lz) - heightAt(P.x - lx, P.z - lz), 2);
+      } else { tp = Math.atan2(P.vy, Math.hypot(P.vx, P.vz) + .1) * .8; tr = 0; }
+      const k = 1 - Math.exp(-(P.grounded ? 14 : 4) * dt);
+      P.pitch += (tp - P.pitch) * k; P.roll += (tr - P.roll) * k;
+      car.position.set(P.x, P.y, P.z); car.rotation.set(-P.pitch, P.a, P.roll);
+      const sp = Math.hypot(P.vx, P.vz), vf = P.vx * fx + P.vz * fz;
+      wheels.forEach((w) => { w.rotation.x += vf * dt / .44; });
 
-      // Bright modern radar background
-      radarCtx.fillStyle = '#0f172a';
-      radarCtx.fillRect(0, 0, 128, 128);
+      // Chase camera
+      const dist = 9 + sp * .09, hgt = 3.6 + sp * .025, kc = 1 - Math.exp(-6 * dt);
+      const tx = P.x - fx * dist, tz = P.z - fz * dist;
+      camera.position.x += (tx - camera.position.x) * kc; camera.position.z += (tz - camera.position.z) * kc;
+      camera.position.y += (P.y + hgt - camera.position.y) * kc;
+      camera.position.y = Math.max(camera.position.y, heightAt(camera.position.x, camera.position.z) + 1.5);
+      camera.lookAt(P.x, P.y + 1.4, P.z);
+      const fov = 60 + Math.min(16, sp * .22); if (Math.abs(camera.fov - fov) > .1) { camera.fov = fov; camera.updateProjectionMatrix(); }
+      sun.position.set(P.x + 150, P.y + 300, P.z + 100); sun.target.position.set(P.x, P.y, P.z); sun.target.updateMatrixWorld();
 
-      radarCtx.save();
-      radarCtx.translate(64, 64);
-      radarCtx.rotate(-carState.angle);
-
-      const scale = 0.22;
-
-      // Draw Organic Road Ribbons on Mini-Map
-      radarCtx.strokeStyle = '#334155';
-      radarCtx.lineWidth = 4;
-      roadNetworkRibbons.forEach(r => {
-        if (r.type === 'circle') {
-          const cx = (r.x - carState.x) * scale;
-          const cz = (r.z - carState.z) * scale;
-          radarCtx.beginPath();
-          radarCtx.arc(cx, cz, r.r * scale, 0, Math.PI * 2);
-          radarCtx.stroke();
-        } else if (r.type === 'curve') {
-          radarCtx.beginPath();
-          for (let i = 0; i < r.points.length; i++) {
-            const px = (r.points[i].x - carState.x) * scale;
-            const pz = (r.points[i].z - carState.z) * scale;
-            if (i === 0) radarCtx.moveTo(px, pz);
-            else radarCtx.lineTo(px, pz);
-          }
-          radarCtx.stroke();
-        }
-      });
-
-      // Draw Building Footprints
-      radarCtx.fillStyle = '#1e293b';
-      buildingColliders.forEach(b => {
-        const bx = ((b.minX + b.maxX) / 2 - carState.x) * scale;
-        const bz = ((b.minZ + b.maxZ) / 2 - carState.z) * scale;
-        const bw = (b.maxX - b.minX) * scale;
-        const bd = (b.maxZ - b.minZ) * scale;
-        radarCtx.fillRect(bx - bw / 2, bz - bd / 2, bw, bd);
-      });
-
-      // Draw Collectibles as yellow blips
-      radarCtx.fillStyle = '#f59e0b';
-      coinCrates.forEach((c) => {
-        if (!c.active) return;
-        const px = (c.x - carState.x) * scale;
-        const pz = (c.z - carState.z) * scale;
-        radarCtx.beginPath();
-        radarCtx.arc(px, pz, 2.5, 0, Math.PI * 2);
-        radarCtx.fill();
-      });
-
-      radarCtx.restore();
-
-      // Draw Player Arrow at Center (Tactical Orange)
-      radarCtx.save();
-      radarCtx.translate(64, 64);
-      radarCtx.fillStyle = '#f97316';
-      radarCtx.beginPath();
-      radarCtx.moveTo(0, -6);
-      radarCtx.lineTo(5, 5);
-      radarCtx.lineTo(0, 2);
-      radarCtx.lineTo(-5, 5);
-      radarCtx.closePath();
-      radarCtx.fill();
-      radarCtx.restore();
+      // HUD
+      const kmh = Math.round(sp * 3.6), sEl = document.getElementById('hud-speed');
+      if (sEl.textContent != kmh) sEl.textContent = kmh;
+      const np = Math.round(P.nitro);
+      document.getElementById('hud-nitro-bar').style.width = np + '%'; document.getElementById('hud-nitro-pct').textContent = np + '%';
+      const aEl = document.getElementById('hud-air');
+      if (!P.grounded && P.air > .3) { aEl.classList.remove('hidden'); aEl.textContent = `AIR ${P.air.toFixed(1)}s`; } else aEl.classList.add('hidden');
     }
 
-    function onWindowResize() {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
+    let radarT = 0;
+    function updateRadar(dt) {
+      radarT += dt; if (radarT > .25) { radarT = 0; document.getElementById('hud-biome').textContent = biomeName(P.x, P.z); }
+      const c = radarCtx, s = .12;
+      c.fillStyle = '#0c1a2b'; c.fillRect(0, 0, 128, 128);
+      c.save(); c.translate(64, 64); c.rotate(P.a + Math.PI);
+      c.fillStyle = '#243042'; c.beginPath(); c.arc(-P.x * s, -P.z * s, 1000 * s, 0, 7); c.fill();
+      c.fillStyle = '#374151'; c.beginPath(); c.arc(-P.x * s, -P.z * s, 375 * s, 0, 7); c.fill();
+      c.fillStyle = '#64748b';
+      for (const b of colliders) { const x = (b.x0 - P.x) * s, z = (b.z0 - P.z) * s; if (Math.abs(x) < 90 && Math.abs(z) < 90) c.fillRect(x, z, (b.x1 - b.x0) * s, (b.z1 - b.z0) * s); }
+      c.fillStyle = '#f97316';
+      for (const r of ramps) { const x = (r.x - P.x) * s, z = (r.z - P.z) * s; if (Math.abs(x) < 90 && Math.abs(z) < 90) { c.beginPath(); c.arc(x, z, 2.5, 0, 7); c.fill(); } }
+      c.restore();
+      c.save(); c.translate(64, 64); c.fillStyle = '#f59e0b'; c.beginPath(); c.moveTo(0, -6); c.lineTo(5, 5); c.lineTo(0, 2); c.lineTo(-5, 5); c.closePath(); c.fill(); c.restore();
     }
 
-    // Auto-Boot
-    syncHUD();
-    initThreeScene();
+    function init() {
+      scene = new THREE.Scene(); scene.background = new THREE.Color(0x93c5fd); scene.fog = new THREE.FogExp2(0x93c5fd, .00085);
+      camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, .1, 3000);
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      document.getElementById('canvas-container').appendChild(renderer.domElement);
+      scene.add(new THREE.AmbientLight(0xffffff, 1.0), new THREE.HemisphereLight(0xbae6fd, 0x475569, .9));
+      sun = new THREE.DirectionalLight(0xfffbeb, 2.0); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+      Object.assign(sun.shadow.camera, { near: 1, far: 700, left: -110, right: 110, top: 110, bottom: -110 });
+      scene.add(sun, sun.target);
+      buildWorld(); buildCar(); initInput();
+      radarCtx = document.getElementById('radar-canvas').getContext('2d');
+      P.y = heightAt(P.x, P.z); camera.position.set(P.x - 9, P.y + 4, P.z);
+      addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+      const H = 1 / 90; let acc = 0, last = performance.now();
+      (function loop(now) {
+        requestAnimationFrame(loop);
+        const dt = Math.min((now - last) / 1000, .1); last = now; acc += dt;
+        while (acc >= H) { step(H); acc -= H; }
+        updateVisuals(dt); updateRadar(dt); renderer.render(scene, camera);
+      })(last);
+    }
+    init();
   </script>
 </body>
 </html>

@@ -331,12 +331,12 @@
     const ramps = [], domes = [], boxes = [], bigCacti = [], roads = [], samples = [], hsamples = [], parks = [], placed = [];
     const treeP = [], treeD = [], cacti = [], rocks = [];
     const CELL = 24, grid = new Map();
-    function addCircle(x, z, r, top) {
+    function addCircle(x, z, r, top, roof) {
       const k = Math.floor(x / CELL) + ',' + Math.floor(z / CELL); let a = grid.get(k); if (!a) grid.set(k, a = []);
-      a.push({ x, z, r, top });
+      a.push({ x, z, r, top, roof: !!roof });
     }
     let _ramp = false;
-    function heightAt(x, z, ref) {
+    function heightAt(x, z, ref, nb) {                          // nb: ignore building roofs (slope / tilt maths)
       if (ref === undefined) ref = 1e9;
       let y = terrain(x, z); _ramp = false;
       for (const p of ramps) {
@@ -352,6 +352,20 @@
         if (q >= d.RR) continue;
         const s = d.y0 + d.h * (1 - q / d.RR);
         if (s > y) { y = s; _ramp = true; }
+      }
+      if (ref < 1e8 && !nb) {                                   // rooftops are real surfaces: a car above a roof lands on it
+        for (const b of boxes) {
+          if (ref < b.top - .3) continue;
+          const dx = x - b.x, dz = z - b.z; if (dx * dx + dz * dz > b.R2) continue;
+          const u = dx * b.c + dz * b.s, w = -dx * b.s + dz * b.c; if (Math.abs(u) > b.hw || Math.abs(w) > b.hd) continue;
+          let sy = b.top; if (b.pk) { const t = Math.max(Math.abs(u) / b.pa, Math.abs(w) / b.pb); if (t < 1) sy += b.pk * (1 - t); }
+          if (sy > y) { y = sy; _ramp = false; }
+        }
+        const gx0 = Math.floor(x / CELL), gz0 = Math.floor(z / CELL);
+        for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) {
+          const arr = grid.get((gx0 + a) + ',' + (gz0 + c)); if (!arr) continue;
+          for (const o of arr) { if (!o.roof || ref < o.top - .3) continue; const dx = x - o.x, dz = z - o.z; if (dx * dx + dz * dz < o.r * o.r && o.top > y) { y = o.top; _ramp = false; } }
+        }
       }
       return y;
     }
@@ -576,7 +590,8 @@
       return [tc.r, tc.g, tc.b];
     }
     const uvr = () => ({ ou: Math.floor(rnd() * 8) / 8, ov: Math.floor(rnd() * 16) / 16 });
-    function pushCol(x, z, th, hw, hd, top) { boxes.push({ x, z, hw, hd, c: Math.cos(th), s: Math.sin(th), top, R2: Math.pow(Math.hypot(hw, hd) + 3, 2) }); }
+    function pushCol(x, z, th, hw, hd, top) { hw += .15; hd += .15; boxes.push({ x, z, hw, hd, c: Math.cos(th), s: Math.sin(th), top, pk: 0, pa: 1, pb: 1, R2: Math.pow(Math.hypot(hw, hd) + 3, 2) }); }
+    function lastRoof(pk, pa, pb) { const b = boxes[boxes.length - 1]; b.pk = pk; b.pa = pa; b.pb = pb; }
     function roofStuff(x, z, th, hw, hd, y, tall) {
       const n = 1 + Math.floor(rnd() * 3), c = Math.cos(th), s = Math.sin(th);
       for (let i = 0; i < n; i++) {
@@ -591,9 +606,10 @@
       const plinth = (w, d) => addBox(BP, x, z, 0, w + .35, d + .35, 1.3, th, DARK, null);
       if (kind === 'house') {
         addBox(BF, x, z, 0, hw, hd, h, th, col, uvr());
-        addPyr(BP, x, z, h, hw + .8, hd + .8, 2 + rnd() * 1.6, th, 4, [.45 + rnd() * .15, .2 + rnd() * .1, .15]);
+        const rh = 2 + rnd() * 1.6;
+        addPyr(BP, x, z, h, hw + .8, hd + .8, rh, th, 4, [.45 + rnd() * .15, .2 + rnd() * .1, .15]);
         addBox(BP, x + c * hw * .4, z + s * hw * .4, h, .35, .35, 3.2, th, [.5, .3, .25], null);
-        pushCol(x, z, th, hw, hd, h + 2);
+        pushCol(x, z, th, hw, hd, h); lastRoof(rh, hw + .8, hd + .8);
       } else if (kind === 'sky') {
         const st = rnd();
         if (st < .35) {                                           // stepped tower with a spire
@@ -601,24 +617,24 @@
             const hh = h * q[1], w = hw * q[0], d = hd * q[0];
             addBox(BF, x, z, y, w, d, hh, th, col, uvr()); ledge(w, d, y + hh - .7); pushCol(x, z, th, w, d, y + hh); y += hh;
           });
-          addPyr(BP, x, z, y, hw * .5, hd * .5, 7 + rnd() * 5, th, 4, STEEL); addBox(BP, x, z, y + 7, .15, .15, 9, th, [.75, .75, .78], null); glow(x, y + 16, z, 0xff5a4a);
+          const sh = 7 + rnd() * 5; addPyr(BP, x, z, y, hw * .5, hd * .5, sh, th, 4, STEEL); lastRoof(sh, hw * .5, hd * .5); addBox(BP, x, z, y + 7, .15, .15, 9, th, [.75, .75, .78], null); glow(x, y + 16, z, 0xff5a4a);
           plinth(hw, hd);
         } else if (st < .6) {                                     // round glass tower
           const r = Math.min(hw, hd) * 1.08;
           addPrism(BF, x, z, 0, r, r, h, th, 16, col, uvr()); addPrism(BP, x, z, h - .7, r * 1.04, r * 1.04, .7, th, 16, DARK, null);
           addPrism(BP, x, z, 0, r * 1.04, r * 1.04, 1.4, th, 16, DARK, null); addPrism(BP, x, z, h, r * .5, r * .5, 5, th, 10, STEEL, null);
-          glow(x, h + 6, z, 0xff5a4a); addCircle(x, z, r * .98, h);
+          glow(x, h + 6, z, 0xff5a4a); addCircle(x, z, r * 1.04, h, true);
         } else if (st < .8) {                                     // octagonal tower with a pointed crown
           addPrism(BF, x, z, 0, hw * 1.08, hd * 1.08, h, th, 8, col, uvr()); addPrism(BP, x, z, h - .7, hw * 1.12, hd * 1.12, .7, th, 8, DARK, null);
-          addPyr(BP, x, z, h, hw * .9, hd * .9, 6 + rnd() * 6, th, 8, STEEL); glow(x, h + 12, z, 0xff5a4a); pushCol(x, z, th, hw, hd, h); plinth(hw, hd);
+          const oh = 6 + rnd() * 6; addPyr(BP, x, z, h, hw * .9, hd * .9, oh, th, 8, STEEL); glow(x, h + 12, z, 0xff5a4a); pushCol(x, z, th, hw * 1.08, hd * 1.08, h); lastRoof(oh, hw * .9, hd * .9); plinth(hw, hd);
         } else {                                                  // slab with a glass pyramid top
-          addBox(BF, x, z, 0, hw, hd, h, th, col, uvr()); ledge(hw, hd, h - .7); addPyr(BP, x, z, h, hw * .98, hd * .98, 10 + rnd() * 8, th, 4, [.45, .55, .62]);
-          glow(x, h + 14, z, 0xff5a4a); pushCol(x, z, th, hw, hd, h); plinth(hw, hd);
+          addBox(BF, x, z, 0, hw, hd, h, th, col, uvr()); ledge(hw, hd, h - .7); const sph = 10 + rnd() * 8; addPyr(BP, x, z, h, hw * .98, hd * .98, sph, th, 4, [.45, .55, .62]);
+          glow(x, h + 14, z, 0xff5a4a); pushCol(x, z, th, hw, hd, h); lastRoof(sph, hw * .98, hd * .98); plinth(hw, hd);
         }
       } else if (kind === 'office') {
         const st = rnd();
         if (st < .22) {
-          addPrism(BF, x, z, 0, hw * 1.08, hd * 1.08, h, th, 8, col, uvr()); addPrism(BP, x, z, h - .7, hw * 1.12, hd * 1.12, .7, th, 8, DARK, null); pushCol(x, z, th, hw, hd, h);
+          addPrism(BF, x, z, 0, hw * 1.08, hd * 1.08, h, th, 8, col, uvr()); addPrism(BP, x, z, h - .7, hw * 1.12, hd * 1.12, .7, th, 8, DARK, null); pushCol(x, z, th, hw * 1.08, hd * 1.08, h);
         } else if (st < .5) {
           const h1 = h * .65, h2 = h * .35;
           addBox(BF, x, z, 0, hw, hd, h1, th, col, uvr()); ledge(hw, hd, h1 - .7); pushCol(x, z, th, hw, hd, h1);
@@ -633,7 +649,7 @@
         addAwning(x, z, th, hd, 28, [.75, .2, .2]); addSign(x, z, th, hd, 12, 7.5, 10.5, 24); pushCol(x, z, th, hw, hd, h);
         const wx = x + (hw - 6) * c, wz = z + (hw - 6) * s;      // glass rotunda at one end
         addPrism(BF, wx, wz, 0, 9, 9, h + 10, th, 16, col, uvr()); addPrism(BP, wx, wz, h + 9.3, 9.4, 9.4, .7, th, 16, DARK, null); addPyr(BP, wx, wz, h + 10, 8, 8, 5, th, 16, STEEL);
-        addCircle(wx, wz, 9, h + 10); roofStuff(x, z, th, hw * .6, hd * .6, h, false);
+        addCircle(wx, wz, 9.2, h + 10, true); roofStuff(x, z, th, hw * .6, hd * .6, h, false);
       } else {                                                    // shop
         addBox(BF, x, z, 0, hw, hd, h, th, col, uvr()); addBox(BP, x, z, 0, hw + .12, hd + .12, 3.4, th, GLASS, null); ledge(hw, hd, h - .7);
         tc.setHSL(rnd(), .6, .42); addAwning(x, z, th, hd, Math.min(hw * .92, 7), [tc.r, tc.g, tc.b]); addSign(x, z, th, hd, Math.min(3.2, hw * .9), 4.1, 5.7, sg);
@@ -1062,7 +1078,7 @@
     }
 
     function step(h) {
-      const ox = P.x, oz = P.z, C = CARS[me.active] || CARS.apex, CR = C.L * .38;
+      const ox = P.x, oz = P.z, C = CARS[me.active] || CARS.apex;
       const topMul = .7 + C.spd * .06, accMul = .7 + C.acc * .06, grip = 5 + C.grp;
       const fx = Math.sin(P.a), fz = Math.cos(P.a), lx = Math.cos(P.a), lz = -Math.sin(P.a);
       let vf = P.vx * fx + P.vz * fz, vl = P.vx * lx + P.vz * lz;
@@ -1080,8 +1096,8 @@
         if (input.hand) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 14 * h);
         vl *= Math.exp(-(input.hand ? 1.6 : grip) * h);
         P.vx = vf * fx + vl * lx; P.vz = vf * fz + vl * lz;
-        const gx = Math.max(-1.3, Math.min(1.3, (heightAt(P.x + 1, P.z, P.y) - heightAt(P.x - 1, P.z, P.y)) / 2));
-        const gz = Math.max(-1.3, Math.min(1.3, (heightAt(P.x, P.z + 1, P.y) - heightAt(P.x, P.z - 1, P.y)) / 2));
+        const gx = Math.max(-1.3, Math.min(1.3, (heightAt(P.x + 1, P.z, P.y, 1) - heightAt(P.x - 1, P.z, P.y, 1)) / 2));
+        const gz = Math.max(-1.3, Math.min(1.3, (heightAt(P.x, P.z + 1, P.y, 1) - heightAt(P.x, P.z - 1, P.y, 1)) / 2));
         P.vx -= G * .5 * gx * h; P.vz -= G * .5 * gz * h;
         if (wet) { const k = Math.exp(-.1 * h); P.vx *= k; P.vz *= k; }   // water only slows you a little
         const sa = P.steer * .62 / (1 + Math.pow(Math.abs(vf) / 18, 2));
@@ -1096,30 +1112,44 @@
         const gN = heightAt(P.x, P.z, P.y), d = Math.hypot(P.vx, P.vz) * h, allow = (P.grounded ? .35 : .9) + d * 1.9;
         if (gN - P.y > allow) {
           const bx = P.x, bz = P.z, r0 = P.y + 9; P.x = ox; P.z = oz;
-          const gx = heightAt(bx + 1.5, bz, r0) - heightAt(bx - 1.5, bz, r0), gz = heightAt(bx, bz + 1.5, r0) - heightAt(bx, bz - 1.5, r0), l = Math.hypot(gx, gz);
+          const gx = heightAt(bx + 1.5, bz, r0, 1) - heightAt(bx - 1.5, bz, r0, 1), gz = heightAt(bx, bz + 1.5, r0, 1) - heightAt(bx, bz - 1.5, r0, 1), l = Math.hypot(gx, gz);
           let nx, nzz; if (l < .01) { const sp = Math.hypot(P.vx, P.vz) || 1; nx = -P.vx / sp; nzz = -P.vz / sp; } else { nx = -gx / l; nzz = -gz / l; }
           const vn = P.vx * nx + P.vz * nzz; if (vn < 0) { P.vx -= 1.25 * vn * nx; P.vz -= 1.25 * vn * nzz; }
           P.vx *= .8; P.vz *= .8;
         }
       }
-      for (const b of boxes) {
-        if (P.y > b.top) continue;
-        const dx = P.x - b.x, dz = P.z - b.z; if (dx * dx + dz * dz > b.R2) continue;
-        const u = dx * b.c + dz * b.s, w = -dx * b.s + dz * b.c, pu = b.hw + CR - Math.abs(u), pwd = b.hd + CR - Math.abs(w);
-        if (pu <= 0 || pwd <= 0) continue;
-        let nx, nzz;
-        if (pu < pwd) { const sg = u < 0 ? -1 : 1; nx = sg * b.c; nzz = sg * b.s; P.x += nx * pu; P.z += nzz * pu; }
-        else { const sg = w < 0 ? -1 : 1; nx = -sg * b.s; nzz = sg * b.c; P.x += nx * pwd; P.z += nzz * pwd; }
-        const vn = P.vx * nx + P.vz * nzz; if (vn < 0) { P.vx -= 1.3 * vn * nx; P.vz -= 1.3 * vn * nzz; } P.vx *= .93; P.vz *= .93;
-      }
-      const c0 = Math.floor(P.x / CELL), c1 = Math.floor(P.z / CELL);
-      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
-        const arr = grid.get((c0 + a) + ',' + (c1 + b)); if (!arr) continue;
-        for (const o of arr) {
-          if (P.y > o.top) continue;
-          const dx = P.x - o.x, dz = P.z - o.z, rr = o.r + 1.5, d2 = dx * dx + dz * dz; if (d2 >= rr * rr) continue;
-          const d = Math.sqrt(d2) || .001, nx = dx / d, nzz = dz / d; P.x = o.x + nx * rr; P.z = o.z + nzz * rr;
-          const vn = P.vx * nx + P.vz * nzz; if (vn < 0) { P.vx -= 1.2 * vn * nx; P.vz -= 1.2 * vn * nzz; } P.vx *= .9; P.vz *= .9;
+      {
+        // The car is three circles (nose, middle, tail) so its real length and width touch walls, not one big bumper circle
+        const rad = C.W * .5 + .1, off = Math.max(0, C.L * .5 - rad - .1), offs = off > .2 ? [off, 0, -off] : [0];
+        const hit = (nx, nzz, pen) => {
+          P.x += nx * pen; P.z += nzz * pen;
+          const vn = P.vx * nx + P.vz * nzz;
+          if (vn < 0) { P.vx -= 1.3 * vn * nx; P.vz -= 1.3 * vn * nzz; if (vn < -3) { P.vx *= .93; P.vz *= .93; } }
+        };
+        for (let it = 0; it < 2; it++) {
+          const hx = Math.sin(P.a), hz = Math.cos(P.a);
+          for (const o of offs) {
+            for (const b of boxes) {
+              if (P.y >= b.top - .25) continue;                     // above the roof line: on the roof, not in the wall
+              const cx = P.x + hx * o, cz = P.z + hz * o, dx = cx - b.x, dz = cz - b.z; if (dx * dx + dz * dz > b.R2) continue;
+              const u = dx * b.c + dz * b.s, w = -dx * b.s + dz * b.c;
+              const du = u - Math.max(-b.hw, Math.min(b.hw, u)), dw = w - Math.max(-b.hd, Math.min(b.hd, w)), d2 = du * du + dw * dw;
+              if (d2 >= rad * rad) continue;
+              let nu, nw, pen;
+              if (d2 > 1e-8) { const d = Math.sqrt(d2); nu = du / d; nw = dw / d; pen = rad - d; }
+              else { const pu = b.hw - Math.abs(u), pw = b.hd - Math.abs(w); if (pu < pw) { nu = u < 0 ? -1 : 1; nw = 0; pen = pu + rad; } else { nu = 0; nw = w < 0 ? -1 : 1; pen = pw + rad; } }
+              hit(nu * b.c - nw * b.s, nu * b.s + nw * b.c, pen);
+            }
+            const cx = P.x + hx * o, cz = P.z + hz * o, c0 = Math.floor(cx / CELL), c1 = Math.floor(cz / CELL);
+            for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+              const arr = grid.get((c0 + a) + ',' + (c1 + b)); if (!arr) continue;
+              for (const ob of arr) {
+                if (ob.roof ? P.y >= ob.top - .25 : P.y > ob.top) continue;
+                const px = P.x + hx * o, pz = P.z + hz * o, dx = px - ob.x, dz = pz - ob.z, rr = ob.r + rad, d2 = dx * dx + dz * dz; if (d2 >= rr * rr) continue;
+                const d = Math.sqrt(d2) || .001; hit(dx / d, dz / d, rr - d);
+              }
+            }
+          }
         }
       }
       const rr2 = Math.hypot(P.x, P.z);
@@ -1167,8 +1197,8 @@
       const fx = Math.sin(P.a), fz = Math.cos(P.a), lx = Math.cos(P.a), lz = -Math.sin(P.a);
       let tp, tr;
       if (P.grounded) {
-        tp = Math.atan2(heightAt(P.x + fx * 1.4, P.z + fz * 1.4, P.y) - heightAt(P.x - fx * 1.4, P.z - fz * 1.4, P.y), 2.8);
-        tr = Math.atan2(heightAt(P.x + lx, P.z + lz, P.y) - heightAt(P.x - lx, P.z - lz, P.y), 2);
+        tp = Math.atan2(heightAt(P.x + fx * 1.4, P.z + fz * 1.4, P.y, 1) - heightAt(P.x - fx * 1.4, P.z - fz * 1.4, P.y, 1), 2.8);
+        tr = Math.atan2(heightAt(P.x + lx, P.z + lz, P.y, 1) - heightAt(P.x - lx, P.z - lz, P.y, 1), 2);
       } else { tp = Math.atan2(P.vy, Math.hypot(P.vx, P.vz) + .1) * .8; tr = 0; }
       const k = 1 - Math.exp(-(P.grounded ? 14 : 4) * dt);
       P.pitch += (tp - P.pitch) * k; P.roll += (tr - P.roll) * k;
@@ -1292,4 +1322,4 @@
     init();
   </script>
 </body>
-</html>
+</html>¡

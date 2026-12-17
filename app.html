@@ -163,19 +163,19 @@
 
       <!-- Center: Navigation Tabs -->
       <nav class="hidden md:flex items-center space-x-1 glass-panel px-2 py-1 rounded-xl">
-        <button onclick="switchTab('arena')" id="tab-arena" class="nav-tab px-4 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-orange-400 bg-orange-500/10 transition-all">
+        <button onclick="switchTab('arena')" id="tab-arena" data-tab="arena" class="nav-tab px-4 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-orange-400 bg-orange-500/10 transition-all">
           <i class="fa-solid fa-crosshairs mr-1.5"></i> Arena
         </button>
-        <button onclick="switchTab('armory')" id="tab-armory" class="nav-tab px-4 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white transition-all">
+        <button onclick="switchTab('armory')" id="tab-armory" data-tab="armory" class="nav-tab px-4 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white transition-all">
           <i class="fa-solid fa-box-open mr-1.5"></i> Crates
         </button>
-        <button onclick="switchTab('wheel')" id="tab-wheel" class="nav-tab px-4 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white transition-all">
+        <button onclick="switchTab('wheel')" id="tab-wheel" data-tab="wheel" class="nav-tab px-4 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white transition-all">
           <i class="fa-solid fa-dharmachakra mr-1.5"></i> Lucky Wheel
         </button>
-        <button onclick="switchTab('network')" id="tab-network" class="nav-tab px-4 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white transition-all">
+        <button onclick="switchTab('network')" id="tab-network" data-tab="network" class="nav-tab px-4 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white transition-all">
           <i class="fa-solid fa-users-viewfinder mr-1.5"></i> Network
         </button>
-        <button onclick="switchTab('profile')" id="tab-profile" class="nav-tab px-4 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white transition-all">
+        <button onclick="switchTab('profile')" id="tab-profile" data-tab="profile" class="nav-tab px-4 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white transition-all">
           <i class="fa-solid fa-id-badge mr-1.5"></i> Profile
         </button>
         <a href="car.html" id="tab-drive" class="px-4 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-amber-400 hover:text-amber-300 bg-amber-500/10 border border-amber-500/20 transition-all flex items-center">
@@ -184,7 +184,7 @@
       </nav>
 
       <!-- Right: User Stats / Admin / Logout -->
-      <div class="flex items-center space-x-3">
+      <div class="flex items-center space-x-2 sm:space-x-3">
         <!-- Coins -->
         <div class="glass-panel px-3 py-1 rounded-lg flex items-center space-x-2 border-amber-500/30">
           <i class="fa-solid fa-coins text-amber-400 text-sm"></i>
@@ -222,8 +222,18 @@
     <span id="broadcast-message">SYSTEM ALERT: ALL OPERATIVES PREPARE FOR ARENA COMBAT</span>
   </div>
 
+  <!-- ================= MOBILE BOTTOM NAV ================= -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 glass-panel border-t border-white/10 grid grid-cols-6 text-[9px] font-mono font-bold uppercase tracking-wide">
+    <button onclick="switchTab('arena')" data-tab="arena" class="nav-tab py-2.5 flex flex-col items-center gap-0.5 text-orange-400 bg-orange-500/10"><i class="fa-solid fa-crosshairs text-sm"></i>Arena</button>
+    <button onclick="switchTab('armory')" data-tab="armory" class="nav-tab py-2.5 flex flex-col items-center gap-0.5 text-slate-400"><i class="fa-solid fa-box-open text-sm"></i>Crates</button>
+    <button onclick="switchTab('wheel')" data-tab="wheel" class="nav-tab py-2.5 flex flex-col items-center gap-0.5 text-slate-400"><i class="fa-solid fa-dharmachakra text-sm"></i>Wheel</button>
+    <button onclick="switchTab('network')" data-tab="network" class="nav-tab py-2.5 flex flex-col items-center gap-0.5 text-slate-400"><i class="fa-solid fa-users-viewfinder text-sm"></i>Network</button>
+    <button onclick="switchTab('profile')" data-tab="profile" class="nav-tab py-2.5 flex flex-col items-center gap-0.5 text-slate-400"><i class="fa-solid fa-id-badge text-sm"></i>Profile</button>
+    <a href="car.html" class="py-2.5 flex flex-col items-center gap-0.5 text-amber-400"><i class="fa-solid fa-car-tunnel text-sm"></i>Drive</a>
+  </nav>
+
   <!-- ================= MAIN VIEW CONTAINER ================= -->
-  <main class="max-w-7xl mx-auto w-full p-4 lg:p-8 flex-1">
+  <main class="max-w-7xl mx-auto w-full p-4 lg:p-8 pb-24 md:pb-8 flex-1">
 
     <!-- TAB 1: COMBAT ARENA -->
     <section id="view-arena" class="space-y-6">
@@ -944,7 +954,7 @@
           const name = (user.displayName || (user.email ? user.email.split('@')[0] : 'OPERATIVE')).toUpperCase();
           userRef.set({
             username: name, callsign: name, email: user.email || '',
-            coins: isAdminUser() ? 5000 : 250, elo: 1200, wins: 0, losses: 0, draws: 0
+            coins: isAdminUser() ? 5000 : 500, elo: 1200, wins: 0, losses: 0, draws: 0
           });
           return;
         }
@@ -973,10 +983,11 @@
       });
     });
 
+    let holdCoins = false;
     function syncHeaderTelemetry() {
-      $('#header-coins').text(currentUser.coins.toLocaleString());
+      if (!holdCoins) $('#header-coins').text(currentUser.coins.toLocaleString());
       $('#header-elo').text(currentUser.elo);
-      $('#armory-coins-display').text(currentUser.coins.toLocaleString());
+      if (!holdCoins) $('#armory-coins-display').text(currentUser.coins.toLocaleString());
       $('#header-user-tag').text(currentUser.customization.tag || 'RECRUIT');
 
       const frameClass = 'frame-' + (currentUser.customization.frame || 'default');
@@ -997,7 +1008,7 @@
       $('#profile-callsign').text(currentUser.callsign);
       $('#profile-email').text(currentUser.email);
       $('#profile-elo').text(currentUser.elo);
-      $('#profile-coins').text(currentUser.coins.toLocaleString());
+      if (!holdCoins) $('#profile-coins').text(currentUser.coins.toLocaleString());
       $('#profile-wl').text(`${currentUser.wins} / ${currentUser.losses}`);
       $('#profile-badge-tag').text(currentUser.customization.tag || 'RECRUIT');
 
@@ -1031,6 +1042,7 @@
         alert("cannot do this, you have to resign.");
         return;
       }
+      cancelHostedRoom();
       detachRoom();
       localStorage.removeItem('zchess_active_user');
       auth.signOut().then(() => {
@@ -1050,7 +1062,7 @@
       $('#view-' + tabId).removeClass('hidden');
 
       $('.nav-tab').removeClass('text-orange-400 bg-orange-500/10').addClass('text-slate-400');
-      $('#tab-' + tabId).addClass('text-orange-400 bg-orange-500/10').removeClass('text-slate-400');
+      $('[data-tab="' + tabId + '"]').addClass('text-orange-400 bg-orange-500/10').removeClass('text-slate-400');
 
       if (tabId === 'arena' && board) {
         board.resize();
@@ -1161,16 +1173,34 @@
       return code;
     }
 
+    let chatRef = null, chatHandler = null;
     function detachRoom() {
       if (roomRef && roomHandler) { roomRef.off('value', roomHandler); }
+      if (chatRef && chatHandler) { chatRef.off('child_added', chatHandler); }
       roomRef = null;
       roomHandler = null;
+      chatRef = null;
+      chatHandler = null;
+    }
+
+    function appendChat(name, msg) {
+      $('#move-history-box').append(
+        $('<p class="text-orange-400 font-mono text-[11px] font-bold"></p>')
+          .append('<i class="fa-solid fa-comment-dots mr-1"></i> ')
+          .append(document.createTextNode(`[${String(name).slice(0, 16)}]: "${String(msg).slice(0, 80)}"`))
+      );
+      $('#move-history-box').scrollTop($('#move-history-box')[0].scrollHeight);
     }
 
     // One listener used by both host and guest
     function listenToRoom(code) {
       detachRoom();
       roomRef = database.ref('rooms/' + code);
+      chatRef = roomRef.child('chat').limitToLast(20);
+      chatHandler = chatRef.on('child_added', (snap) => {
+        const m = snap.val();
+        if (m && isMatchActive && !isBotMatch) appendChat(m.name || 'OPERATIVE', m.msg || '');
+      });
       roomHandler = roomRef.on('value', (snap) => {
         const room = snap.val();
         if (!room) return;
@@ -1186,6 +1216,11 @@
         // Opponent resigned
         if (room.status === 'resigned' && room.resignedBy !== currentUser.uid) {
           handleGameOver('win', 'Opponent resigned from combat.', { remote: true });
+          return;
+        }
+        // Opponent closed the tab / lost connection
+        if (room.status === 'abandoned' && room.abandonedBy !== currentUser.uid) {
+          handleGameOver('win', 'Opponent disconnected.', { remote: true });
           return;
         }
 
@@ -1207,35 +1242,52 @@
       });
     }
 
+    let hostPending = false;
     function hostRoom() {
       if (isMatchActive) {
         alert("Active match in progress. You must resign first.");
         return;
       }
+      if (hostPending) return;
       if (currentRoomCode) cancelHostedRoom();
-
-      const code = generateRoomCode();
-      currentRoomCode = code;
+      hostPending = true;
       playerColor = 'w';
 
-      database.ref('rooms/' + code).set({
-        host: { uid: currentUser.uid, callsign: currentUser.callsign, elo: currentUser.elo },
-        status: 'waiting',
-        fen: 'start',
-        ply: 0,
-        turn: 'w',
-        createdAt: Date.now()
-      });
-
-      $('#active-code-display').text(code);
-      $('#room-status-banner').removeClass('hidden');
-      listenToRoom(code);
+      const tryCreate = (attempt) => {
+        const code = generateRoomCode();
+        // Only create the room if the code is free (never overwrite someone else's room)
+        database.ref('rooms/' + code).transaction((cur) => {
+          if (cur) return; // taken: abort
+          return {
+            host: { uid: currentUser.uid, callsign: currentUser.callsign, elo: currentUser.elo },
+            status: 'waiting',
+            fen: 'start',
+            ply: 0,
+            turn: 'w',
+            createdAt: Date.now()
+          };
+        }, (err, committed) => {
+          if (err) { hostPending = false; alert("Could not create a room right now."); return; }
+          if (!committed) {
+            if (attempt < 5) return tryCreate(attempt + 1);
+            hostPending = false; alert("Could not create a room right now."); return;
+          }
+          hostPending = false;
+          currentRoomCode = code;
+          database.ref('rooms/' + code).onDisconnect().remove(); // closing the tab removes a waiting room
+          $('#active-code-display').text(code);
+          $('#room-status-banner').removeClass('hidden');
+          listenToRoom(code);
+        });
+      };
+      tryCreate(0);
     }
 
     function cancelHostedRoom() {
       if (currentRoomCode && !isMatchActive) {
         const code = currentRoomCode;
         detachRoom();
+        database.ref('rooms/' + code).onDisconnect().cancel();
         database.ref('rooms/' + code).remove();
         currentRoomCode = null;
       }
@@ -1275,6 +1327,9 @@
     }
 
     function startRoomMatch(code, oppData, color) {
+      const rr = database.ref('rooms/' + code);
+      rr.onDisconnect().cancel();
+      rr.onDisconnect().update({ status: 'abandoned', abandonedBy: currentUser.uid });
       isMatchActive = true;
       isBotMatch = false;
       game.reset();
@@ -1381,21 +1436,24 @@
 
       // Close out the room
       const code = currentRoomCode;
+      if (!isBotMatch && code) database.ref('rooms/' + code).onDisconnect().cancel();
       detachRoom();
       currentRoomCode = null;
-      if (!isBotMatch && code && !opts.remote) {
-        database.ref('rooms/' + code).update({ status: 'concluded' });
+      if (!isBotMatch && code) {
+        if (!opts.remote) database.ref('rooms/' + code).update({ status: 'concluded' }).catch(() => {});
+        // Both players have long since seen the result; remove the finished room
+        setTimeout(() => { database.ref('rooms/' + code).remove().catch(() => {}); }, 15000);
       }
     }
 
-    // Quick chat is shown locally only
+    // Quick chat: sent through the room in live matches, local only vs the bot
     function sendQuickChat(msg) {
-      $('#move-history-box').append(
-        $('<p class="text-orange-400 font-mono text-[11px] font-bold"></p>')
-          .append('<i class="fa-solid fa-comment-dots mr-1"></i> ')
-          .append(document.createTextNode(`[${currentUser.callsign}]: "${msg}"`))
-      );
-      $('#move-history-box').scrollTop($('#move-history-box')[0].scrollHeight);
+      if (roomRef && isMatchActive && !isBotMatch) {
+        roomRef.child('chat').push({ uid: currentUser.uid, name: currentUser.callsign, msg: msg, t: Date.now() })
+          .catch(() => appendChat(currentUser.callsign, msg));
+        return;
+      }
+      appendChat(currentUser.callsign, msg);
     }
 
     // --- REQUISITION CRATES ---
@@ -1437,26 +1495,48 @@
     let isRolling = false;
 
     function openCrate(crateType) {
-      if (isRolling) return;
+      if (isRolling || !currentUser.uid) return;
       const cost = CRATE_PRICES[crateType];
+      const pool = CRATE_POOLS[crateType];
+      const item = pool[Math.floor(Math.random() * pool.length)];
       isRolling = true;
+      holdCoins = true;
+      let outcome = null;
 
-      // Take the coins atomically; abort if we can't afford it
-      database.ref('users/' + currentUser.uid + '/coins').transaction((c) => {
-        c = typeof c === 'number' ? c : 0;
-        if (c < cost) return;
-        return c - cost;
+      // One atomic write: take the coins, grant the reward
+      database.ref('users/' + currentUser.uid).transaction((u) => {
+        if (u === null) return u; // not cached yet: the server will re-run this with real data
+        const coins = typeof u.coins === 'number' ? u.coins : 0;
+        if (coins < cost) return; // abort: can't afford
+        const inv = Array.isArray(u.inventory) ? u.inventory.slice() : [];
+        let c = coins - cost;
+        if (item.type === 'coins') {
+          c += item.amount;
+          outcome = `🎉 ACQUIRED: ${item.name} (+${item.amount} Coins credited!)`;
+        } else if (!inv.includes(item.id)) {
+          inv.push(item.id);
+          u.inventory = inv;
+          outcome = `🔥 UNLOCKED: ${item.name} (Added to Armory Profile!)`;
+        } else {
+          const refund = Math.floor(cost * 0.5);
+          c += refund;
+          outcome = `♻️ DUPLICATE ITEM: ${item.name} (+${refund} Coins 50% Refund)`;
+        }
+        u.coins = c;
+        return u;
       }, (err, committed) => {
         if (err || !committed) {
           isRolling = false;
+          holdCoins = false;
+          syncHeaderTelemetry(); updateProfile();
           alert("Insufficient Coins. Win matches or spin the daily wheel to earn coins!");
           return;
         }
-        runCrateRoll(crateType);
+        runCrateRoll(crateType, item, outcome);
       });
     }
 
-    function runCrateRoll(crateType) {
+    function runCrateRoll(crateType, winningItem, outcomeText) {
       $('#crate-roller-container').removeClass('hidden');
       $('#roller-crate-name').text(crateType.toUpperCase() + ' CRATE');
       $('#crate-result-announcement').addClass('hidden');
@@ -1467,11 +1547,9 @@
 
       const itemsCount = 50;
       const winningIndex = 42;
-      let generatedItems = [];
 
       for (let i = 0; i < itemsCount; i++) {
-        const item = pool[Math.floor(Math.random() * pool.length)];
-        generatedItems.push(item);
+        const item = i === winningIndex ? winningItem : pool[Math.floor(Math.random() * pool.length)];
         ribbon.append(`
           <div class="flex-shrink-0 w-28 h-24 glass-panel rounded-lg flex flex-col items-center justify-center p-2 text-center border-white/10">
             <i class="fa-solid fa-gift text-lg ${item.color} mb-1"></i>
@@ -1479,8 +1557,6 @@
           </div>
         `);
       }
-
-      const winningItem = generatedItems[winningIndex];
 
       setTimeout(() => {
         const cardWidth = 124;
@@ -1491,31 +1567,11 @@
 
       setTimeout(() => {
         isRolling = false;
-        resolveCrateReward(winningItem, crateType);
+        holdCoins = false;
+        confetti({ particleCount: 100, spread: 60, origin: { y: 0.5 } });
+        $('#crate-result-announcement').removeClass('hidden').text(outcomeText);
+        syncHeaderTelemetry(); updateProfile();
       }, 6200);
-    }
-
-    function resolveCrateReward(item, crateType) {
-      confetti({ particleCount: 100, spread: 60, origin: { y: 0.5 } });
-
-      let resultText = '';
-      if (item.type === 'coins') {
-        bump('coins', item.amount, 0, 0);
-        resultText = `🎉 ACQUIRED: ${item.name} (+${item.amount} Coins credited!)`;
-      } else {
-        const inv = Array.isArray(currentUser.inventory) ? currentUser.inventory.slice() : [];
-        if (!inv.includes(item.id)) {
-          inv.push(item.id);
-          database.ref('users/' + currentUser.uid + '/inventory').set(inv);
-          resultText = `🔥 UNLOCKED: ${item.name} (Added to Armory Profile!)`;
-        } else {
-          const refund = Math.floor(CRATE_PRICES[crateType] * 0.5);
-          bump('coins', refund, 0, 0);
-          resultText = `♻️ DUPLICATE ITEM: ${item.name} (+${refund} Coins 50% Refund)`;
-        }
-      }
-
-      $('#crate-result-announcement').removeClass('hidden').text(resultText);
     }
 
     // --- DAILY LUCKY WHEEL ---
@@ -1602,9 +1658,11 @@
       }
     }
 
+    let wheelRotation = 0;
     function spinLuckyWheel() {
       if (isWheelSpinning || wheelRemainingMs() > 0 || !currentUser.uid) return;
       isWheelSpinning = true;
+      holdCoins = true;
       $('#btn-spin-wheel').prop('disabled', true).addClass('opacity-50 cursor-not-allowed');
 
       const numSegments = WHEEL_SEGMENTS.length;
@@ -1612,20 +1670,23 @@
       const winningIndex = Math.floor(Math.random() * numSegments);
       const winningPrize = WHEEL_SEGMENTS[winningIndex];
 
-      // Lock the cooldown immediately so refreshing mid-spin can't re-roll
-      database.ref('users/' + currentUser.uid + '/lastSpin').set(firebase.database.ServerValue.TIMESTAMP);
+      // Cooldown and prize are written together, so refreshing mid-spin can neither re-roll nor lose the prize
+      const uref = database.ref('users/' + currentUser.uid);
+      uref.child('lastSpin').set(firebase.database.ServerValue.TIMESTAMP);
+      uref.child('coins').transaction((c) => (typeof c === 'number' ? c : 0) + winningPrize.value);
       currentUser.lastSpin = Date.now();
 
+      // Always spin forward from wherever the wheel currently rests
       const targetSegmentCenter = (winningIndex * anglePerSegment) + (anglePerSegment / 2);
-      const rotations = 8 * 360;
-      const finalRotation = rotations + (270 - targetSegmentCenter);
-
-      $('#wheel-canvas').css('transform', `rotate(${finalRotation}deg)`);
+      const rest = ((wheelRotation % 360) + 360) % 360;
+      const delta = ((((270 - targetSegmentCenter) - rest) % 360) + 360) % 360;
+      wheelRotation += 8 * 360 + delta;
+      $('#wheel-canvas').css('transform', `rotate(${wheelRotation}deg)`);
 
       setTimeout(() => {
         isWheelSpinning = false;
-        bump('coins', winningPrize.value, 0, 0);
-
+        holdCoins = false;
+        syncHeaderTelemetry(); updateProfile();
         confetti({ particleCount: 150, spread: 80, origin: { y: 0.5 } });
         alert(`🎯 LUCKY WHEEL GRANTED: ${winningPrize.text}! Coins credited to wallet.`);
         checkWheelCooldown();

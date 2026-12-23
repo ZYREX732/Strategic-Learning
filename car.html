@@ -1668,11 +1668,22 @@
       const t = new THREE.CanvasTexture(c); return t;
     }
     const TTYPES = {
-      disc: { r: .85, pts: 10, life: [2.6, 3.6], v: [0, 4], c1: '#e11d48', c2: '#ffffff' },
-      small: { r: .5, pts: 25, life: [1.6, 2.4], v: [4, 9], c1: '#2563eb', c2: '#ffffff' },
-      gold: { r: .6, pts: 60, life: [1.2, 1.6], v: [6, 10], c1: '#eab308', c2: '#fff7cc' },
-      decoy: { r: .8, pts: -40, life: [2.4, 3.2], v: [0, 3], c1: '#111827', c2: '#ef4444', x: true }
+      dummy: { pts: 25, life: [2.4, 3.6], v: [0, 3.5], col: '#f1f5f9', ring: '#2563eb' },
+      fast: { pts: 40, life: [1.5, 2.1], v: [5, 9], col: '#67e8f9', ring: '#0e7490' },
+      pen: { pts: -50, life: [4, 5.5], v: [6, 10], col: '#facc15', ring: '#111827', pen: true }
     };
+    function makeDummy(T) {
+      const g = new THREE.Group(), c = document.createElement('canvas'); c.width = 128; c.height = 160; const x = c.getContext('2d');
+      x.fillStyle = T.col; x.fillRect(0, 0, 128, 160);
+      if (T.pen) { x.strokeStyle = T.ring; x.lineWidth = 16; x.beginPath(); x.moveTo(26, 40); x.lineTo(102, 120); x.moveTo(102, 40); x.lineTo(26, 120); x.stroke(); }
+      else for (let i = 0; i < 4; i++) { x.fillStyle = i % 2 ? '#ffffff' : T.ring; x.beginPath(); x.arc(64, 84, 48 - i * 11, 0, 7); x.fill(); }
+      const tex = new THREE.CanvasTexture(c), mb = (o) => new THREE.MeshBasicMaterial(o);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.3, .16), mb({ map: tex })); body.position.y = .65;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(.3, 20, 14), mb({ color: new THREE.Color(T.col) })); head.position.y = 1.6;
+      const dot = new THREE.Mesh(new THREE.CircleGeometry(.13, 20), mb({ color: new THREE.Color(T.pen ? '#111827' : '#ef4444') })); dot.position.set(0, 1.6, -.295); dot.rotation.y = Math.PI;
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 6, 6), new THREE.MeshStandardMaterial({ color: 0x555b66 })); pole.position.set(0, -3, 0);
+      g.add(body, head, dot, pole); return { g, body, head };
+    }
     function buildRangeStage() {
       const g = new THREE.Group(); g.position.set(0, RY, 0);
       const mat = (c, r) => new THREE.MeshStandardMaterial({ color: c, roughness: r == null ? .8 : r });
@@ -1684,17 +1695,18 @@
       const bt = new THREE.CanvasTexture(c); const wall = add(new THREE.BoxGeometry(46, 16, .8), new THREE.MeshStandardMaterial({ color: 0x1b2030 }), 0, 8, 119);
       const ban = new THREE.Mesh(new THREE.PlaneGeometry(36, 9), new THREE.MeshBasicMaterial({ map: bt })); ban.position.set(0, 9, 118.5); ban.rotation.y = Math.PI; g.add(ban);
       add(new THREE.BoxGeometry(14, 1.1, 1.6), mat(0x7a4a28, .6), 0, .55, 3.5);
-      g.visible = false; scene.add(g); RNG = { g, targets: [], discs: [] };
+      [16, 26, 36, 46, 64].forEach((z) => { add(new THREE.BoxGeometry(40, .14, .55), mat(0x20242c), 0, .07, z); add(new THREE.BoxGeometry(40, .03, .12), mat(0xf5c542), 0, .15, z); });
+      g.visible = false; scene.add(g); RNG = { g, targets: [], parts: [] };
     }
     GAMES.range = {
       id: 'range', name: 'Target Shooting', icon: '🎯', color: '#22c55e', cap: 1500, returnHome: false, noReset: true,
-      desc: 'Step into the Z-Range booth. Pop as many targets as you can in 60 seconds. Chain hits for a combo multiplier.',
-      how: ['Aim with the mouse (or finger) and click / tap to shoot', 'Red = 10, blue = 25 (fast), gold = 60', 'Bullseyes count double', 'Never shoot the black decoys: −40 and your combo resets', 'Eight shots per magazine — reload with R'],
+      desc: 'Step into the Z-Range gallery. Torso-and-head dummies pop up and slide along tracks. Shoot as many as you can in 60 seconds — headshots score double. Yellow dummies on the back rail take points away.',
+      how: ['Aim with the mouse (or finger) and click / tap to shoot', 'White dummies = 25, cyan fast ones = 40', 'Headshots count double', 'Never shoot the yellow dummies on the back rail: −50 and your combo resets', 'Eight shots per magazine — reload with R'],
       rewards: '15–700 by final score', fmtBest: (b) => b + ' pts',
       start() {
         if (!RNG) buildRangeStage();
         const s = this.s = { t: 60, score: 0, combo: 0, best: 0, hits: 0, shots: 0, ammo: 8, reload: 0, cd: 0, spawn: 1, mx: .5, my: .5, started: false, over: false };
-        RNG.g.visible = true; RNG.targets.forEach((t) => RNG.g.remove(t.g)); RNG.targets = []; RNG.discs = [];
+        RNG.g.visible = true; RNG.targets.forEach((t) => RNG.g.remove(t.g)); RNG.targets = []; RNG.parts = [];
         MG.freeze = true; MG.noStunt = true; MG.sunAt = { x: 0, y: RY, z: 40 }; MG.fov = 62;
         const tgt = new THREE.Vector3(0, RY + 3, 60);
         MG.camFn = () => { camera.position.set(0, RY + 1.7, 1); tgt.set((s.mx - .5) * 40, RY + 1.7 + (.5 - s.my) * 9, 60); camera.lookAt(tgt); };
@@ -1706,13 +1718,14 @@
         countdown(3, () => { s.started = true; });
       },
       spawnTarget() {
-        const s = this.s, r = Math.random(), type = r < .5 ? 'disc' : r < .75 ? 'small' : r < .82 ? 'gold' : 'decoy', T = TTYPES[type];
-        const grp = new THREE.Group(), tex = ringTex(T.c1, T.c2, T.x);
-        const disc = new THREE.Mesh(new THREE.CircleGeometry(T.r, 32), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide })); disc.rotation.y = Math.PI; grp.add(disc);
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 6, 6), new THREE.MeshStandardMaterial({ color: 0x555b66 })); pole.position.set(0, -3 - T.r, .06); grp.add(pole);
-        const lane = [18, 28, 40, 52, 66][Math.floor(Math.random() * 5)], x = (Math.random() - .5) * 32, y = 1.5 + Math.random() * 3.6;
-        const t = { g: grp, disc, type, T, x, y, z: lane, t: 0, life: T.life[0] + Math.random() * (T.life[1] - T.life[0]), vx: (Math.random() < .5 ? -1 : 1) * (T.v[0] + Math.random() * (T.v[1] - T.v[0])), dead: 0 };
-        disc.userData.t = t; grp.position.set(x, y - 3, lane); RNG.g.add(grp); RNG.targets.push(t); RNG.discs.push(disc);
+        const s = this.s, goods = RNG.targets.filter((t) => !t.T.pen).length, pens = RNG.targets.length - goods, r = Math.random();
+        const pen = pens < 2 && r < .2; if (!pen && goods >= 8) return;
+        const type = pen ? 'pen' : r < .55 ? 'fast' : 'dummy', T = TTYPES[type], d = makeDummy(T);
+        const lane = pen ? 64 : [16, 26, 36, 46][Math.floor(Math.random() * 4)], sc = pen ? 1.25 : 1 + (lane - 16) / 45, x = (Math.random() - .5) * (pen ? 36 : 30), y = pen ? .3 : .3 + Math.random() * 1.7;
+        d.g.scale.setScalar(sc); d.g.rotation.y = 0;
+        const t = { g: d.g, parts: [d.body, d.head], type, T, x, y, z: lane, t: 0, life: T.life[0] + Math.random() * (T.life[1] - T.life[0]), vx: (Math.random() < .5 ? -1 : 1) * (T.v[0] + Math.random() * (T.v[1] - T.v[0])), dead: 0 };
+        d.body.userData = { t, part: 'body' }; d.head.userData = { t, part: 'head' };
+        d.g.position.set(x, y - 3, lane); RNG.g.add(d.g); RNG.targets.push(t); RNG.parts.push(d.body, d.head);
       },
       shoot(cx, cy) {
         const s = this.s; if (!s || !s.started || s.over || s.cd > 0 || s.reload > 0) return;
@@ -1720,13 +1733,13 @@
         s.ammo--; s.cd = .16; s.shots++; sfx('shot');
         camera.updateMatrixWorld(); const rc = this.rc = this.rc || new THREE.Raycaster();
         rc.setFromCamera({ x: cx / innerWidth * 2 - 1, y: -(cy / innerHeight) * 2 + 1 }, camera);
-        const hit = rc.intersectObjects(RNG.discs.filter((d) => d.userData.t.dead === 0 && d.userData.t.t > .2), false)[0];
+        const hit = rc.intersectObjects(RNG.parts.filter((d) => d.userData.t.dead === 0 && d.userData.t.t > .2), false)[0];
         if (!hit) { s.combo = 0; if (s.ammo <= 0) this.reload(); return; }
-        const t = hit.object.userData.t, cen = new THREE.Vector3(); t.disc.getWorldPosition(cen);
-        const bull = hit.point.distanceTo(cen) < t.T.r * .28; let pts;
+        const t = hit.object.userData.t;
+        const bull = hit.object.userData.part === 'head'; let pts;
         if (t.T.pts < 0) { pts = t.T.pts; s.combo = 0; sfx('bad'); } else { s.combo++; s.hits++; const mult = Math.min(4, 1 + Math.floor(s.combo / 4)); pts = Math.round(t.T.pts * (bull ? 2 : 1) * mult); sfx('hit'); }
         s.score = Math.max(0, s.score + pts); t.dead = .22;
-        const el = document.createElement('div'); el.textContent = (pts > 0 ? '+' : '') + pts + (bull ? ' ★' : ''); el.style.cssText = `position:absolute;left:${cx}px;top:${cy}px;transform:translate(-50%,-50%);transition:all .7s ease-out;opacity:1;pointer-events:none;font:800 22px "JetBrains Mono",monospace;color:${pts > 0 ? '#fde047' : '#fb7185'};text-shadow:0 2px 8px #000`;
+        const el = document.createElement('div'); el.textContent = (pts > 0 ? '+' : '') + pts + (bull ? ' HEADSHOT' : ''); el.style.cssText = `position:absolute;left:${cx}px;top:${cy}px;transform:translate(-50%,-50%);transition:all .7s ease-out;opacity:1;pointer-events:none;font:800 22px "JetBrains Mono",monospace;color:${pts > 0 ? '#fde047' : '#fb7185'};text-shadow:0 2px 8px #000`;
         $('range-ui').appendChild(el); requestAnimationFrame(() => { el.style.top = (cy - 60) + 'px'; el.style.opacity = 0; }); setTimeout(() => el.remove(), 800);
         if (s.ammo <= 0) this.reload();
       },
@@ -1736,23 +1749,23 @@
         s.cd = Math.max(0, s.cd - dt); if (s.reload > 0) { s.reload -= dt; if (s.reload <= 0) s.ammo = 8; }
         if (s.started && !s.over) {
           s.t -= dt; s.spawn -= dt;
-          if (s.spawn <= 0 && RNG.targets.length < 9) { this.spawnTarget(); s.spawn = (.42 + Math.random() * .5) * (1 - clamp((60 - s.t) / 60, 0, 1) * .35); }
+          if (s.spawn <= 0 && RNG.targets.length < 11) { this.spawnTarget(); s.spawn = (.3 + Math.random() * .4) * (1 - clamp((60 - s.t) / 60, 0, 1) * .3); }
           if (s.t <= 0) { s.over = true; this.finish(); }
         }
         for (let i = RNG.targets.length - 1; i >= 0; i--) {
           const t = RNG.targets[i]; t.t += dt;
-          if (t.dead > 0) { t.dead -= dt; t.g.scale.setScalar(Math.max(.01, t.dead / .22)); if (t.dead <= 0) { t.dead = -1; } }
+          if (t.dead > 0) { t.dead -= dt; t.g.rotation.x = -(1 - Math.max(0, t.dead) / .22) * 1.3; if (t.dead <= 0) { t.dead = -1; } }
           else { t.x += t.vx * dt; if (Math.abs(t.x) > 18) { t.vx = -t.vx; t.x = clamp(t.x, -18, 18); } }
           const rise = clamp(t.t / .25, 0, 1), fall = clamp((t.life - t.t) / .25, 0, 1), k = Math.min(rise, fall);
           t.g.position.set(t.x, t.y - 3 * (1 - k), t.z);
-          if (t.dead < 0 || t.t >= t.life) { RNG.g.remove(t.g); RNG.discs.splice(RNG.discs.indexOf(t.disc), 1); RNG.targets.splice(i, 1); }
+          if (t.dead < 0 || t.t >= t.life) { RNG.g.remove(t.g); t.parts.forEach((q) => { const k = RNG.parts.indexOf(q); if (k >= 0) RNG.parts.splice(k, 1); }); RNG.targets.splice(i, 1); }
         }
         const mult = Math.min(4, 1 + Math.floor(s.combo / 4));
         $('range-ammo').textContent = s.reload > 0 ? 'RELOADING…' : '▮'.repeat(s.ammo) + '▯'.repeat(8 - s.ammo);
         hud(`COMBO ×${mult}  ·  ${s.hits} hits`, s.started ? String(Math.ceil(Math.max(0, s.t))) : '--', `SCORE ${s.score}`);
       },
       finish() {
-        const s = this.s, tiers = [[1500, 700], [1000, 480], [600, 300], [350, 160], [150, 60], [0, 15]], earned = tiers.find((t) => s.score >= t[0])[1];
+        const s = this.s, tiers = [[2200, 700], [1500, 480], [900, 300], [500, 160], [200, 60], [0, 15]], earned = tiers.find((t) => s.score >= t[0])[1];
         const r = recordRun('range', s.score, false), acc = s.shots ? Math.round(s.hits / s.shots * 100) : 0;
         mgResult({ title: r.isBest ? 'New personal best!' : 'Time!', sub: 'Z-Range', earned, label: 'TARGET RANGE', lines: [['Score', s.score], ['Hits / shots', s.hits + ' / ' + s.shots], ['Accuracy', acc + '%'], ['Best', Math.max(s.score, r.prev || 0)]] });
       },
@@ -1895,7 +1908,7 @@
         if (photoMode) {
           if (input.left) pYaw += dt * 1.1 * (MG.fov / 60); if (input.right) pYaw -= dt * 1.1 * (MG.fov / 60);
           if (input.forward) pPitch = clamp(pPitch + dt * .8 * (MG.fov / 60), -.9, .9); if (input.backward) pPitch = clamp(pPitch - dt * .8 * (MG.fov / 60), -.9, .9);
-          const t = nearestUnshot(s); setTxt('photo-info', `FILM ${s.film}  ·  ZOOM ${(60 / MG.fov).toFixed(1)}x  ·  ${t ? Math.round(t.d) + ' m to ' + t.t.name : 'all captured'}`);
+          setTxt('photo-info', `FILM ${s.film}  ·  ZOOM ${(60 / MG.fov).toFixed(1)}x  ·  ${frameHint(s)}`);
         }
         hud(`${Object.keys(s.got).length}/5 landmarks`, '📷 ' + s.film, `SCORE ${s.score}\n[F] camera`);
       },
@@ -1923,12 +1936,21 @@
     function photoZoom(f) { if (photoMode) MG.fov = clamp(MG.fov * f, 14, 75); }
     function scoreShot(t) {
       const v = new THREE.Vector3(t.x, t.y, t.z), cp = camera.position, d = cp.distanceTo(v);
-      const nd = v.clone().project(camera); if (nd.z > 1 || Math.abs(nd.x) > .62 || Math.abs(nd.y) > .62) return null;
-      if (d < t.minD) return { fail: t.name + ' is too close — back up!' }; if (d > t.maxD) return { fail: t.name + ' is too far — zoom in or get closer.' };
+      const nd = v.clone().project(camera); if (nd.z > 1 || Math.abs(nd.x) > .92 || Math.abs(nd.y) > .92) return null;
+      if (d < t.minD * .6) return { fail: t.name + ' is too close — back up!' }; if (d > t.maxD * 1.5) return { fail: t.name + ' is too far — zoom in or get closer.' };
       if (!losClear(cp.x, cp.y, cp.z, t.x, t.y, t.z)) return { fail: 'Something is blocking the view of ' + t.name };
-      const cen = 1 - Math.max(Math.abs(nd.x), Math.abs(nd.y)) / .62, f = t.R / (d * Math.tan(camera.fov * Math.PI / 360));
-      const sz = f < .1 ? f / .1 * .4 : f < .3 ? .4 + (f - .1) / .2 * .6 : f < .65 ? 1 : Math.max(.5, 1 - (f - .65));
-      const q = .55 * cen + .45 * sz; return { stars: q > .78 ? 3 : q > .5 ? 2 : 1, q };
+      const cen = 1 - Math.max(Math.abs(nd.x), Math.abs(nd.y)) / .92, f = t.R / (d * Math.tan(camera.fov * Math.PI / 360));
+      const sz = f < .04 ? .3 + f / .04 * .3 : f < .1 ? .6 + (f - .04) / .06 * .4 : f < .95 ? 1 : Math.max(.6, 1 - (f - .95));
+      const q = .45 * cen + .55 * sz; return { stars: q > .62 ? 3 : q > .38 ? 2 : 1, q };
+    }
+    function frameHint(s) {
+      const n = nearestUnshot(s); if (!n) return 'all captured'; const tg = n.t; camera.updateMatrixWorld();
+      const nd = new THREE.Vector3(tg.x, tg.y, tg.z).project(camera), m = Math.round(n.d) + ' m';
+      if (nd.z > 1) return `${tg.name}: behind you · ${m}`;
+      if (nd.x < -.92) return `${tg.name}: ◀ turn left · ${m}`; if (nd.x > .92) return `${tg.name}: turn right ▶ · ${m}`;
+      if (nd.y > .92) return `${tg.name}: tilt up · ${m}`; if (nd.y < -.92) return `${tg.name}: tilt down · ${m}`;
+      const r = scoreShot(tg); if (!r) return `${tg.name}: centre it · ${m}`; if (r.fail) return r.fail;
+      return `✔ ${tg.name} ${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)} — SHOOT!`;
     }
     function photoShoot() {
       const GM = GAMES.photo, s = GM.s; if (MG.game !== GM || !photoMode || !s || s.film <= 0 || s.over) return;
@@ -2066,17 +2088,42 @@
       for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(d / maxStep)); for (let k = 1; k <= n; k++) out.push({ x: a.x + (b.x - a.x) * k / n, z: a.z + (b.z - a.z) * k / n }); }
       return out;
     }
+    function blockedAt(x, z, r) {
+      for (const b of boxes) {
+        const dx = x - b.x, dz = z - b.z, q = Math.sqrt(b.R2) + r; if (dx * dx + dz * dz > q * q) continue;
+        const u = dx * b.c + dz * b.s, w = -dx * b.s + dz * b.c, du = Math.max(0, Math.abs(u) - b.hw), dw = Math.max(0, Math.abs(w) - b.hd);
+        if (du * du + dw * dw < r * r) return true;
+      }
+      return false;
+    }
+    function segClear(ax, az, bx, bz) {
+      const d = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(d / 2));
+      for (let i = 0; i <= n; i++) if (blockedAt(ax + (bx - ax) * i / n, az + (bz - az) * i / n, 1.8)) return false;
+      return true;
+    }
+    // nearest road node that can be reached from the point WITHOUT crossing a building
+    function nearestClearNode(x, z) {
+      const c = []; NAV.nodes.forEach((n, i) => { c.push([(n.x - x) ** 2 + (n.z - z) ** 2, i]); }); c.sort((a, b) => a[0] - b[0]);
+      for (let k = 0; k < Math.min(24, c.length); k++) { const n = NAV.nodes[c[k][1]]; if (segClear(x, z, n.x, n.z)) return { i: c[k][1], clear: true }; }
+      return { i: c[0][1], clear: false };
+    }
     function findRoute(sx, sz, gx, gz) {
       if (!NAV) buildNav();
-      const nodes = NAV.nodes, s = nearestNode(sx, sz), g = nearestNode(gx, gz); let pts;
-      if (s.i === g.i || Math.hypot(gx - sx, gz - sz) < 60) pts = [{ x: sx, z: sz }, { x: gx, z: gz }];
+      const nodes = NAV.nodes, S = nearestClearNode(sx, sz), G = nearestClearNode(gx, gz); let pts;
+      if (Math.hypot(gx - sx, gz - sz) < 45 && segClear(sx, sz, gx, gz)) pts = [{ x: sx, z: sz }, { x: gx, z: gz }];
       else {
-        const dist = new Float32Array(nodes.length).fill(1e9), prev = new Int32Array(nodes.length).fill(-1), heap = [[0, s.i]]; dist[s.i] = 0;
-        const push = (it) => { heap.push(it); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
-        const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { let l = i * 2 + 1, r = l + 1, m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
-        while (heap.length) { const [d, u] = pop(); if (d > dist[u]) continue; if (u === g.i) break; for (const [v, w] of nodes[u].adj) { const nd = d + w; if (nd < dist[v]) { dist[v] = nd; prev[v] = u; push([nd, v]); } } }
-        if (prev[g.i] < 0) pts = [{ x: sx, z: sz }, { x: gx, z: gz }];
-        else { const path = []; for (let u = g.i; u >= 0; u = prev[u]) path.push({ x: nodes[u].x, z: nodes[u].z }); path.reverse(); pts = [{ x: sx, z: sz }].concat(path, [{ x: gx, z: gz }]); }
+        let path = null;
+        if (S.i === G.i) path = [{ x: nodes[S.i].x, z: nodes[S.i].z }];
+        else {
+          const dist = new Float64Array(nodes.length).fill(1e9), prev = new Int32Array(nodes.length).fill(-1), heap = [[0, S.i]]; dist[S.i] = 0;
+          const push = (it) => { heap.push(it); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+          const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { let l = i * 2 + 1, r = l + 1, m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+          while (heap.length) { const [d, u] = pop(); if (d > dist[u]) continue; if (u === G.i) break; for (const [v, w] of nodes[u].adj) { const nd = d + w; if (nd < dist[v]) { dist[v] = nd; prev[v] = u; push([nd, v]); } } }
+          if (prev[G.i] >= 0) { path = []; for (let u = G.i; u >= 0; u = prev[u]) path.push({ x: nodes[u].x, z: nodes[u].z }); path.reverse(); }
+        }
+        pts = path || [{ x: sx, z: sz }, { x: gx, z: gz }];
+        // only join the road to your position / the destination when the short link is clear of buildings; otherwise stop on the tarmac
+        if (path) { const a = []; if (S.clear) a.push({ x: sx, z: sz }); pts = a.concat(path); if (G.clear) pts.push({ x: gx, z: gz }); if (pts.length < 2) pts.push({ x: gx, z: gz }); }
       }
       pts = resample(pts, 6); const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z));
       return { pts, cum, len: cum[cum.length - 1] };

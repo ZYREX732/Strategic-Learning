@@ -121,7 +121,7 @@
   </div>
 
   <!-- ================= MINIGAMES / MAP UI ================= -->
-  <div id="mg-hud" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-20 glass-panel px-5 py-2 rounded-2xl border-orange-500/40 pointer-events-auto flex items-center gap-4 max-w-[96vw]">
+  <div id="mg-hud" style="z-index:30" class="hidden absolute top-16 left-1/2 -translate-x-1/2 glass-panel px-5 py-2 rounded-2xl border-orange-500/40 pointer-events-auto flex items-center gap-4 max-w-[96vw]">
     <div class="text-[11px] font-mono font-bold text-slate-200 max-w-[34vw] sm:max-w-xs leading-tight" id="mg-obj"></div>
     <div class="text-2xl font-mono font-extrabold text-amber-300 tabular-nums" id="mg-big"></div>
     <div class="text-[11px] font-mono font-bold text-orange-300 text-right leading-tight" id="mg-side"></div>
@@ -160,7 +160,7 @@
     <div class="flex-1 min-h-0 flex flex-col md:flex-row gap-3 p-3">
       <div id="map-wrap" class="flex-1 min-h-0 relative rounded-2xl overflow-hidden border border-white/10 bg-slate-900">
         <canvas id="map-canvas" class="absolute inset-0 w-full h-full" style="touch-action:none"></canvas>
-        <div class="absolute bottom-2 left-2 glass-panel rounded-lg px-2 py-1 text-[9px] font-mono text-slate-300 leading-relaxed pointer-events-none">🍕 Pizza · 📷 Photo · 🏁 Race · 🎯 Range · ⏱️ Tracks · 🚀 Stunt area<br>Click an icon for info, or click the ground for a custom waypoint. Drag to pan, wheel to zoom. [M] closes.</div>
+        <div class="absolute bottom-2 left-2 glass-panel rounded-lg px-2 py-1 text-[9px] font-mono text-slate-300 leading-relaxed pointer-events-none">🍕 Pizza · 🏁 Race · 🎯 Range · ⏱️ Tracks · 🚀 Stunt area<br>Click an icon for info, or click the ground for a custom waypoint. Drag to pan, wheel to zoom. [M] closes.</div>
       </div>
       <div id="map-card" class="md:w-80 glass-panel rounded-2xl p-4 text-xs font-mono text-slate-300 overflow-y-auto max-h-[34vh] md:max-h-none"></div>
     </div>
@@ -396,8 +396,11 @@
     function terrain(x, z) {
       const W = weights(x, z), c = ss(380, 580, W.d);
       const h = nz(x, z) * (3 + W.e * 6 + W.w * 16 + W.s * 2) + W.n * (25 + (.25 + .75 * rz(x, z)) * 110);
-      return h * c - ss(880, 1180, W.d) * 70;
+      let v = h * c - ss(880, 1180, W.d) * 70;
+      const dd = Math.hypot(x - COMP.x, z - COMP.z); if (dd < COMP.R2) v += (COMP.h - v) * (1 - ss(COMP.R1, COMP.R2, dd));
+      return v;
     }
+    const COMP = { x: 580, z: 522, R1: 300, R2: 380, wall: 292, h: 6 };
     function biomeName(x, z) {
       const W = weights(x, z);
       if (W.d < 400) return 'CITY';
@@ -917,9 +920,7 @@
     const flatEnough = (x, z, r, L, h) => Math.abs(terrain(x + Math.sin(r) * L, z + Math.cos(r) * L) - terrain(x, z)) < h * .6 + 1.5;
     function domeFlat(x, z, R, h) { const t0 = terrain(x, z); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; if (Math.abs(terrain(x + Math.cos(a) * R, z + Math.sin(a) * R) - t0) > h * .5 + 1) return false; } return true; }
     function addAllRamps() {
-      [2, 3, 4, 5, 6, 7].forEach((ri) => { const rd = roads[ri], p = rd.pts[Math.floor(rd.pts.length * .16)]; addRamp(p.x, p.z, Math.atan2(-p.tx, -p.tz), 28, 14, 7); });
-      [40, 120].forEach((i) => { const p = roads[0].pts[i]; addRamp(p.x, p.z, Math.atan2(p.tx, p.tz), 28, 14, 7); });
-      [[480, 200, Math.PI / 2], [700, -250, -Math.PI / 2], [560, -420, 0], [650, 380, Math.PI]].forEach((p) => {
+      [[480, 200, Math.PI / 2], [700, -250, -Math.PI / 2], [560, -420, 0], [650, 380, Math.PI]].filter((p) => Math.hypot(p[0] - COMP.x, p[1] - COMP.z) > COMP.R2 + 270).forEach((p) => {
         const L = 70, h = 26; addRamp(p[0], p[1], p[2], L, 26, h);
         const s = Math.sin(p[2]), c = Math.cos(p[2]), d = L + 105;
         addRamp(p[0] + s * d, p[1] + c * d, p[2], 80, 36, 14, h + 6);
@@ -927,7 +928,7 @@
       let k = 0, tries = 0;
       while (k < 12 && tries++ < 400) {
         const x = 520 + rnd() * 460, z = (rnd() - .5) * 700, r = rnd() * Math.PI * 2;
-        if (weights(x, z).e < .6 || Math.hypot(x, z) > 1000 || !flatEnough(x, z, r, 34, 11)) continue;
+        if (weights(x, z).e < .6 || Math.hypot(x, z) > 1000 || Math.hypot(x - COMP.x, z - COMP.z) < COMP.R2 + 60 || !flatEnough(x, z, r, 34, 11)) continue;
         addRamp(x, z, r, 34, 18, 11);
         for (let i = 0; i < 12; i++) { const a = rnd() * 6.28, rr = 20 + rnd() * 45, cx = x + Math.cos(a) * rr, cz = z + Math.sin(a) * rr; bigCacti.push([cx, terrain(cx, cz), cz, 1.8 + rnd() * 1.4]); }
         k++;
@@ -935,15 +936,15 @@
       let n = 0; tries = 0;
       while (n < 34 && tries++ < 3000) {
         const x = (rnd() - .5) * 2000, z = (rnd() - .5) * 2000, d = Math.hypot(x, z), r = rnd() * Math.PI * 2, L = 24 + rnd() * 26, h = 6 + rnd() * 9;
-        if (d < 430 || d > 950 || terrain(x, z) < .5 || weights(x, z).e > .6 || !flatEnough(x, z, r, L, h)) continue;
+        if (d < 430 || d > 950 || terrain(x, z) < .5 || weights(x, z).e > .6 || Math.hypot(x - COMP.x, z - COMP.z) < COMP.R2 + 60 || !flatEnough(x, z, r, L, h)) continue;
         addRamp(x, z, r, L, 14 + rnd() * 6, h); n++;
       }
-      for (let i = 0; i < 6; i++) { const a = rnd() * 6.28, r = 480 + rnd() * 350, x = Math.cos(a) * r, z = Math.sin(a) * r; if (terrain(x, z) > 1) addRamp(x, z, rnd() * 6.28, 60, 30, 12, 30 + rnd() * 25); }
+      for (let i = 0; i < 6; i++) { const a = rnd() * 6.28, r = 480 + rnd() * 350, x = Math.cos(a) * r, z = Math.sin(a) * r; if (terrain(x, z) > 1 && Math.hypot(x - COMP.x, z - COMP.z) > COMP.R2 + 80) addRamp(x, z, rnd() * 6.28, 60, 30, 12, 30 + rnd() * 25); }
       // Domes: drive onto them from any side. The first three are big.
       let dn = 0; tries = 0;
       while (dn < 18 && tries++ < 5000) {
         const x = (rnd() - .5) * 2000, z = (rnd() - .5) * 2000, d = Math.hypot(x, z), big = dn < 3, R = big ? 42 : 14 + rnd() * 14, hh = big ? 16 : 5 + rnd() * 5;
-        if (d < 440 || d > 960 || terrain(x, z) < .5 || !domeFlat(x, z, R, hh) || !hwyClear(x, z, R + 4) || nearRamp(x, z, R + 6)) continue;
+        if (d < 440 || d > 960 || terrain(x, z) < .5 || Math.hypot(x - COMP.x, z - COMP.z) < COMP.R2 + R + 20 || !domeFlat(x, z, R, hh) || !hwyClear(x, z, R + 4) || nearRamp(x, z, R + 6)) continue;
         addDome(x, z, R, hh); dn++;
       }
     }
@@ -1002,7 +1003,7 @@
     }
 
     function buildWorld() {
-      defineRoads(); defineVenues(); buildSky();
+      defineRoads(); placed.push({ x: COMP.x, z: COMP.z, r: COMP.R2 + 10 }); samples.push({ x: COMP.x, z: COMP.z, w2: COMP.R2 + 10 }); defineVenues(); buildSky();
       const seg = LOWQ ? 240 : 360;
       const geo = new THREE.PlaneGeometry(2400, 2400, seg, seg); geo.rotateX(-Math.PI / 2);
       const pos = geo.attributes.position, cols = new Float32Array(pos.count * 3);
@@ -1451,7 +1452,6 @@
     // ---------------------------------------------------------------- VENUES
     const VENUES = [
       { id: 'pizza', game: 'pizza', name: 'Z-PIZZA', icon: '🍕', color: '#f97316', road: 2, frac: .5, side: 1 },
-      { id: 'photo', game: 'photo', name: 'Z-SNAP CAMERAS', icon: '📷', color: '#a78bfa', road: 3, frac: .5, side: -1 },
       { id: 'race', game: 'race', name: 'Z-STREET RACING', icon: '🏁', color: '#ef4444', road: 4, frac: .5, side: 1 },
       { id: 'range', game: 'range', name: 'Z-RANGE', icon: '🎯', color: '#22c55e', road: 5, frac: .5, side: -1 },
       { id: 'track', game: 'track', name: 'Z-TRACKS', icon: '⏱️', color: '#38bdf8', road: 10, frac: .14, side: 1, outdoor: true }
@@ -1707,9 +1707,9 @@
         if (!RNG) buildRangeStage();
         const s = this.s = { t: 60, score: 0, combo: 0, best: 0, hits: 0, shots: 0, ammo: 8, reload: 0, cd: 0, spawn: 1, mx: .5, my: .5, started: false, over: false };
         RNG.g.visible = true; RNG.targets.forEach((t) => RNG.g.remove(t.g)); RNG.targets = []; RNG.parts = [];
-        MG.freeze = true; MG.noStunt = true; MG.sunAt = { x: 0, y: RY, z: 40 }; MG.fov = 62;
+        MG.freeze = true; MG.noStunt = true; MG.sunAt = { x: 0, y: RY, z: 40 }; MG.fov = 70;
         const tgt = new THREE.Vector3(0, RY + 3, 60);
-        MG.camFn = () => { camera.position.set(0, RY + 1.7, 1); tgt.set((s.mx - .5) * 40, RY + 1.7 + (.5 - s.my) * 9, 60); camera.lookAt(tgt); };
+        MG.camFn = () => { camera.position.set(0, RY + 1.7, 1); tgt.set(0, RY + 1.5, 60); camera.lookAt(tgt); };
         const ui = $('range-ui'); ui.classList.remove('hidden');
         this.onMove = (e) => { s.mx = e.clientX / innerWidth; s.my = e.clientY / innerHeight; const c = $('range-cross'); c.style.left = e.clientX + 'px'; c.style.top = e.clientY + 'px'; };
         this.onDown = (e) => { if (e.target.tagName === 'BUTTON') return; this.onMove(e); this.shoot(e.clientX, e.clientY); };
@@ -1968,21 +1968,21 @@
     }
 
     // ================================================================= GAME 5: TRACK RACER (floating time-trial circuit)
-    const TRK = { TY: 300, TW: 20, built: false, pts: [], N: 0, len: 0, gates: [], boosts: [], gateMats: [], medals: [] };
+    const TRK = { mk: [38, 29.5, 22.5, 17], TW: 30, built: false, pts: [], N: 0, len: 0, step: 4, gates: [], boosts: [], medals: [] };
+    const trkY = (f) => COMP.h + .8 + 5.5 * (1 + Math.sin(6.2832 * 2 * f + .6)) + 3 * (1 + Math.sin(6.2832 * 3 * f + 1.9));
     function buildTrack() {
-      const ctrl = [[-250, -60], [-230, -190], [-100, -250], [60, -215], [150, -120], [290, -130], [350, -20], [300, 100], [170, 160], [60, 110], [-20, 190], [-150, 250], [-290, 190], [-330, 70]];
-      const cu = new THREE.CatmullRomCurve3(ctrl.map((p) => new THREE.Vector3(p[0], 0, p[1])), true, 'catmullrom', .5), len = cu.getLength(), n = Math.round(len / 4);
-      const raw = cu.getSpacedPoints(n); raw.pop(); const N = raw.length, TY = TRK.TY, TW = TRK.TW;
-      let pts = raw.map((p, i) => { const a = raw[(i + 1) % N], b = raw[(i - 1 + N) % N]; let tx = a.x - b.x, tz = a.z - b.z; const l = Math.hypot(tx, tz) || 1; return { x: p.x, z: p.z, tx: tx / l, tz: tz / l }; });
-      // start on the straightest stretch
+      const SC = .7, ctrl = [[-250, -60], [-230, -190], [-100, -250], [60, -215], [150, -120], [290, -130], [350, -20], [300, 100], [170, 160], [60, 110], [-20, 190], [-150, 250], [-290, 190], [-330, 70]].map((q) => [COMP.x + q[0] * SC, COMP.z + q[1] * SC]);
+      const cu = new THREE.CatmullRomCurve3(ctrl.map((q) => new THREE.Vector3(q[0], 0, q[1])), true, 'catmullrom', .5), len = cu.getLength(), n = Math.round(len / 4);
+      const raw = cu.getSpacedPoints(n); raw.pop(); const N = raw.length, TW = TRK.TW, H0 = COMP.h;
+      let pts = raw.map((q, i) => { const a = raw[(i + 1) % N], b = raw[(i - 1 + N) % N]; let tx = a.x - b.x, tz = a.z - b.z; const l = Math.hypot(tx, tz) || 1; return { x: q.x, z: q.z, tx: tx / l, tz: tz / l }; });
       let bi = 0, bv = 1e9; for (let i = 0; i < N; i++) { let v = 0; for (let k = 0; k < 14; k++) { const a = pts[(i + k) % N], b = pts[(i + k + 1) % N]; v += Math.abs(angDiff(Math.atan2(a.tx, a.tz), Math.atan2(b.tx, b.tz))); } if (v < bv) { bv = v; bi = i; } }
-      pts = pts.slice(bi + 6).concat(pts.slice(0, bi + 6)); Object.assign(TRK, { pts, N, len: N * (len / (N + 1)), step: len / n });
-      // visible surface
-      const L = [], R = [], Lb = [], Rb = [], sY = .0;
-      pts.forEach((p) => { const nx = -p.tz, nz = p.tx; L.push([p.x + nx * TW / 2, TY, p.z + nz * TW / 2]); R.push([p.x - nx * TW / 2, TY, p.z - nz * TW / 2]); Lb.push([p.x + nx * TW / 2, TY - 2, p.z + nz * TW / 2]); Rb.push([p.x - nx * TW / 2, TY - 2, p.z - nz * TW / 2]); });
+      pts = pts.slice(bi + 6).concat(pts.slice(0, bi + 6)); pts.forEach((q, i) => { q.y = trkY(i / N); });
+      Object.assign(TRK, { pts, N, len: N * (len / (N + 1)), step: len / n });
+      const L = [], R = [], Lb = [], Rb = [], Lt = [], Rt = [];
+      pts.forEach((q) => { const nx = -q.tz, nz = q.tx; L.push([q.x + nx * TW / 2, q.y, q.z + nz * TW / 2]); R.push([q.x - nx * TW / 2, q.y, q.z - nz * TW / 2]); Lb.push([q.x + nx * TW / 2, q.y - 1.2, q.z + nz * TW / 2]); Rb.push([q.x - nx * TW / 2, q.y - 1.2, q.z - nz * TW / 2]); Lt.push([q.x + nx * TW / 2, q.y + 1.2, q.z + nz * TW / 2]); Rt.push([q.x - nx * TW / 2, q.y + 1.2, q.z - nz * TW / 2]); });
       const strip = (A, B, vs, yo) => {
-        const pos = [], uv = [], idx = []; let s = 0;
-        for (let i = 0; i <= N; i++) { const a = A[i % N], b = B[i % N]; if (i) { const pa = A[(i - 1) % N]; s += Math.hypot(a[0] - pa[0], a[2] - pa[2]); } pos.push(a[0], a[1] + (yo || 0), a[2], b[0], b[1] + (yo || 0), b[2]); uv.push(0, s / vs, 1, s / vs); if (i) { const k = (i - 1) * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } }
+        const pos = [], uv = [], idx = []; let sd = 0;
+        for (let i = 0; i <= N; i++) { const a = A[i % N], b = B[i % N]; if (i) { const pa = A[(i - 1) % N]; sd += Math.hypot(a[0] - pa[0], a[2] - pa[2]); } pos.push(a[0], a[1] + (yo || 0), a[2], b[0], b[1] + (yo || 0), b[2]); uv.push(0, sd / vs, 1, sd / vs); if (i) { const k = (i - 1) * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } }
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
       };
       const ac = document.createElement('canvas'); ac.width = 128; ac.height = 128; const ag = ac.getContext('2d');
@@ -1992,66 +1992,82 @@
       const top = new THREE.Mesh(strip(L, R, 32, 0), new THREE.MeshStandardMaterial({ map: at, roughness: .75, side: THREE.DoubleSide })); top.receiveShadow = true; top.frustumCulled = false; scene.add(top);
       const side = new THREE.MeshStandardMaterial({ color: 0x1a1f2b, roughness: .5, metalness: .5, side: THREE.DoubleSide });
       [strip(L, Lb, 20), strip(R, Rb, 20), strip(Lb, Rb, 20)].forEach((g) => { const m = new THREE.Mesh(g, side); m.frustumCulled = false; scene.add(m); });
-      const kc = document.createElement('canvas'); kc.width = 8; kc.height = 32; const kg = kc.getContext('2d'); for (let i = 0; i < 4; i++) { kg.fillStyle = i % 2 ? '#fff' : '#dc2626'; kg.fillRect(0, i * 8, 8, 8); }
-      const kt = new THREE.CanvasTexture(kc); kt.wrapS = kt.wrapT = THREE.RepeatWrapping; kt.magFilter = THREE.NearestFilter;
-      const edge = (a, b, w) => { const A = [], B = []; for (let i = 0; i < N; i++) { const p = pts[i], sgn = a, nx = -p.tz * sgn, nz = p.tx * sgn; A.push([p.x + nx * TW / 2, TY, p.z + nz * TW / 2]); B.push([p.x + nx * (TW / 2 - w), TY, p.z + nz * (TW / 2 - w)]); } return strip(A, B, 8, b); };
-      [1, -1].forEach((sgn) => { const k = new THREE.Mesh(edge(sgn, .04, 1.3), new THREE.MeshStandardMaterial({ map: kt, roughness: .6, side: THREE.DoubleSide })); k.frustumCulled = false; scene.add(k); const nn = new THREE.Mesh(edge(sgn, .08, .35), new THREE.MeshBasicMaterial({ color: 0x22d3ee, side: THREE.DoubleSide, toneMapped: false })); nn.frustumCulled = false; scene.add(nn); });
-      for (let i = 0; i < N; i += 3) { const p = pts[i]; glow(p.x - p.tz * TW / 2, TY + .6, p.z + p.tx * TW / 2, 0x22d3ee); glow(p.x + p.tz * TW / 2, TY + .6, p.z - p.tx * TW / 2, 0x22d3ee); }
-      // physics: flat segments that only count when you're already at track height
-      for (let i = 0; i < N; i += 2) { const p = pts[i], r = Math.atan2(p.tx, p.tz); ramps.push({ x: p.x, z: p.z, r, L: 11, w: TW, h: 0, y0: TY, s: Math.sin(r), c: Math.cos(r), alt: 1, trk: 1, R2: (11 + TW) * (11 + TW) }); }
+      const bar = new THREE.MeshStandardMaterial({ color: 0x2b3345, roughness: .4, metalness: .6, side: THREE.DoubleSide, emissive: 0x0b3a4a, emissiveIntensity: .6 });
+      [strip(L, Lt, 20), strip(R, Rt, 20)].forEach((g) => { const m = new THREE.Mesh(g, bar); m.frustumCulled = false; m.castShadow = true; scene.add(m); });
+      const neon = new THREE.MeshBasicMaterial({ color: 0x22d3ee, side: THREE.DoubleSide, toneMapped: false });
+      [[Lt, 0], [Rt, 0]].forEach(([E]) => { const E2 = E.map((q) => [q[0], q[1] + .25, q[2]]); const m = new THREE.Mesh(strip(E, E2, 8), neon); m.frustumCulled = false; scene.add(m); });
+      // physics: sloped segments that only count when you're already at track height; solid barriers along both edges
+      for (let i = 0; i < N; i += 2) { const q = pts[i], r = Math.atan2(q.tx, q.tz), y1 = trkY((i + 11 / TRK.step) / N); ramps.push({ x: q.x, z: q.z, r, L: 11, w: TW, h: y1 - q.y, y0: q.y, s: Math.sin(r), c: Math.cos(r), alt: 1, trk: 1, R2: (11 + TW) * (11 + TW) }); }
+      pts.forEach((q) => { [1, -1].forEach((sg) => addCircle(q.x - q.tz * sg * (TW / 2 + .2), q.z + q.tx * sg * (TW / 2 + .2), 1.6, q.y + 8, false)); });
+      for (let i = 0; i < N; i += 3) { const q = pts[i]; glow(q.x - q.tz * TW / 2, q.y + 1.5, q.z + q.tx * TW / 2, 0x22d3ee); glow(q.x + q.tz * TW / 2, q.y + 1.5, q.z - q.tx * TW / 2, 0x22d3ee); }
+      // support pillars where the road is raised
+      const pil = new THREE.MeshStandardMaterial({ color: 0x3b4252, roughness: .8 });
+      for (let i = 0; i < N; i += 9) { const q = pts[i], hh = q.y - 1.2 - H0; if (hh < 1.5) continue; const m = new THREE.Mesh(new THREE.BoxGeometry(3, hh, 3), pil); m.position.set(q.x, H0 + hh / 2, q.z); m.castShadow = m.receiveShadow = true; scene.add(m); }
+      // compound wall
+      const segs = 46, wl = 2 * Math.PI * COMP.wall / segs + 1.2, wm = new THREE.MeshStandardMaterial({ color: 0x2a2f3a, roughness: .85 }), wn = new THREE.MeshBasicMaterial({ color: 0x22d3ee, toneMapped: false });
+      for (let k = 0; k < segs; k++) {
+        const th = k / segs * 6.2832, x = COMP.x + Math.cos(th) * COMP.wall, z = COMP.z + Math.sin(th) * COMP.wall, tg = th + Math.PI / 2;
+        const w = new THREE.Mesh(new THREE.BoxGeometry(wl, 12, 3), wm); w.position.set(x, H0 + 6, z); w.rotation.y = -tg; w.castShadow = w.receiveShadow = true; scene.add(w);
+        const l = new THREE.Mesh(new THREE.BoxGeometry(wl, .4, 3.2), wn); l.position.set(x, H0 + 12.1, z); l.rotation.y = -tg; scene.add(l);
+        pushCol(x, z, tg, wl / 2, 1.5, H0 + 12);
+      }
       // gates (8) and boost pads (3)
       const gm = (c) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .14, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
       const post = new THREE.MeshStandardMaterial({ color: 0x1a1f2b, emissive: 0x22d3ee, emissiveIntensity: .6 });
       for (let k = 0; k < 8; k++) {
-        const idx = Math.round(k * N / 8) % N, p = pts[idx], g = new THREE.Group(); g.position.set(p.x, TY, p.z); g.rotation.y = Math.atan2(p.tx, p.tz);
+        const idx = Math.round(k * N / 8) % N, q = pts[idx], g = new THREE.Group(); g.position.set(q.x, q.y, q.z); g.rotation.y = Math.atan2(q.tx, q.tz);
         [-1, 1].forEach((sg) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(.4, .4, 10, 8), post); c.position.set(sg * (TW / 2 + .8), 5, 0); g.add(c); });
-        const bar = new THREE.Mesh(new THREE.BoxGeometry(TW + 2.4, .7, .7), post); bar.position.y = 10; g.add(bar);
+        const br = new THREE.Mesh(new THREE.BoxGeometry(TW + 2.4, .7, .7), post); br.position.y = 10; g.add(br);
         const pl = new THREE.Mesh(new THREE.PlaneGeometry(TW + 1, 9), gm(k === 0 ? 0xffffff : 0x22d3ee)); pl.position.y = 5; g.add(pl); scene.add(g);
-        TRK.gates.push({ idx, x: p.x, z: p.z, tx: p.tx, tz: p.tz, mat: pl.material });
+        TRK.gates.push({ idx, x: q.x, y: q.y, z: q.z, tx: q.tx, tz: q.tz, mat: pl.material });
       }
       const bc = document.createElement('canvas'); bc.width = 64; bc.height = 128; const bg = bc.getContext('2d'); bg.clearRect(0, 0, 64, 128); bg.strokeStyle = '#fbbf24'; bg.lineWidth = 12; for (let i = 0; i < 3; i++) { bg.beginPath(); bg.moveTo(8, 100 - i * 38); bg.lineTo(32, 70 - i * 38); bg.lineTo(56, 100 - i * 38); bg.stroke(); }
       const bt = new THREE.CanvasTexture(bc);
       [.17, .45, .72].forEach((f) => {
-        const idx = Math.round(f * N) % N, p = pts[idx], m = new THREE.Mesh(new THREE.PlaneGeometry(TW * .7, 12), new THREE.MeshBasicMaterial({ map: bt, transparent: true, side: THREE.DoubleSide, toneMapped: false }));
-        const g = new THREE.Group(); g.position.set(p.x, TY + .08, p.z); g.rotation.y = Math.atan2(p.tx, p.tz); m.rotation.set(-Math.PI / 2, 0, Math.PI); g.add(m); scene.add(g);
-        TRK.boosts.push({ x: p.x, z: p.z, tx: p.tx, tz: p.tz, cd: 0 });
+        const idx = Math.round(f * N) % N, q = pts[idx], m = new THREE.Mesh(new THREE.PlaneGeometry(TW * .7, 12), new THREE.MeshBasicMaterial({ map: bt, transparent: true, side: THREE.DoubleSide, toneMapped: false }));
+        const g = new THREE.Group(); g.position.set(q.x, q.y + .1, q.z); g.rotation.y = Math.atan2(q.tx, q.tz); m.rotation.set(-Math.PI / 2, 0, Math.PI); g.add(m); scene.add(g);
+        TRK.boosts.push({ x: q.x, y: q.y, z: q.z, tx: q.tx, tz: q.tz, cd: 0 });
       });
       TRK.built = true;
     }
     GAMES.track = {
       id: 'track', name: 'Track Racer', icon: '⏱️', color: '#38bdf8', cap: 1200, returnHome: true, noReset: true,
-      desc: 'A neon circuit floating high above the city. One lap, no walls, no rivals — just you against the clock. Beat the medal times to earn coins.',
-      how: ['Pass every glowing gate in order, then cross the start line again', 'Orange boost pads add speed', 'Fall off the edge and you restart from the last gate (press R any time)', 'Faster medal = more coins: Bronze 100 · Silver 200 · Gold 350 · Champion 600'],
+      desc: 'A neon circuit with hills and jumps, inside its own walled compound far across the map. Barriers keep you on track. One lap against the clock — beat the medal times to earn coins.',
+      how: ['Pass every glowing gate in order, then cross the start line again', 'Orange boost pads add speed', 'Barriers keep you on the road; press R any time to restart from the last gate', 'Faster medal = more coins: Bronze 100 · Silver 200 · Gold 350 · Champion 600'],
       rewards: 'Bronze 100 → Champion 600', fmtBest: (b) => fmtT(b),
       start() {
-        const medals = TRK.medals = [TRK.len / 52, TRK.len / 44, TRK.len / 38, TRK.len / 32];
+        const medals = TRK.medals = [TRK.len / TRK.mk[0], TRK.len / TRK.mk[1], TRK.len / TRK.mk[2], TRK.len / TRK.mk[3]];
         const s = this.s = { next: 1, t: 0, go: false, over: false, last: 0, prev: TRK.gates.map(() => null) };
-        const p = TRK.pts[(TRK.N - 3) % TRK.N]; placeCar(p.x, p.z, Math.atan2(p.tx, p.tz), TRK.TY + .02, 0); P.onRamp = true; snapCamera();
+        const p = TRK.pts[(TRK.N - 3) % TRK.N]; placeCar(p.x, p.z, Math.atan2(p.tx, p.tz), p.y + .02, 0); P.onRamp = true; snapCamera();
         MG.freeze = true; MG.noStunt = true; stopInputs();
         TRK.gates.forEach((g, i) => { g.mat.color.set(i === 1 ? 0x4ade80 : i === 0 ? 0xffffff : 0x22d3ee); });
         countdown(3, () => { MG.freeze = false; s.go = true; });
         mgToast(`Medal times: 🥉 ${fmtT(medals[3])}  🥈 ${fmtT(medals[2])}  🥇 ${fmtT(medals[1])}  🏆 ${fmtT(medals[0])}`, 4500);
       },
+      lost() {
+        let bd = 1e12, bi = 0; for (let i = 0; i < TRK.N; i++) { const q = TRK.pts[i], d = (q.x - P.x) ** 2 + (q.z - P.z) ** 2; if (d < bd) { bd = d; bi = i; } }
+        return Math.sqrt(bd) > 70 || P.y < TRK.pts[bi].y - 4;
+      },
       respawn() {
-        const s = this.s, g = TRK.gates[s.last]; placeCar(g.x, g.z, Math.atan2(g.tx, g.tz), TRK.TY + .5, 10); snapCamera();
+        const s = this.s, g = TRK.gates[s.last]; placeCar(g.x, g.z, Math.atan2(g.tx, g.tz), g.y + .5, 10); snapCamera();
       },
       update(dt) {
         const s = this.s; if (!s || MG.state !== 'play') return;
         if (s.go && !s.over) {
           s.t += dt;
-          if (P.y < TRK.TY - 6) { this.respawn(); mgToast('Off the track — back to the last gate', 1400); }
+          if (this.lost()) { this.respawn(); mgToast('Off the track — back to the last gate', 1400); }
           // gates in order
           TRK.gates.forEach((g, i) => {
             const al = (P.x - g.x) * g.tx + (P.z - g.z) * g.tz, lat = (P.x - g.x) * -g.tz + (P.z - g.z) * g.tx;
             const pv = s.prev[i]; s.prev[i] = al;
-            if (pv != null && pv < 0 && al >= 0 && al < 25 && Math.abs(lat) < TRK.TW / 2 + 3 && Math.abs(P.y - TRK.TY) < 8 && i === s.next % TRK.gates.length) {
+            if (pv != null && pv < 0 && al >= 0 && al < 25 && Math.abs(lat) < TRK.TW / 2 + 3 && Math.abs(P.y - g.y) < 8 && i === s.next % TRK.gates.length) {
               sfx('coin'); s.last = i;
               if (i === 0 && s.next >= TRK.gates.length) { s.over = true; this.finish(); return; }
               s.next++; TRK.gates.forEach((q, j) => { q.mat.color.set(j === s.next % TRK.gates.length ? 0x4ade80 : j === 0 ? 0xffffff : 0x22d3ee); });
             }
           });
           // boost pads
-          TRK.boosts.forEach((b) => { b.cd -= dt; const al = (P.x - b.x) * b.tx + (P.z - b.z) * b.tz, lat = (P.x - b.x) * -b.tz + (P.z - b.z) * b.tx; if (b.cd <= 0 && Math.abs(al) < 7 && Math.abs(lat) < TRK.TW * .45 && Math.abs(P.y - TRK.TY) < 3) { b.cd = 1.2; P.vx += b.tx * 16; P.vz += b.tz * 16; P.nitro = 100; sfx('go'); mgToast('⚡ BOOST!', 700); } });
+          TRK.boosts.forEach((b) => { b.cd -= dt; const al = (P.x - b.x) * b.tx + (P.z - b.z) * b.tz, lat = (P.x - b.x) * -b.tz + (P.z - b.z) * b.tx; if (b.cd <= 0 && Math.abs(al) < 7 && Math.abs(lat) < TRK.TW * .45 && Math.abs(P.y - b.y) < 3) { b.cd = 1.2; P.vx += b.tx * 16; P.vz += b.tz * 16; P.nitro = 100; sfx('go'); mgToast('⚡ BOOST!', 700); } });
         }
         hud(`GATE ${Math.min(s.next, 8) - 1}/8 · 🥇 ${fmtT(TRK.medals[1])}`, fmtT(s.t), `BEST ${MINI.track && MINI.track.best != null ? fmtT(MINI.track.best) : '—'}\n[R] last gate`);
       },
@@ -2276,6 +2292,7 @@
     // ================================================================= KEYS + PER-FRAME HOOK
     function initMiniGames() {
       initNavVisuals(); initMapEvents();
+      { const rc = $('radar-container'); rc.style.pointerEvents = 'auto'; rc.style.cursor = 'pointer'; rc.title = 'Open map'; rc.addEventListener('click', () => { if (!MG.game) openMap(); }); }
       const mapBtn = document.createElement('button'); mapBtn.className = 'glass-btn px-3 py-2 rounded-xl text-xs font-mono font-bold text-slate-200 hover:text-white'; mapBtn.innerHTML = '<i class="fa-solid fa-map-location-dot text-cyan-400 mr-1.5"></i> MAP'; mapBtn.onclick = () => (MAPV.open ? closeMap() : openMap());
       const hdr = document.querySelector('header .pointer-events-auto:last-child'); hdr.insertBefore(mapBtn, hdr.children[hdr.children.length - 2] || null);
       addEventListener('keydown', (e) => {
